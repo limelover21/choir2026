@@ -96,6 +96,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #plist .subs .sl small{color:var(--muted);font-size:12px}
 #plist .subs input{padding:4px 8px;font-size:14px}
 #plist .subs button{padding:2px 7px;font-size:12px}
+#posm,#playm{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:60;padding:10px}
+#posm.on,#playm.on{display:flex}
+#posm .box,#playm .box{background:#fffdf8;border-radius:16px;padding:14px;width:min(96vw,560px);max-height:98vh;display:flex;flex-direction:column}
+#posm .pw,#playm .pw{flex:1;min-height:0;display:flex;justify-content:center}
+#posm canvas,#playm canvas{max-width:100%;max-height:64vh;border-radius:10px;background:#000;touch-action:none}
+#posm canvas{cursor:ns-resize}
+#posm .row,#playm .row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-top:8px}
+#posm .row button{padding:5px 10px;font-size:14px}#posm select{width:auto;padding:4px 6px}
+#posm button.on{background:#ffe14d}
 #recm{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:60;padding:14px}
 #recm.on{display:flex}
 #recm .box{background:#fffdf8;border-radius:16px;padding:16px;max-width:520px;width:100%;text-align:center}
@@ -250,6 +259,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div><label class="f">사진 색감</label><select id="s-flt"><option value="원본">원본</option><option value="따뜻">따뜻하게</option><option value="선명">선명하게</option><option value="흑백">흑백</option><option value="빈티지">빈티지 (옛날 사진)</option></select></div>
         <div><label class="f">자막 위치</label><select id="s-cpos"><option value="자동">자동 (얼굴 피해서)</option><option value="아래">항상 아래</option><option value="위">항상 위</option><option value="가운데">가운데 아래쪽</option></select></div>
         <div><label class="f">자막 나타나기</label><select id="s-capfx"><option value="올라오기">아래에서 스르륵</option><option value="한줄씩">한 줄씩 차례로</option><option value="그대로">바로 보이기</option></select></div>
+        <div><label class="f">제목 나타나기</label><select id="s-tfx"><option value="기본">바로 보이기</option><option value="올라오기">아래에서 스르륵</option><option value="튀어나오기">톡 튀어나오기</option><option value="타자">타자 치듯 한 글자씩</option><option value="흐릿하게">흐릿했다 선명하게</option></select></div>
         <div><label class="f">움직이는 꾸미기</label><select id="s-pfx"><option value="없음">없음</option><option value="눈">❄️ 눈 내리기</option><option value="반짝이">✨ 반짝반짝</option><option value="빛망울">🟡 빛망울 (은은하게)</option><option value="하트">💗 하트 날리기</option><option value="꽃잎">🌸 꽃잎 날리기</option><option value="낙엽">🍂 낙엽 떨어지기</option></select></div>
         <div><label class="f">자막 꾸미기</label><select id="s-capst"><option value="기본">기본 (아래 어둡게)</option><option value="상자">검은 상자</option><option value="형광">형광펜 (노란 배경)</option><option value="예능">예능 자막 (노란 글씨)</option><option value="말풍선">말풍선</option></select></div>
         <div><label class="f">진행 바 (위쪽 줄)</label><select id="s-bar"><option value="없음">없음</option><option value="표시">표시</option></select></div>
@@ -331,6 +341,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <p class="hint" style="margin:6px 0">고른 디자인마다 영상이 하나씩 만들어집니다. 다 되면 나란히 비교해서 마음에 드는 것만 저장하세요. 자막·사진·음악은 그대로입니다.</p>
       <div id="mlist" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px"></div>
     </details>
+    <button class="big" id="playBt" style="width:100%;margin-bottom:8px">▶ 미리 재생 (만들기 전에 움직임·음악 보기)</button>
     <button class="red big" id="go">🎬 영상 만들기</button>
     <div id="prog" hidden><div class="bar"><i id="pbar"></i></div><div class="hint" id="ptxt"></div></div>
     <div id="out" hidden>
@@ -357,7 +368,7 @@ const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm" };
+const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm" };
 const PRESETS = {
   nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
@@ -367,14 +378,14 @@ function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세�
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
 setS(Object.assign({}, PRESETS.nl, JSON.parse(localStorage.getItem("cc-shorts-set") || "{}")));
 const STYLES = {
-  "소식": { theme: "세련", font: "명조", rib: "선", pst: "모던", stk: "없음", tr: "페이드", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "표시", pfx: "없음", capst: "기본" },
-  "선교": { theme: "종이", font: "고운바탕", rib: "유리", pst: "폴라로이드", stk: "여행", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
-  "말씀": { theme: "말씀", font: "고운바탕", rib: "없음", pst: "모던", stk: "기도", stkp: "표지끝", tr: "페이드", mv: "확대", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음", pfx: "빛망울", capst: "기본" },
-  "교회": { theme: "스테인드", font: "굵은제목", rib: "유리", pst: "꽉", stk: "찬양", stkp: "표지끝", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "표시", pfx: "빛망울", capst: "상자" },
-  "아이": { theme: "귀여운", font: "동글", rib: "리본", pst: "폴라로이드", stk: "웃음", stkp: "모두", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "없음", pfx: "하트", capst: "말풍선" },
-  "성탄": { theme: "성탄", font: "도현", rib: "리본", pst: "모던", stk: "성탄", stkp: "모두", tr: "확대", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "눈", capst: "기본" },
-  "부활": { theme: "봄", font: "동글", rib: "유리", pst: "모던", stk: "봄", stkp: "표지끝", tr: "위로", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "꽃잎", capst: "기본" },
-  "감사": { theme: "추수", font: "도현", rib: "선", pst: "모던", stk: "감사", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "표시", pfx: "낙엽", capst: "기본" },
+  "소식": { tfx: "올라오기", theme: "세련", font: "명조", rib: "선", pst: "모던", stk: "없음", tr: "페이드", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "표시", pfx: "없음", capst: "기본" },
+  "선교": { tfx: "타자", theme: "종이", font: "고운바탕", rib: "유리", pst: "폴라로이드", stk: "여행", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
+  "말씀": { tfx: "흐릿하게", theme: "말씀", font: "고운바탕", rib: "없음", pst: "모던", stk: "기도", stkp: "표지끝", tr: "페이드", mv: "확대", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음", pfx: "빛망울", capst: "기본" },
+  "교회": { tfx: "튀어나오기", theme: "스테인드", font: "굵은제목", rib: "유리", pst: "꽉", stk: "찬양", stkp: "표지끝", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "표시", pfx: "빛망울", capst: "상자" },
+  "아이": { tfx: "튀어나오기", theme: "귀여운", font: "동글", rib: "리본", pst: "폴라로이드", stk: "웃음", stkp: "모두", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "없음", pfx: "하트", capst: "말풍선" },
+  "성탄": { tfx: "튀어나오기", theme: "성탄", font: "도현", rib: "리본", pst: "모던", stk: "성탄", stkp: "모두", tr: "확대", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "눈", capst: "기본" },
+  "부활": { tfx: "올라오기", theme: "봄", font: "동글", rib: "유리", pst: "모던", stk: "봄", stkp: "표지끝", tr: "위로", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "꽃잎", capst: "기본" },
+  "감사": { tfx: "타자", theme: "추수", font: "도현", rib: "선", pst: "모던", stk: "감사", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "표시", pfx: "낙엽", capst: "기본" },
 };
 document.querySelectorAll("[data-style]").forEach(b => b.onclick = () => {
   setS(STYLES[b.dataset.style]); document.querySelectorAll("[data-style]").forEach(x => x.classList.toggle("on", x === b));
@@ -494,6 +505,7 @@ function auxUI(li, p, i) {
     b("🎙 다시", "다시 녹음", () => recVoice(p, i));
     b("🗑", "목소리 빼기", () => { if (!confirm("녹음한 목소리를 뺄까요?")) return; p.voice = null; p.vlen = 0; p.vbuf = null; if (p.subsFrom === "voice") { p.subs = null; p.subsFrom = ""; } renderList(); changed(); });
   }
+  b(p.cy != null || p.zp || (p.csz && p.csz !== 1) ? "✋ 자막·확대 ✔" : "✋ 자막 옮기기·확대할 곳", "자막을 끌어서 옮기고 크기를 바꾸거나, 사진에서 확대해 들어갈 곳을 찍습니다", () => openPos(p, i), p.cy != null || p.zp ? "on" : "");
   const canAsr = p.voice || (p.kind === "video");
   if (canAsr) b(p.subs?.length ? "🎤 말 자막 다시 만들기" : "🎤 말 → 자막 자동", "영상 속 말소리나 녹음한 목소리를 듣고 자막을 자동으로 만듭니다 (이 컴퓨터 안에서만)", () => autoSubs(p, li), p.subs?.length ? "" : "");
   if (p.subs?.length) {
@@ -583,6 +595,94 @@ function splitSub(u) {                           // 긴 문장은 화면에 보�
   if (out.length <= 1) return [u];
   const tot = out.reduce((a, x) => a + x.length, 0); let t = u.a;
   return out.map(x => { const d = (u.b - u.a) * x.length / tot, r = { a: t, b: t + d, text: x }; t += d; return r; });
+}
+// ── ✋ 자막 옮기기 · 🔍 확대할 곳 ─────────────────
+function openPos(p, i) {
+  let m = $("posm");
+  if (!m) {
+    m = document.createElement("div"); m.id = "posm"; m.className = "modal";
+    m.innerHTML = `<div class="box"><b>✋ 자막 옮기기 · 🔍 확대할 곳</b>
+      <p class="hint" style="margin:4px 0 8px"><b>자막</b>: 화면을 위아래로 끌면 자막이 따라옵니다. <b>확대</b>: ‘확대할 곳 찍기’를 누른 뒤 사진에서 다가갈 곳(예: 얼굴)을 누르세요.</p>
+      <div class="pw"><canvas></canvas></div>
+      <div class="row"><span>글자 크기</span><button data-a="s-">－</button><b class="szv">100%</b><button data-a="s+">＋</button><button data-a="cauto">자막 자리 자동으로</button></div>
+      <div class="row zrow"><button data-a="zpick">🔍 확대할 곳 찍기</button><select class="zm"><option value="다가가기">찍은 곳으로 다가가기</option><option value="멀어지기">찍은 곳에서 멀어지기</option><option value="끔">확대 안 함</option></select><select class="zz"><option value="1.3">조금</option><option value="1.45">보통</option><option value="1.8">많이</option></select><button data-a="zface">🙂 얼굴로</button></div>
+      <div class="row"><span class="hint pinfo" style="flex:1;margin:0"></span><button data-a="ok" class="primary">완료</button></div></div>`;
+    document.body.appendChild(m);
+    m.onclick = e => { if (e.target === m) m.querySelector('[data-a="ok"]').click(); };
+  }
+  const cv = m.querySelector("canvas"), s = getS(), IR = photoLayout(p, s, i), isV = p.kind === "video";
+  cv.width = W; cv.height = H;
+  let pick = false, drag = false, tm = 0;
+  const show = () => {
+    const x = cv.getContext("2d"); x.drawImage(photoCard(p, s, i, ""), 0, 0);
+    if (p.zp && p.zp.m !== "끔") { const fx0 = IR.x + p.zp.x * IR.w, fy0 = IR.y + p.zp.y * IR.h, Z = p.zp.z || 1.45; x.save(); x.strokeStyle = "#ffe14d"; x.lineWidth = 8; x.setLineDash([24, 14]);
+      const cw = W / Z, ch = H / Z; x.strokeRect(clamp(fx0 - cw / 2, 0, W - cw), clamp(fy0 - ch / 2, 0, H - ch), cw, ch); x.setLineDash([]); x.fillStyle = "#ffe14d"; x.beginPath(); x.arc(fx0, fy0, 22, 0, 7); x.fill(); x.restore(); }
+    if (!p.cap) { x.save(); x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(0, H / 2 - 60, W, 120); x.fillStyle = "#fff"; x.font = F(48); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("자막 칸에 글을 쓰면 여기서 옮길 수 있습니다", W / 2, H / 2); x.restore(); }
+    m.querySelector(".szv").textContent = Math.round((p.csz || 1) * 100) + "%";
+    m.querySelector(".zrow").style.display = isV ? "none" : "";
+    m.querySelector(".zm").value = p.zp?.m || "다가가기"; m.querySelector(".zz").value = String(p.zp?.z || 1.45);
+    m.querySelector('[data-a="zpick"]').classList.toggle("on", pick);
+    m.querySelector(".pinfo").textContent = pick ? "👉 사진에서 다가갈 곳을 누르세요" : `${p.cy != null ? "자막: 직접 옮김" : "자막: 자동 자리"}${isV ? "" : " · " + (p.zp ? (p.zp.m === "끔" ? "확대 안 함" : "확대할 곳 찍음") : "확대: 디자인 기본 움직임")}`;
+  };
+  const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H]; };
+  cv.onpointerdown = e => { const [px, py] = pos(e);
+    if (pick) { p.zp = { x: clamp((px - IR.x) / IR.w, 0, 1), y: clamp((py - IR.y) / IR.h, 0, 1), m: m.querySelector(".zm").value === "끔" ? "다가가기" : m.querySelector(".zm").value, z: Number(m.querySelector(".zz").value) }; pick = false; show(); return; }
+    if (!p.cap) return; drag = true; cv.setPointerCapture(e.pointerId); p.cy = py / H; show(); };
+  cv.onpointermove = e => { if (!drag) return; const now = performance.now(); if (now - tm < 40) return; tm = now; p.cy = pos(e)[1] / H; show(); };
+  cv.onpointerup = () => { drag = false; };
+  m.querySelectorAll("[data-a]").forEach(bt => bt.onclick = () => { const a = bt.dataset.a;
+    if (a === "s-") p.csz = Math.max(0.6, Math.round(((p.csz || 1) - 0.1) * 10) / 10);
+    if (a === "s+") p.csz = Math.min(1.8, Math.round(((p.csz || 1) + 0.1) * 10) / 10);
+    if (a === "cauto") { p.cy = null; p.csz = 1; }
+    if (a === "zpick") pick = !pick;
+    if (a === "zface") { const u = faceUnion(p); if (!u) return toast("이 사진에서 얼굴을 찾지 못했습니다 · 직접 찍어 주세요"); p.zp = { x: (u.x0 + u.x1) / 2, y: (u.y0 + u.y1) / 2, m: "다가가기", z: Number(m.querySelector(".zz").value) }; }
+    if (a === "ok") { m.classList.remove("on"); renderList(); changed(); return; }
+    show(); });
+  m.querySelector(".zm").onchange = () => { if (p.zp) p.zp.m = m.querySelector(".zm").value; else if (m.querySelector(".zm").value === "끔") p.zp = { x: .5, y: .5, m: "끔" }; show(); };
+  m.querySelector(".zz").onchange = () => { if (p.zp) p.zp.z = Number(m.querySelector(".zz").value); show(); };
+  show(); m.classList.add("on");
+}
+// ── ▶ 미리 재생 (영상 만들기 전에 움직임·음악 확인) ──
+let PV = null;
+async function openPlay() {
+  if (!photos.length) return toast("사진을 먼저 골라 주세요");
+  if (busy) return toast("영상을 만드는 중입니다");
+  let m = $("playm");
+  if (!m) {
+    m = document.createElement("div"); m.id = "playm"; m.className = "modal";
+    m.innerHTML = `<div class="box pbx"><div class="row" style="margin:0 0 8px"><b style="flex:1">▶ 미리 재생 <small class="hint pst" style="margin:0"></small></b><button data-a="x">닫기</button></div>
+      <div class="pw"><canvas></canvas></div>
+      <div class="row"><button data-a="pp" class="primary" style="min-width:5em">▶ 재생</button><input type="range" class="sk" min="0" value="0" style="flex:1"><b class="tm" style="min-width:6.5em;text-align:right">0:00 / 0:00</b></div>
+      <p class="hint" style="margin:4px 0 0">실제 영상과 같은 움직임·음악입니다. 컴퓨터가 느리면 화면이 조금 끊길 수 있지만, 완성 영상은 부드럽게 나옵니다.</p></div>`;
+    document.body.appendChild(m);
+  }
+  const cv = m.querySelector("canvas"), sk = m.querySelector(".sk"), tmEl = m.querySelector(".tm"), pp = m.querySelector('[data-a="pp"]'), st = m.querySelector(".pst");
+  m.classList.add("on"); st.textContent = "준비 중…"; pp.disabled = true;
+  const s0 = getS(), K = Math.min(Number(s0.parts) || 1, photos.length), list = splitParts(photos, K)[0], s = partSettings(s0, 0, K);
+  FAM = FONTS[s.font] || null; await loadFont(s, photos); await document.fonts.ready;
+  if (s.beat === "켬" && music) await analyzeBeat().catch(() => {});
+  const { n, fade, total } = plan(s, list), RD = makeRenderer(s, list, n, fade, total), dur = total / FPS;
+  cv.width = Math.round(W / 2); cv.height = Math.round(H / 2); const cx = cv.getContext("2d");
+  sk.max = total - 1; sk.value = 0;
+  const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+  let ac = null, abuf = null, src = null, playing = false, t0 = 0, off = 0, drawing = false, lastF = -1, raf = 0, closed = false;
+  const paint = async f => { if (drawing) return; drawing = true; try { await RD.draw(f); cx.drawImage(RD.out, 0, 0, cv.width, cv.height); lastF = f; sk.value = f; tmEl.textContent = `${fmt(f / FPS)} / ${fmt(dur)}`; } finally { drawing = false; } };
+  const now = () => playing ? off + (ac.currentTime - t0) : off;
+  const stop = () => { playing = false; cancelAnimationFrame(raf); if (src) { try { src.stop(); } catch {} src = null; } pp.textContent = "▶ 재생"; };
+  const loop = async () => { if (!playing || closed) return; const t = now(); if (t >= dur) { stop(); off = 0; return; } const f = Math.floor(t * FPS); if (f !== lastF && !drawing) await paint(f); raf = requestAnimationFrame(loop); };
+  const play = async () => { if (!ac) ac = new AudioContext(); await ac.resume(); if (off >= dur - 0.05) off = 0;
+    if (abuf) { src = ac.createBufferSource(); src.buffer = abuf; src.connect(ac.destination); src.start(0, off); }
+    t0 = ac.currentTime; playing = true; pp.textContent = "⏸ 멈춤"; loop(); };
+  pp.onclick = () => playing ? (off = now(), stop()) : play();
+  sk.oninput = () => { const was = playing; if (playing) stop(); off = Number(sk.value) / FPS; paint(Number(sk.value)); if (was) play(); };
+  m.querySelector('[data-a="x"]').onclick = () => { closed = true; stop(); ac?.close?.(); m.classList.remove("on"); };
+  await paint(0);
+  try {
+    const mf = (K > 1 && partMusic[0]) || music, anyA = mf || list.some(p => (p.kind === "video" && p.sound) || p.voice);
+    if (anyA) { st.textContent = "음악·소리 준비 중…"; abuf = await mixAudio(mf, list, n, fade, dur, 48000, mf && mf === music ? Number(s.mst) || 0 : 0); }
+  } catch (e) { console.warn(e); toast("소리를 준비하지 못해 화면만 재생합니다"); }
+  if (closed) return;
+  st.textContent = `· ${fmt(dur)}${K > 1 ? " · 1편만 미리 봅니다" : ""}`; pp.disabled = false; play();
 }
 $("asrq").value = localStorage.getItem("cc-asr") || "정확"; $("asrq").onchange = () => localStorage.setItem("cc-asr", $("asrq").value);
 function renderList() {
@@ -843,12 +943,13 @@ function fitLines(ctx, txt, size, max = W - 140) {
   while (size > 40 && Math.max(...lines.map(l => ctx.measureText(l).width)) > max) { size -= 4; ctx.font = F(size); }
   return [lines, size];
 }
-function textC(ctx, y, txt, size, fill, { bold = true, stroke = 0, sfill = null, max = W - 120 } = {}) {
+function textC(ctx, y, txt, size, fill, { bold = true, stroke = 0, sfill = null, max = W - 120, cut = null } = {}) {
   ctx.font = F(size, bold);
   while (ctx.measureText(txt).width > max && size > 24) { size -= 4; ctx.font = F(size, bold); }
-  ctx.textAlign = "center"; ctx.textBaseline = "top";
-  if (stroke) { ctx.lineWidth = stroke * 2; ctx.strokeStyle = sfill; ctx.lineJoin = "round"; ctx.strokeText(txt, W / 2, y); }
-  ctx.fillStyle = fill; ctx.fillText(txt, W / 2, y);
+  ctx.textBaseline = "top"; let x = W / 2;
+  if (cut != null) { const cs = [...txt]; x = W / 2 - ctx.measureText(txt).width / 2; txt = cs.slice(0, Math.max(0, cut)).join(""); ctx.textAlign = "left"; if (!txt) return; } else ctx.textAlign = "center";
+  if (stroke) { ctx.lineWidth = stroke * 2; ctx.strokeStyle = sfill; ctx.lineJoin = "round"; ctx.strokeText(txt, x, y); }
+  ctx.fillStyle = fill; ctx.fillText(txt, x, y);
 }
 let RIB = "유리";
 function ribbon(ctx, cy, txt, size) {           // 상단 띠: 유리 / 금색 선 / 빨간 리본 / 없음
@@ -884,24 +985,32 @@ function ribbon(ctx, cy, txt, size) {           // 상단 띠: 유리 / 금색 �
 }
 function star(ctx, cx, cy, r) { ctx.save(); TH.orn(ctx, cx, cy, r); ctx.restore(); }
 const LAND = () => W > H;
-function titleCard(s) {
+function titleCard(s, mode = "") {               // mode: "" 전체 / "bg" 글씨 빼고 (글씨는 titleText로 따로 움직임)
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 1); RIB = s.rib;
   if (TH.top) { ctx.save(); TH.top(ctx); ctx.restore(); }
   ribbon(ctx, L ? 160 : 330, s.top, z(L ? 40 : 44));
   const [lines, sz] = fitLines(ctx, s.title || " ", z(L ? 115 : 130), L ? W - 360 : W - 140);
   const lh = Math.round(sz * 1.3);
   let y = L ? (H - lines.length * lh) / 2 - 10 : 760 - (lines.length - 1) * lh / 2;
+  c.tmid = y + lines.length * lh / 2;
   if (s.part) {                                    // 1편 / 3편 표시
     const ps = z(L ? 40 : 46), py = y - ps * 1.9;
     ctx.save(); ctx.font = F(ps); const pw = ctx.measureText(s.part).width + ps * 1.6, ph = ps * 1.7;
     ctx.fillStyle = TH.accent; ctx.beginPath(); ctx.roundRect((W - pw) / 2, py - ph / 2, pw, ph, ph / 2); ctx.fill();
     ctx.fillStyle = TH.pill; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s.part, W / 2, py + 2); ctx.restore();
   }
-  for (const l of lines) { textC(ctx, y, l, sz, TH.title, { stroke: TH.tStroke ? 6 : 0, sfill: TH.tStroke, max: L ? W - 360 : W - 120 }); y += lh; }
-  textC(ctx, y + (L ? 24 : 40), s.sub, z(L ? 44 : 50), TH.sub, { bold: !!TH.serif });
+  if (mode !== "bg") titleText(ctx, s);
   stickers(ctx, s, "title");
   return c;
 }
+function titleText(ctx, s, cut = null) {         // 제목·부제 글씨 (cut: 타자 효과로 보일 글자 수)
+  const L = LAND();
+  ctx.font = F(z(L ? 115 : 130)); const [lines, sz] = fitLines(ctx, s.title || " ", z(L ? 115 : 130), L ? W - 360 : W - 140);
+  const lh = Math.round(sz * 1.3); let y = L ? (H - lines.length * lh) / 2 - 10 : 760 - (lines.length - 1) * lh / 2, left = cut;
+  for (const l of lines) { textC(ctx, y, l, sz, TH.title, { stroke: TH.tStroke ? 6 : 0, sfill: TH.tStroke, max: L ? W - 360 : W - 120, cut: left }); if (left != null) left -= [...l].length; y += lh; }
+  if (left == null || left > 0) textC(ctx, y + (L ? 24 : 40), s.sub, z(L ? 44 : 50), TH.sub, { bold: !!TH.serif, cut: left });
+}
+const titleChars = s => [...(s.title || "").replace(/\s*\/\s*/g, "")].length + [...(s.sub || "")].length;
 function endCard(s) {
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 2);
   star(ctx, W / 2, L ? 200 : 500, z(L ? 50 : 66));
@@ -968,6 +1077,7 @@ function faceRects(p, IR) {                       // 화면 위 얼굴 칸 (머�
 let S_CPOS = "자동";
 function capTopPos(p, IR, blockH) {               // 자막 첫 줄 y: 자동이면 얼굴과 덜 겹치는 쪽
   const L = LAND(), bot = H - (L ? 70 : 170) - blockH, top = L ? 170 : 300, mid = (H - blockH) / 2 + (L ? 120 : 200);
+  if (p.cy != null) return clamp(p.cy * H - blockH / 2, L ? 40 : 90, H - blockH - (L ? 30 : 60));   // ✋ 직접 옮긴 자리
   const pos = p.cpos || S_CPOS;
   if (pos === "아래") return bot; if (pos === "위") return top; if (pos === "가운데") return mid;
   const fr = faceRects(p, IR); if (!fr.length) return bot;
@@ -1010,8 +1120,8 @@ function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자
   const cap = p.cap || "";
   if (cap && mode !== "nocap" && mode !== "under" && mode !== "over") {                                        // 자막: 아래쪽 그라데이션 위에 흰 글씨 (방송 자막 느낌)
     const maxW = L ? W - 260 : W - 90, keep = L ? 2 : 3, most = L ? 4 : 6;
-    let size = z(L ? 54 : 64), lines;
-    for (;;) { ctx.font = F(size); lines = wrap(ctx, cap, maxW); if (lines.length <= keep || size <= z(L ? 36 : 42)) break; size -= 4; }
+    const csz = p.csz || 1; let size = Math.round(z(L ? 54 : 64) * csz), lines;
+    for (;;) { ctx.font = F(size); lines = wrap(ctx, cap, maxW); if (lines.length <= keep || size <= z(L ? 36 : 42) * csz) break; size -= 4; }
     if (lines.length > most) { lines = lines.slice(0, most); lines[most - 1] = lines[most - 1].replace(/\s*\S*$/, "") + "…"; }
     const lh = Math.round(size * 1.42), top = capTopPos(p, IR, lh * lines.length), atBottom = top > H / 2, pad = L ? 160 : 260;
     const cst = s.capst || "기본", blockH = lh * lines.length;
@@ -1282,6 +1392,91 @@ function particles(o, kind, t) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
+// ── 영상 한 장면씩 그리는 엔진 (영상 만들기 · 미리 재생 공통) ──
+function makeRenderer(s, list, n, fade, total) {
+  const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로";
+  const isPhoto = i => i >= 1 && i <= nP, isVideo = i => isPhoto(i) && list[i - 1].kind === "video";
+  const cache = new Map();
+  const get = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
+  const TFX = s.tfx && s.tfx !== "기본" ? s.tfx : "";
+  const base = i => get(i + "b", () => i === 0 ? titleCard(s, TFX ? "bg" : "") : i === last ? endCard(s) : !isPhoto(i) ? quoteCard(s) : photoCard(list[i - 1], s, i - 1, "under"));   // 사진만 (띠·스티커·자막은 움직이지 않게 위에 따로)
+  const overL = i => get(i + "o", () => photoCard(list[i - 1], s, i - 1, "over"));
+  const layout = i => get(i + "r", () => photoLayout(list[i - 1], s, i - 1));
+  const capL = i => get(i + "c", () => photoCard(list[i - 1], s, i - 1, "cap"));
+  const MV = ["확대", "축소", "이동"];
+  const motion = i => isVideo(i) ? "고정" : s.mv === "번갈아" ? (isPhoto(i) ? MV[(i - 1) % 3] : "확대") : s.mv;
+  const TRS = ["페이드", "밀기", "위로", "확대"];
+  const trans = i => s.tr === "섞어" ? TRS[i % 4] : s.tr;
+  const out = mk(), o = out.getContext("2d");
+  const scA = mk(), scB = mk();
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const scene = async (i, k, cv) => {              // 한 장면의 k번째 그림 (사진 움직임 + 자막 효과 · 동영상은 그 순간의 장면)
+    const x = cv.getContext("2d"), t = k / Math.max(1, n[i] - 1), mv = motion(i);
+    let zm = 1, ox = 0;
+    if (mv === "확대") zm = 1 + 0.07 * t; else if (mv === "축소") zm = 1.07 - 0.07 * t; else if (mv === "이동") { zm = 1.08; ox = (t - .5) * (W - W / zm) * 0.95; }
+    const zp = isPhoto(i) && !isVideo(i) && list[i - 1].zp;
+    if (zp && zp.m !== "끔") {                      // 🔍 찍은 곳으로 다가가기 / 멀어지기
+      const IR = layout(i), fx0 = IR.x + zp.x * IR.w, fy0 = IR.y + zp.y * IR.h, e = ease(Math.min(1, t)), q = zp.m === "멀어지기" ? 1 - e : e, Z = zp.z || 1.45;
+      const zz = 1 + (Z - 1) * q, cw = W / zz, ch = H / zz, px = fx0 + (W / 2 - fx0) * q, py = fy0 + (H * 0.45 - fy0) * q;
+      const sx0 = clamp(fx0 - px / zz, 0, W - cw), sy0 = clamp(fy0 - py / zz, 0, H - ch);
+      x.globalAlpha = 1; x.drawImage(base(i), sx0, sy0, cw, ch, 0, 0, W, H);
+    } else {
+    const cw = W / zm, ch = H / zm;
+    x.globalAlpha = 1; x.drawImage(base(i), (W - cw) / 2 + ox, (H - ch) / 2, cw, ch, 0, 0, W, H);
+    }
+    if (i === 0 && TFX) {                           // 제목 나타나기
+      const tt = k / FPS, mid = base(0).tmid || H / 2;
+      if (TFX === "타자") titleText(x, s, Math.floor(Math.max(0, tt - 0.25) * 11));
+      else { const tl = get("0t", () => { const c = mk(); TH = THEMES[s.theme] || THEMES["기본"]; titleText(c.getContext("2d"), s); return c; });
+        x.save();
+        if (TFX === "튀어나오기") { const pr = clamp((tt - 0.1) / 0.6, 0, 1), sc = pr >= 1 ? 1 : 1 + 2.4 * Math.pow(pr - 1, 3) + 1.4 * Math.pow(pr - 1, 2); x.globalAlpha = clamp(pr * 2.5, 0, 1); x.translate(W / 2, mid); x.scale(Math.max(0.01, sc), Math.max(0.01, sc)); x.translate(-W / 2, -mid); }
+        else if (TFX === "올라오기") { const e2 = ease(clamp((tt - 0.15) / 0.8, 0, 1)); x.globalAlpha = e2; x.translate(0, (1 - e2) * 110); }
+        else if (TFX === "흐릿하게") { const e2 = clamp((tt - 0.1) / 0.9, 0, 1); x.globalAlpha = e2; x.filter = `blur(${Math.round((1 - e2) * 24)}px)`; }
+        x.drawImage(tl, 0, 0); x.restore(); }
+    }
+    if (isVideo(i)) { const p = list[i - 1]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - 1, layout(i), p.v); }
+    if (isPhoto(i)) x.drawImage(overL(i), 0, 0);
+    if (isPhoto(i) && list[i - 1].cap) {
+      const c = capL(i), T = Math.round(FPS * 0.5);
+      if (s.capfx === "그대로") x.drawImage(c, 0, 0);
+      else if (s.capfx === "올라오기") { const e = ease(Math.min(1, k / T)); x.globalAlpha = e; x.drawImage(c, 0, (1 - e) * 70); x.globalAlpha = 1; }
+      else {                                          // 한 줄씩: 줄마다 0.35초 간격
+        const gr = Math.min(1, k / T); x.save(); x.globalAlpha = gr; x.beginPath(); x.rect(0, 0, W, H); (c.lines || []).forEach(y0 => x.rect(0, y0, W, c.lh)); x.clip("evenodd"); x.drawImage(c, 0, 0); x.restore();
+        (c.lines || []).forEach((y0, j) => { const e = ease(Math.max(0, Math.min(1, (k - j * FPS * 0.35) / T))); if (!e) return;
+          x.save(); x.beginPath(); x.rect(0, y0, W, c.lh); x.clip(); x.globalAlpha = e; x.drawImage(c, (1 - e) * -40, 0); x.restore(); });
+      }
+    }
+    if (isPhoto(i)) { const p = list[i - 1];
+      if (p.subs?.length) { const tc = p.subsFrom === "voice" ? k / FPS - VDELAY : p.start + Math.min(k / FPS * (p.speed || 1), p.use);
+        const u = p.subs.find(q => tc >= q.a && tc < q.b + 0.15); if (u && u.text.trim()) drawSub(x, u.text.trim()); } }
+    return cv;
+  };
+  const overlay = f => {                            // 움직이는 꾸미기 · 진행 바 · 교회 이름
+    if (s.pfx && s.pfx !== "없음") particles(o, s.pfx, f / FPS);
+    if (s.bar === "표시") { o.fillStyle = "rgba(255,255,255,.25)"; o.fillRect(0, 0, W, 10); o.fillStyle = TH.accent; o.fillRect(0, 0, W * Math.min(1, (f + 1) / total), 10); }
+    if (s.wm === "표시" && s.end2) { o.save(); o.font = F(LAND() ? 30 : 34); o.textAlign = "left"; o.textBaseline = "top"; o.globalAlpha = .75; o.shadowColor = "rgba(0,0,0,.6)"; o.shadowBlur = 8; o.fillStyle = "#fff"; o.fillText("⛪ " + s.end2, 36, LAND() ? 30 : 40); o.restore(); }
+  };
+  const S = []; { let acc = 0; for (let i = 0; i < n.length; i++) { S.push(acc); acc += n[i] - fade; } }
+  const evict = i => { for (const key of [...cache.keys()]) { const j = parseInt(key, 10); if (j < i - 1 || j > i + 1) cache.delete(key); } };
+  async function draw(f) {                          // f번째 그림을 out에 그림 (아무 순서로 불러도 됨)
+    f = Math.max(0, Math.min(total - 1, f | 0));
+    let i = 0; while (i + 1 < n.length && S[i + 1] <= f) i++;
+    evict(i);
+    if (i > 0 && f < S[i] + fade) {
+      const j = f - S[i], t = ease((j + 1) / (fade + 1)), A = await scene(i - 1, f - S[i - 1], scA), B = await scene(i, j, scB), tr = trans(i - 1);
+      o.globalAlpha = 1;
+      if (tr === "밀기") { o.drawImage(A, -t * W, 0); o.drawImage(B, (1 - t) * W, 0); }
+      else if (tr === "위로") { o.drawImage(A, 0, 0); o.fillStyle = "rgba(0,0,0," + t * .4 + ")"; o.fillRect(0, 0, W, H); o.drawImage(B, 0, (1 - t) * H); }
+      else if (tr === "확대") { o.drawImage(A, 0, 0); const sc = 1.25 - .25 * t; o.globalAlpha = t; o.drawImage(B, W * (1 - sc) / 2, H * (1 - sc) / 2, W * sc, H * sc); }
+      else if (tr === "바로") { o.drawImage(j < fade / 2 ? A : B, 0, 0); }
+      else { o.drawImage(A, 0, 0); o.globalAlpha = t; o.drawImage(B, 0, 0); }
+      o.globalAlpha = 1;
+    } else o.drawImage(await scene(i, f - S[i], scA), 0, 0);
+    overlay(f);
+    return out;
+  }
+  return { draw, out, S };
+}
 async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1, FAST = false) {
   const { n, fade, total } = plan(s, list), dur = total / FPS;
   const OW = FAST ? Math.round(W / 2 / 2) * 2 : W, OH = FAST ? Math.round(H / 2 / 2) * 2 : H, STEP = FAST ? 2 : 1;
@@ -1297,75 +1492,16 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1, FAST = false)
   let err = null;
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e });
   enc.configure(FAST ? { ...vsel.cfg, width: OW, height: OH, bitrate: 2.5e6 } : vsel.cfg);
-  // 장면: 필요할 때 그리고 다 쓰면 버림 (메모리 절약)
-  const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로";
-  const isPhoto = i => i >= 1 && i <= nP, isVideo = i => isPhoto(i) && list[i - 1].kind === "video";
-  const cache = new Map();
-  const get = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
-  const base = i => get(i + "b", () => i === 0 ? titleCard(s) : i === last ? endCard(s) : !isPhoto(i) ? quoteCard(s) : photoCard(list[i - 1], s, i - 1, isVideo(i) ? "under" : fx ? "nocap" : ""));
-  const overL = i => get(i + "o", () => photoCard(list[i - 1], s, i - 1, "over"));
-  const layout = i => get(i + "r", () => photoLayout(list[i - 1], s, i - 1));
-  const capL = i => get(i + "c", () => photoCard(list[i - 1], s, i - 1, "cap"));
-  const MV = ["확대", "축소", "이동"];
-  const motion = i => isVideo(i) ? "고정" : s.mv === "번갈아" ? (isPhoto(i) ? MV[(i - 1) % 3] : "확대") : s.mv;
-  const TRS = ["페이드", "밀기", "위로", "확대"];
-  const trans = i => s.tr === "섞어" ? TRS[i % 4] : s.tr;
-  const out = mk(), o = out.getContext("2d");
-  const scA = mk(), scB = mk();
-  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  const scene = async (i, k, cv) => {              // 한 장면의 k번째 그림 (사진 움직임 + 자막 효과 · 동영상은 그 순간의 장면)
-    const x = cv.getContext("2d"), t = k / Math.max(1, n[i] - 1), mv = motion(i);
-    let zm = 1, ox = 0;
-    if (mv === "확대") zm = 1 + 0.07 * t; else if (mv === "축소") zm = 1.07 - 0.07 * t; else if (mv === "이동") { zm = 1.08; ox = (t - .5) * (W - W / zm) * 0.95; }
-    const cw = W / zm, ch = H / zm;
-    x.globalAlpha = 1; x.drawImage(base(i), (W - cw) / 2 + ox, (H - ch) / 2, cw, ch, 0, 0, W, H);
-    if (isVideo(i)) { const p = list[i - 1]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - 1, layout(i), p.v); x.drawImage(overL(i), 0, 0); }
-    if ((fx || isVideo(i)) && isPhoto(i) && list[i - 1].cap) {
-      const c = capL(i), T = Math.round(FPS * 0.5);
-      if (s.capfx === "그대로") x.drawImage(c, 0, 0);
-      else if (s.capfx === "올라오기") { const e = ease(Math.min(1, k / T)); x.globalAlpha = e; x.drawImage(c, 0, (1 - e) * 70); x.globalAlpha = 1; }
-      else {                                          // 한 줄씩: 줄마다 0.35초 간격
-        const gr = Math.min(1, k / T); x.save(); x.globalAlpha = gr; x.beginPath(); x.rect(0, 0, W, H); (c.lines || []).forEach(y0 => x.rect(0, y0, W, c.lh)); x.clip("evenodd"); x.drawImage(c, 0, 0); x.restore();
-        (c.lines || []).forEach((y0, j) => { const e = ease(Math.max(0, Math.min(1, (k - j * FPS * 0.35) / T))); if (!e) return;
-          x.save(); x.beginPath(); x.rect(0, y0, W, c.lh); x.clip(); x.globalAlpha = e; x.drawImage(c, (1 - e) * -40, 0); x.restore(); });
-      }
-    }
-    if (isPhoto(i)) { const p = list[i - 1];
-      if (p.subs?.length) { const tc = p.subsFrom === "voice" ? k / FPS - VDELAY : p.start + Math.min(k / FPS * (p.speed || 1), p.use);
-        const u = p.subs.find(q => tc >= q.a && tc < q.b + 0.15); if (u && u.text.trim()) drawSub(x, u.text.trim()); } }
-    return cv;
-  };
-  const overlay = () => {                            // 움직이는 꾸미기 · 진행 바 · 교회 이름
-    if (s.pfx && s.pfx !== "없음") particles(o, s.pfx, f / FPS);
-    if (s.bar === "표시") { o.fillStyle = "rgba(255,255,255,.25)"; o.fillRect(0, 0, W, 10); o.fillStyle = TH.accent; o.fillRect(0, 0, W * Math.min(1, (f + 1) / total), 10); }
-    if (s.wm === "표시" && s.end2) { o.save(); o.font = F(LAND() ? 30 : 34); o.textAlign = "left"; o.textBaseline = "top"; o.globalAlpha = .75; o.shadowColor = "rgba(0,0,0,.6)"; o.shadowBlur = 8; o.fillStyle = "#fff"; o.fillText("⛪ " + s.end2, 36, LAND() ? 30 : 40); o.restore(); }
-  };
-  let f = 0;
+  const RD = makeRenderer(s, list, n, fade, total);
   const span = (p1 - p0) * 0.92;
-  const emit = async () => {
-    overlay();
-    if (sx) sx.drawImage(out, 0, 0, OW, OH);
-    const vf = new VideoFrame(sx ? small : out, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(STEP * 1e6 / FPS) });
-    enc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close(); f++;
+  for (let f = 0; f < total; f += STEP) {
+    await RD.draw(f);
+    if (sx) sx.drawImage(RD.out, 0, 0, OW, OH);
+    const vf = new VideoFrame(sx ? small : RD.out, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(Math.min(STEP, total - f) * 1e6 / FPS) });
+    enc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close();
     if (err) throw err;
     while (enc.encodeQueueSize > 8) await sleep(4);
-    if (f % 16 === 0) { setP(Math.round(p0 + f / total * span), Math.round(f / total * 100)); await sleep(0); }
-  };
-  for (let i = 0; i < n.length; i++) {
-    const start = i ? fade : 0, end = n[i] - (i < n.length - 1 ? fade : 0);
-    for (let k = start; k < end; k++) { if (f % STEP) { f++; continue; } o.drawImage(await scene(i, k, scA), 0, 0); await emit(); }
-    if (i < n.length - 1) for (let j = 0; j < fade; j++) {
-      if (f % STEP) { f++; continue; }
-      const t = ease((j + 1) / (fade + 1)), A = await scene(i, end + j, scA), B = await scene(i + 1, j, scB), tr = trans(i);
-      o.globalAlpha = 1;
-      if (tr === "밀기") { o.drawImage(A, -t * W, 0); o.drawImage(B, (1 - t) * W, 0); }
-      else if (tr === "위로") { o.drawImage(A, 0, 0); o.fillStyle = "rgba(0,0,0," + t * .4 + ")"; o.fillRect(0, 0, W, H); o.drawImage(B, 0, (1 - t) * H); }
-      else if (tr === "확대") { o.drawImage(A, 0, 0); const sc = 1.25 - .25 * t; o.globalAlpha = t; o.drawImage(B, W * (1 - sc) / 2, H * (1 - sc) / 2, W * sc, H * sc); }
-      else if (tr === "바로") { o.drawImage(j < fade / 2 ? A : B, 0, 0); }
-      else { o.drawImage(A, 0, 0); o.globalAlpha = t; o.drawImage(B, 0, 0); }
-      o.globalAlpha = 1; await emit();
-    }
-    ["b", "c", "o", "r"].forEach(q => cache.delete((i - 1) + q));
+    if ((f / STEP) % 16 === 0) { setP(Math.round(p0 + f / total * span), Math.round(f / total * 100)); await sleep(0); }
   }
   await enc.flush(); enc.close();
   if (err) throw err;
@@ -1460,14 +1596,15 @@ $("go").onclick = async () => {
   } finally { busy = false; $("go").disabled = false; getS(); }
 };
 (async () => { if (!(await pickVideo())) $("unsup").hidden = false; })();
+$("playBt").onclick = () => openPlay().catch(e => { console.error(e); toast("미리 재생을 못 했습니다: " + (e.message || e)); });
 // ── 작업 자동 저장 (이 컴퓨터의 브라우저 안에만 · IndexedDB) ──
 const TXT = ["orig", "ytTitle", "ytDesc", "homeTxt", "bandTxt", "blogTxt"];
 const WDB = { db: null, open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open("cc-shorts", 1); r.onupgradeneeded = () => r.result.createObjectStore("work"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
   async put(v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("work", "readwrite"); t.objectStore("work").put(v, "cur"); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
   async get() { const db = await this.open(); return new Promise(ok => { const r = db.transaction("work").objectStore("work").get("cur"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } };
 let saveT, loading = true;
-const pMeta = p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound, speed: p.speed, voice: p.voice || null, vlen: p.vlen || 0, subs: p.subs || null, subsFrom: p.subsFrom || "" });
-const pExtra = (o, it) => Object.assign(o, { voice: it.voice || null, vlen: it.vlen || 0, subs: it.subs || null, subsFrom: it.subsFrom || "" });
+const pMeta = p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound, speed: p.speed, voice: p.voice || null, vlen: p.vlen || 0, subs: p.subs || null, subsFrom: p.subsFrom || "", cy: p.cy ?? null, csz: p.csz || 1, zp: p.zp || null });
+const pExtra = (o, it) => Object.assign(o, { voice: it.voice || null, vlen: it.vlen || 0, subs: it.subs || null, subsFrom: it.subsFrom || "", cy: it.cy ?? null, csz: it.csz || 1, zp: it.zp || null });
 function saveSoon() { if (loading) return; clearTimeout(saveT); saveT = setTimeout(saveWork, 600); }
 async function saveWork() {
   try {
