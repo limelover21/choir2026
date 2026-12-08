@@ -119,6 +119,35 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
 @media(max-width:700px){.orns,.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.awards{grid-template-columns:minmax(0,1fr)}}
 :fullscreen nav{opacity:.15;transition:opacity .3s}:fullscreen nav:hover{opacity:1}
+/* 동영상 슬라이드 */
+.mem-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s;background:#000}
+.mem-stage video.on{opacity:1}
+/* 움직이는 꾸미기 */
+#snow:is(.fx-낙엽,.fx-꽃잎,.fx-하트,.fx-색종이,.fx-반짝이,.fx-빛망울) i{box-shadow:none}
+#snow.fx-낙엽 i{border-radius:0 70% 0 70%;background:var(--c);animation-name:fallr}
+#snow.fx-꽃잎 i{border-radius:70% 0 70% 0;background:var(--c);animation-name:fallr}
+#snow.fx-색종이 i{border-radius:2px;background:var(--c);animation-name:fallr}
+#snow.fx-하트 i{background:none;color:var(--c);line-height:1;text-align:center;animation-name:fallr}
+#snow.fx-반짝이 i{background:#fff6c8;border-radius:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation-name:twinkle;animation-timing-function:ease-in-out;filter:drop-shadow(0 0 6px #ffe08a)}
+#snow.fx-빛망울 i{background:radial-gradient(circle,#ffe9a07a,#ffe9a000 70%);animation-name:floatup}
+@keyframes fallr{to{transform:translate3d(var(--dx),110vh,0) rotate(720deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.2);opacity:0}50%{transform:scale(1);opacity:1}}
+@keyframes floatup{from{transform:translate3d(0,30vh,0)}to{transform:translate3d(var(--dx),-120vh,0)}}
+body.not-xmas .hero .santa{display:none!important}
+/* 배경음악 버튼 */
+#mp{position:fixed;left:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fffdf8ee;border:1.5px solid var(--line);box-shadow:0 6px 18px #0002;font-size:14px;max-width:calc(100vw - 28px)}
+#mp button{min-height:36px;padding:2px 12px;border-radius:999px}
+#mp .mp-tg{background:var(--pine2);border-color:var(--pine2);color:#fff;font-weight:700}
+#mp.on .mp-tg{background:var(--red);border-color:var(--red)}
+#mp .mp-vol{width:80px;min-height:0;padding:0;border:0}
+#mp .mp-nm{color:var(--mute);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:fullscreen #mp{opacity:.25;transition:opacity .3s}:fullscreen #mp:hover{opacity:1}
+.mlist{margin:6px 0;padding-left:0}.mlist li{display:flex;gap:8px;align-items:center;margin:4px 0;list-style:none}.mlist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlist button{min-height:34px;padding:2px 10px}
+/* 행사 꾸미기 */
+.lk-pre{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.lk-pre button{font-weight:700}.lk-pre button.on{background:var(--red);border-color:var(--red);color:#fff}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px 14px}
+.lk-grid label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}.lk-grid label.wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -157,7 +186,7 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
     <div class="mem-box">
       <div class="mem-title"><span id="nwtitle">네덜란드에서 온 소식</span></div>
       <div class="news-wrap" id="nwwrap">
-        <div class="mem-stage news-photo" id="nwstage"><img id="nw-a" alt=""><img id="nw-b" alt=""></div>
+        <div class="mem-stage news-photo" id="nwstage"><img id="nw-a" alt=""><img id="nw-b" alt=""><video id="nw-v" playsinline></video></div>
         <article class="letter"><div class="lt-head"><b id="nwname"></b><small id="nwsub"></small></div><div class="lt-body" id="nwbody"><div class="lt-scroll" id="nwtext"></div></div></article>
       </div>
       <p class="mem-empty" id="nwempty">관리: 설정 → 네덜란드 소식에서 사진과 글을 넣어 주세요</p>
@@ -168,8 +197,8 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
   <section id="memories">
     <div class="mem-box">
       <div class="mem-title"><span>지난 성탄 찬양의 추억</span></div>
-      <div class="mem-stage" id="memstage"><img id="mem-a" alt=""><img id="mem-b" alt=""></div>
-      <p class="mem-empty" id="memempty">관리: 설정에서 추억 사진을 불러오세요</p>
+      <div class="mem-stage" id="memstage"><img id="mem-a" alt=""><img id="mem-b" alt=""><video id="mem-v" playsinline></video></div>
+      <p class="mem-empty" id="memempty">관리: 설정에서 추억 사진·동영상을 불러오세요</p>
       <div class="prog mem-prog"><div class="bar"><i id="mbar"></i></div><b id="mtxt"></b></div>
     </div>
   </section>
@@ -209,6 +238,8 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
 
   <section id="setup">
     <div class="grid2">
+      <div class="card" style="grid-column:1/-1"><div class="head">🎨 행사 꾸미기</div><div id="lookset"></div></div>
+      <div class="card green" style="grid-column:1/-1"><div class="head">🎵 배경음악</div><div id="musicset"></div></div>
       <div class="card green"><div class="head">기관 이름</div>
         <p class="lead">1번 기관의 심사위원은 1번 기관을 심사하지 않습니다.</p>
         <div id="names"></div><div class="tools"><button class="grn" id="savenames">저장</button></div></div>
@@ -222,11 +253,11 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
         <div class="tools"><label class="btn" for="aif" style="display:inline-flex;align-items:center">AI 결과 파일 불러오기</label><input type="file" id="aif" accept=".json,application/json" hidden></div>
         <div class="tools"><select id="aipick" aria-label="AI 특별상 직접 선택"></select><button id="aiset">직접 지정</button><button id="aiclr">지우기</button></div>
         <div id="aiview"></div></div>
-      <div class="card"><div class="head">추억 사진</div>
-        <p class="lead">표지·심사 진행·추억 사진 화면에 나옵니다. 사진은 <b>이 노트북에만 저장</b>되고 인터넷에는 올라가지 않습니다. 행사 노트북에서 불러오세요.</p>
-        <div class="tools"><label class="btn" for="phf" style="display:inline-flex;align-items:center">사진 불러오기 (여러 장 선택)</label><input type="file" id="phf" accept="image/*" multiple hidden><button id="phclr">사진 모두 지우기</button></div>
+      <div class="card"><div class="head">추억 사진·동영상</div>
+        <p class="lead">사진은 표지·심사 진행·추억 화면에, <b>동영상</b>은 추억 화면에 사진 사이사이 나옵니다(끝까지 재생 후 다음). <b>이 노트북에만 저장</b>되고 인터넷에는 올라가지 않습니다. 행사 노트북에서 불러오세요.</p>
+        <div class="tools"><label class="btn" for="phf" style="display:inline-flex;align-items:center">사진·동영상 불러오기 (여러 개)</label><input type="file" id="phf" accept="image/*,video/*" multiple hidden><button id="phclr">모두 지우기</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vs-mem"> 동영상 소리 켜기</label></div>
         <p id="phcnt" class="lead" style="margin:0"></p></div>
-      <div class="card"><div class="head">네덜란드 소식</div>
+      <div class="card"><div class="head">소식 (사진·동영상 + 글)</div>
         <p class="lead">무대 화면 <b>네덜란드 소식</b> 탭에 사진 슬라이드와 글이 함께 나옵니다. 심사하는 동안 띄워 두세요. 밴드 글을 복사해 붙여넣고, 밴드 사진을 저장해 불러오세요. 사진과 글은 <b>이 노트북에만 저장</b>됩니다.</p>
         <div class="newsset">
           <label>화면 제목<input id="nwi-title" maxlength="40" placeholder="네덜란드에서 온 소식"></label>
@@ -234,7 +265,7 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
           <label>한 줄 소개<input id="nwi-sub" maxlength="60" placeholder="네덜란드에서 유학 중이십니다"></label>
           <label>밴드 글 (붙여넣기)<textarea id="nwi-text" placeholder="밴드 글을 복사해서 여기에 붙여넣으세요. 줄바꿈도 그대로 나옵니다."></textarea></label>
         </div>
-        <div class="tools" style="margin-top:12px"><label class="btn" for="nwf" style="display:inline-flex;align-items:center">사진 불러오기 (여러 장 선택)</label><input type="file" id="nwf" accept="image/*" multiple hidden><button id="nwclr">소식 사진 모두 지우기</button><a class="btn" href="#news">화면에서 보기</a></div>
+        <div class="tools" style="margin-top:12px"><label class="btn" for="nwf" style="display:inline-flex;align-items:center">사진·동영상 불러오기 (여러 개)</label><input type="file" id="nwf" accept="image/*,video/*" multiple hidden><button id="nwclr">소식 사진·동영상 모두 지우기</button><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vs-news"> 동영상 소리 켜기</label><a class="btn" href="#news">화면에서 보기</a></div>
         <p class="lead" id="nwcnt" style="margin:6px 0 0"></p>
       </div>
       <div class="card green" style="grid-column:1/-1"><div class="head">표지 산타 아이</div>
@@ -263,6 +294,7 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
 <script>addEventListener("load",function(){if(typeof decorate!=="function"){document.body.innerHTML='<div style="max-width:560px;margin:60px auto;padding:28px;border:3px dashed #e5a823;border-radius:18px;background:#fdf8ef;font:17px/1.7 sans-serif;color:#3a2a1f"><h2 style="color:#c8102e;margin-top:0">\u26a0 압축을 먼저 풀어 주세요</h2><p>압축 파일 안에서 바로 열면 디자인 파일(style.css)과 프로그램 파일(common.js)이 함께 열리지 않습니다.</p><ol><li>찬양대회_심사앱.zip 을 마우스 오른쪽 클릭</li><li><b>[모두 압축 풀기]</b></li><li>풀린 폴더 안의 파일을 여세요</li></ol><p style="color:#6b5a4c">※ 실제 행사에서는 Vercel 주소로 접속합니다 (배포안내.md 참고).</p></div>'}})</script>
 <script src="config.js"></script>
 <script src="common.js"></script>
+<script src="stage.js"></script>
 <script>
 {
 let A = store.get("cc-admin-code") || "", D = null, shown = new Set(), timer = null, lastSig = "";
@@ -349,7 +381,8 @@ function show(t) {
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.t === t));
   window.scrollTo(0, 0);
   document.body.classList.toggle("mem", t === "memories"); document.body.classList.toggle("news", t === "news"); document.body.classList.toggle("cover", t === "cover"); slide(t === "memories"); newsShow(t === "news");
-  $("pill").textContent = { cover: "12월 25일 성탄절", memories: "추억 사진", news: "네덜란드 소식", progress: "심사 진행 중", awards: "시상 발표", results: "최종 결과", board: "집계 관리", setup: "설정", login: "심사 집계" }[t];
+  $("pill").textContent = STAGE.pill(t);
+  STAGE.showPlayer(t !== "login"); if (t === "memories" || t === "news") STAGE.autoMusic();
 }
 function route() { const h = location.hash.slice(1); if (A && D) show(TABS.includes(h) ? h : "cover"); }
 window.addEventListener("hashchange", route);
@@ -393,7 +426,28 @@ const PH = {
   async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("p", mode), q = fn(t.objectStore("p")); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); }); },
   add(b) { return this.run("readwrite", s => s.add(b)); }, all() { return this.run("readonly", s => s.getAll()); }, clear() { return this.run("readwrite", s => s.clear()); },
 };
-let urls = [], slideTimer = null, slideIdx = 0;
+let urls = [], items = [];
+/* 사진·동영상 슬라이드: 사진은 정해진 시간, 동영상은 끝까지 재생 후 다음 */
+function Show(a, b, v, list, ms, soundKey) {
+  let t = null, i = 0, alive = false;
+  const stop = () => { alive = false; clearTimeout(t); v.onended = v.onerror = null; v.pause(); v.classList.remove("on"); STAGE.duck(false); };
+  const step = () => {
+    if (!alive) return; const L = list(); if (!L.length) return; const it = L[i++ % L.length];
+    if (it.video) {
+      a.classList.remove("on"); b.classList.remove("on");
+      const go = () => { clearTimeout(t); v.onended = v.onerror = null; STAGE.duck(false); step(); };
+      v.src = it.url; v.muted = store.get(soundKey) === "0"; v.classList.add("on"); v.onended = go; v.onerror = go; t = setTimeout(go, 10 * 60 * 1000);
+      v.play().then(() => { if (!v.muted) STAGE.duck(true); }).catch(() => { v.muted = true; v.play().catch(go); });
+    } else {
+      v.onended = v.onerror = null; v.pause(); v.classList.remove("on"); STAGE.duck(false);
+      const [cur, nxt] = i % 2 ? [b, a] : [a, b]; nxt.src = it.url; nxt.classList.remove("on"); void nxt.offsetWidth; nxt.classList.add("on"); cur.classList.remove("on");
+      t = setTimeout(step, ms);
+    }
+  };
+  return { start() { stop(); alive = true; step(); }, stop };
+}
+const toItems = blobs => blobs.map(b => ({ url: URL.createObjectURL(b), video: /^video\//.test(b.type || "") }));
+const addMedia = async (db, f) => db.add(/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name) ? f : await shrink(f));
 async function shrink(file) {
   const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
@@ -402,31 +456,28 @@ async function shrink(file) {
 }
 async function loadPhotos() {
   let blobs = []; try { blobs = await PH.all(); } catch (e) {}
-  urls.forEach(u => URL.revokeObjectURL(u)); urls = blobs.map(b => URL.createObjectURL(b));
-  const has = urls.length > 0; document.body.classList.toggle("with-photos", has);
+  items.forEach(x => URL.revokeObjectURL(x.url)); items = toItems(blobs); urls = items.filter(x => !x.video).map(x => x.url);
+  const has = items.length > 0; document.body.classList.toggle("with-photos", urls.length > 0);
   const fig = (u, i) => `<figure style="--r:${[-2, 1.5, -1, 2.2][i % 4]}deg"><img src="${u}" alt="" loading="lazy"></figure>`;
   document.querySelectorAll("[data-pano]").forEach(p => { p.innerHTML = has ? `<div class="track" style="animation-duration:${Math.max(30, urls.length * 7)}s">${[...urls, ...urls].map(fig).join("")}</div>` : ""; });
-  $("phcnt").textContent = has ? `저장된 사진 ${urls.length}장` : "저장된 사진이 없습니다.";
+  const nv = items.length - urls.length;
+  $("phcnt").textContent = has ? `저장된 사진 ${urls.length}장${nv ? ` · 동영상 ${nv}개` : ""}` : "저장된 사진·동영상이 없습니다.";
   $("memempty").hidden = has; $("memstage").hidden = !has;
 }
-function slide(on) {
-  clearInterval(slideTimer); if (!on || !urls.length) return;
-  const a = $("mem-a"), b = $("mem-b");
-  const step = () => { const [cur, nxt] = slideIdx % 2 ? [b, a] : [a, b]; nxt.src = urls[slideIdx % urls.length]; nxt.classList.remove("on"); void nxt.offsetWidth; nxt.classList.add("on"); cur.classList.remove("on"); slideIdx++; };
-  step(); slideTimer = setInterval(step, 7000);
-}
+const memShow = Show($("mem-a"), $("mem-b"), $("mem-v"), () => items, 7000, "cc-vsnd-mem");
+function slide(on) { if (on && items.length) memShow.start(); else memShow.stop(); }
 $("phf").addEventListener("change", async e => {
-  const files = [...e.target.files]; if (!files.length) return; toast(`사진 ${files.length}장을 불러오는 중…`);
-  let ok = 0; for (const f of files) { try { await PH.add(await shrink(f)); ok++; } catch (err) {} }
-  e.target.value = ""; await loadPhotos(); toast(`사진 ${ok}장을 저장했습니다`);
+  const files = [...e.target.files]; if (!files.length) return; toast(`${files.length}개를 불러오는 중…`);
+  let ok = 0; for (const f of files) { try { await addMedia(PH, f); ok++; } catch (err) {} }
+  e.target.value = ""; await loadPhotos(); toast(`${ok}개를 저장했습니다${ok < files.length ? ` (${files.length - ok}개는 열 수 없음)` : ""}`);
 });
-$("phclr").addEventListener("click", () => ask("이 노트북에 저장된 추억 사진을 모두 지웁니다.", "지우기", async () => { await PH.clear(); await loadPhotos(); }));
+$("phclr").addEventListener("click", () => ask("이 노트북에 저장된 추억 사진·동영상을 모두 지웁니다.", "지우기", async () => { await PH.clear(); await loadPhotos(); }));
 
 /* ── 네덜란드 소식: 사진(IndexedDB "cc-news") + 글(localStorage), 이 노트북에만 저장 ── */
 const NW = Object.assign(Object.create(PH), { db: null,
   open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("cc-news", 1); r.onupgradeneeded = () => r.result.createObjectStore("p", { autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); } });
 const NEWS_DEF = { title: "네덜란드에서 온 소식", name: "양 목사님", sub: "네덜란드에서 유학 중이십니다", text: "" };
-let nwUrls = [], nwTimer = null, nwIdx = 0;
+let nwUrls = [];
 const newsVal = k => (store.get("cc-news-" + k) ?? "").trim() || NEWS_DEF[k];
 function newsFill() {
   $("nwtitle").textContent = newsVal("title"); $("nwname").textContent = newsVal("name"); $("nwsub").textContent = newsVal("sub");
@@ -434,11 +485,12 @@ function newsFill() {
   const hasP = nwUrls.length > 0, hasT = !!$("nwtext").textContent;
   $("nwwrap").hidden = !hasP && !hasT; $("nwempty").hidden = hasP || hasT;
   $("nwwrap").classList.toggle("only-photo", hasP && !hasT); $("nwwrap").classList.toggle("only-text", hasT && !hasP);
-  $("nwcnt").textContent = `저장된 소식 사진 ${nwUrls.length}장 · 글 ${hasT ? $("nwtext").textContent.length + "자" : "없음"}`;
+  const nv = nwUrls.filter(x => x.video).length;
+  $("nwcnt").textContent = `저장된 소식 사진 ${nwUrls.length - nv}장${nv ? ` · 동영상 ${nv}개` : ""} · 글 ${hasT ? $("nwtext").textContent.length + "자" : "없음"}`;
 }
 async function loadNews() {
   let blobs = []; try { blobs = await NW.all(); } catch (e) {}
-  nwUrls.forEach(u => URL.revokeObjectURL(u)); nwUrls = blobs.map(b => URL.createObjectURL(b));
+  nwUrls.forEach(x => URL.revokeObjectURL(x.url)); nwUrls = toItems(blobs);
   for (const k of ["title", "name", "sub", "text"]) { const el = $("nwi-" + k); if (document.activeElement !== el) el.value = store.get("cc-news-" + k) || ""; }
   newsFill();
 }
@@ -447,20 +499,18 @@ function newsScroll() {
   const dist = t.scrollHeight - box.clientHeight;
   if (dist > 10) { t.style.setProperty("--dist", dist + "px"); t.style.setProperty("--dur", Math.max(30, dist / 18) + "s"); void t.offsetWidth; t.classList.add("run"); }
 }
+const nwShow = Show($("nw-a"), $("nw-b"), $("nw-v"), () => nwUrls, 8000, "cc-vsnd-news");
 function newsShow(on) {
-  clearInterval(nwTimer); if (!on) return; newsFill(); requestAnimationFrame(newsScroll);
-  if (!nwUrls.length) return;
-  const a = $("nw-a"), b = $("nw-b");
-  const step = () => { const [cur, nxt] = nwIdx % 2 ? [b, a] : [a, b]; nxt.src = nwUrls[nwIdx % nwUrls.length]; nxt.classList.remove("on"); void nxt.offsetWidth; nxt.classList.add("on"); cur.classList.remove("on"); nwIdx++; };
-  step(); nwTimer = setInterval(step, 8000);
+  nwShow.stop(); if (!on) return; newsFill(); requestAnimationFrame(newsScroll);
+  if (nwUrls.length) nwShow.start();
 }
 for (const k of ["title", "name", "sub", "text"]) $("nwi-" + k).addEventListener("input", e => { store.set("cc-news-" + k, e.target.value); newsFill(); });
 $("nwf").addEventListener("change", async e => {
-  const files = [...e.target.files]; if (!files.length) return; toast(`사진 ${files.length}장을 불러오는 중…`);
-  let ok = 0; for (const f of files) { try { await NW.add(await shrink(f)); ok++; } catch (err) {} }
-  e.target.value = ""; await loadNews(); toast(`소식 사진 ${ok}장을 저장했습니다`);
+  const files = [...e.target.files]; if (!files.length) return; toast(`${files.length}개를 불러오는 중…`);
+  let ok = 0; for (const f of files) { try { await addMedia(NW, f); ok++; } catch (err) {} }
+  e.target.value = ""; await loadNews(); toast(`소식 사진·동영상 ${ok}개를 저장했습니다`);
 });
-$("nwclr").addEventListener("click", () => ask("이 노트북에 저장된 네덜란드 소식 사진을 모두 지웁니다. (글은 그대로 둡니다)", "지우기", async () => { await NW.clear(); await loadNews(); }));
+$("nwclr").addEventListener("click", () => ask("이 노트북에 저장된 소식 사진·동영상을 모두 지웁니다. (글은 그대로 둡니다)", "지우기", async () => { await NW.clear(); await loadNews(); }));
 addEventListener("resize", () => { if (document.body.classList.contains("news")) newsScroll(); });
 
 /* ── 표지 산타 아이: 얼굴 사진 + 산타복 그림 (이 노트북에만 저장) ── */
@@ -525,6 +575,8 @@ document.querySelector(".kidset").addEventListener("click", e => { const side = 
 
 decorate();
 $("cvwhen").innerHTML = EVENT_INFO;
+STAGE.apply(); STAGE.panel(); STAGE.musicUI();
+for (const [id, k] of [["vs-mem", "cc-vsnd-mem"], ["vs-news", "cc-vsnd-news"]]) { const c = $(id); c.checked = store.get(k) !== "0"; c.onchange = () => store.set(k, c.checked ? "1" : "0"); }
 loadPhotos(); loadNews(); loadKids();
 A ? login(A) : show("login");
 }
