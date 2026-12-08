@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="shorts.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Nanum+Myeongjo:wght@400;800&family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0d1d40">
@@ -68,6 +70,18 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #outList .part{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fffdf8}
 #outList .part b{display:block;margin-bottom:6px}#outList .part.on{border-color:var(--pine);background:#eef7ef}
 .row3{grid-template-columns:1fr 190px 170px}
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.styles button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;background:#fff;border:1px solid var(--line);text-align:left}
+.styles button small{font-weight:400;color:var(--muted);font-size:12px}
+.styles button.on{border-color:var(--red);box-shadow:0 0 0 2px #c8102e33}
+@media(max-width:600px){.styles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.fx{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:#fffdf7}
+.fx summary{cursor:pointer;font-weight:700}
+.fxgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+@media(max-width:600px){.fxgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.emobar{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 2px}
+.emobar .hint{margin:0 6px 0 0}
+.emobar button{padding:4px 7px;font-size:20px;line-height:1;background:#fff;border:1px solid var(--line);border-radius:8px}
 @media(max-width:600px){
   main{padding:12px 10px 50px}.card{padding:14px 12px 16px}
   .fmts{grid-template-columns:1fr}
@@ -96,6 +110,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button type="button" data-fmt="세로"><b>📱 쇼츠 (세로)</b><small>1080×1920 · 유튜브 쇼츠·릴스·밴드</small></button>
       <button type="button" data-fmt="가로"><b>🖥 일반 동영상 (가로)</b><small>1920×1080 · 유튜브·홈페이지·예배 화면</small></button>
     </div>
+    <h2 style="margin:14px 0 6px;font-size:16px">✨ 한 번에 스타일 <small style="font-weight:400;color:var(--muted)">(누르면 디자인·글자·효과가 어울리게 한꺼번에 맞춰집니다. 그 뒤 하나씩 바꿔도 돼요)</small></h2>
+    <div class="styles">
+      <button type="button" data-style="소식"><b>📰 세련된 소식</b><small>블랙&골드 · 명조</small></button>
+      <button type="button" data-style="선교"><b>✈️ 선교·유학 일기</b><small>따뜻한 종이 · 손편지</small></button>
+      <button type="button" data-style="말씀"><b>📖 말씀 묵상</b><small>양피지 · 고운바탕</small></button>
+      <button type="button" data-style="교회"><b>⛪ 교회 행사</b><small>스테인드글라스 · 힘있게</small></button>
+      <button type="button" data-style="아이"><b>🧸 주일학교·아이들</b><small>파스텔 · 동글체 · 스티커</small></button>
+      <button type="button" data-style="성탄"><b>🎄 성탄 축제</b><small>눈·전구 · 반짝</small></button>
+      <button type="button" data-style="부활"><b>🌸 부활절·봄</b><small>꽃 · 산뜻</small></button>
+      <button type="button" data-style="감사"><b>🍂 추수감사</b><small>낙엽 · 따뜻</small></button>
+    </div>
   </section>
   <div class="safe">🔒 사진과 음악은 <b>이 컴퓨터(폰) 안에서만</b> 영상으로 만들어지고, 인터넷 어디에도 올라가지 않습니다. 영상은 다운로드 폴더에 저장됩니다.</div>
 
@@ -115,6 +140,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <textarea id="bulk" rows="5" placeholder="첫 번째 사진 자막&#10;두 번째 사진 자막&#10;(자막 없는 사진은 빈 줄)"></textarea>
       <button id="bulkGo" style="margin-top:6px">사진에 자막 넣기</button>
     </details>
+    <div class="emobar"></div>
   </section>
 
   <section class="card">
@@ -150,6 +176,36 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div><label class="f">사진당 시간(초)</label><input type="number" id="s-per" min="1.5" max="10" step="0.5"></div>
       </div>
     </div>
+    <div class="row2">
+      <div><label class="f">글자 크기</label><select id="s-fs"><option value="보통">보통</option><option value="크게" selected>크게 (추천 · 다른 쇼츠 정도)</option><option value="아주">아주 크게 (어르신용)</option></select></div>
+      <div><label class="f">글자체</label><select id="s-font">
+        <option value="자동">자동 (디자인에 맞춤)</option>
+        <optgroup label="깔끔"><option value="고딕">본고딕 (깔끔·또렷)</option><option value="굵은제목">검은고딕 (굵고 힘있게)</option><option value="도현">도현체 (뉴스 자막 느낌)</option></optgroup>
+        <optgroup label="귀여운"><option value="동글">주아체 (동글동글)</option><option value="손글씨">개구체 (귀여운 손글씨)</option><option value="펜글씨">나눔손글씨 펜 (편지 느낌)</option></optgroup>
+        <optgroup label="단정·말씀"><option value="명조">나눔명조 (단정·고급)</option><option value="고운바탕">고운바탕 (따뜻한 말씀)</option></optgroup>
+      </select></div>
+    </div>
+    <div class="row2">
+      <div><label class="f">꾸미기 스티커</label><select id="s-stk">
+        <option value="없음">없음</option>
+        <optgroup label="교회"><option value="기도">🙏 기도 (🙏 ⛪ 🕊️)</option><option value="찬양">🎵 찬양 (🎵 🎶 🎹)</option><option value="사랑">❤️ 사랑 (❤️ 💕 😊)</option></optgroup>
+        <optgroup label="행사·절기"><option value="축하">🎉 축하 (🎉 ✨ 🎊)</option><option value="성탄">🎄 성탄 (🎄 ⭐ 🎁)</option><option value="봄">🌸 봄·부활 (🌸 🌷 🦋)</option><option value="감사">🍂 추수감사 (🍂 🙌 🌾)</option></optgroup>
+        <optgroup label="소식"><option value="여행">✈️ 여행·유학 (✈️ 🌍 📸)</option><option value="웃음">😊 웃음 (😊 👍 💛)</option></optgroup>
+      </select></div>
+      <div><label class="f">스티커 넣을 곳</label><select id="s-stkp"><option value="표지끝">표지·끝 화면만</option><option value="모두">사진 화면에도 (작게)</option></select></div>
+    </div>
+    <details class="fx" open>
+      <summary>🎬 영상 효과 <small>(동영상 앱처럼)</small></summary>
+      <div class="fxgrid">
+        <div><label class="f">장면 넘김</label><select id="s-tr"><option value="페이드">부드럽게 (페이드)</option><option value="밀기">옆으로 밀기</option><option value="위로">아래에서 올라오기</option><option value="확대">확대되며 나타나기</option><option value="섞어">골고루 섞어서</option><option value="바로">바로 넘김</option></select></div>
+        <div><label class="f">사진 움직임</label><select id="s-mv"><option value="번갈아">자동 (확대·축소·이동 번갈아)</option><option value="확대">천천히 확대</option><option value="축소">천천히 축소</option><option value="이동">옆으로 천천히 이동</option><option value="고정">움직이지 않음</option></select></div>
+        <div><label class="f">사진 색감</label><select id="s-flt"><option value="원본">원본</option><option value="따뜻">따뜻하게</option><option value="선명">선명하게</option><option value="흑백">흑백</option><option value="빈티지">빈티지 (옛날 사진)</option></select></div>
+        <div><label class="f">자막 나타나기</label><select id="s-capfx"><option value="올라오기">아래에서 스르륵</option><option value="한줄씩">한 줄씩 차례로</option><option value="그대로">바로 보이기</option></select></div>
+        <div><label class="f">진행 바 (위쪽 줄)</label><select id="s-bar"><option value="없음">없음</option><option value="표시">표시</option></select></div>
+        <div><label class="f">교회 이름 작게 (모서리)</label><select id="s-wm"><option value="없음">없음</option><option value="표시">표시 (끝 화면 작은 글씨)</option></select></div>
+      </div>
+    </details>
+    <div class="emobar"></div>
     <label class="f">원문 글 화면 (선택 · 끝 화면 앞에 따로 보여줄 원문 문장)</label>
     <textarea id="s-quote" rows="2" placeholder="예: 신자의 생활은 신학책과 교회 속에만 있지 않고, 신자가 살아가는 모든 곳에 있습니다."></textarea>
   </section>
@@ -227,24 +283,38 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script src="mp4-muxer.js"></script>
 <script>
 "use strict";
-let W = 1080, H = 1920;
+let W = 1080, H = 1920, FS = 1.3; const z = n => Math.round(n * FS);
 const FPS = 30, FADE = 0.6;
 function setFmt(f) { if (f === "가로") { W = 1920; H = 1080; } else { W = 1080; H = 1920; } }
-const FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",NanumGothic,sans-serif';
+const FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",NanumGothic,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const C = { red: "#c8102e", pine: "#14532d", gold: "#e5a823", night: "#0d1d40", soft: "rgb(255,236,190)" };
 const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", theme: "s-theme", per: "s-per" };
+const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", bar: "s-bar", wm: "s-wm" };
 const PRESETS = {
   nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   xmas: { title: "지난 성탄 찬양의 추억", sub: "동래언약교회 기관별 찬양대회", top: "동래언약교회 성탄절 특별행사", end: "12월 25일, / 올해도 함께 찬양해요", end2: "오전 10시 30분 · 교회당", end3: "메리 크리스마스", quote: "", theme: "성탄", per: 3 },
 };
-function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; if (!$("s-pst").value) $("s-pst").value = "모던"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); return s; }
+function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; if (!$("s-pst").value) $("s-pst").value = "모던"; if (!$("s-fs").value) $("s-fs").value = "크게"; if (!$("s-font").value) $("s-font").value = "자동"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); FS = { "보통": 1, "크게": 1.3, "아주": 1.55 }[s.fs] || 1.3; FAM = FONTS[s.font] || null; return s; }
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
 setS(Object.assign({}, PRESETS.nl, JSON.parse(localStorage.getItem("cc-shorts-set") || "{}")));
+const STYLES = {
+  "소식": { theme: "세련", font: "명조", rib: "선", pst: "모던", stk: "없음", tr: "페이드", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "표시" },
+  "선교": { theme: "종이", font: "고운바탕", rib: "유리", pst: "폴라로이드", stk: "여행", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음" },
+  "말씀": { theme: "말씀", font: "고운바탕", rib: "없음", pst: "모던", stk: "기도", stkp: "표지끝", tr: "페이드", mv: "확대", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음" },
+  "교회": { theme: "스테인드", font: "굵은제목", rib: "유리", pst: "꽉", stk: "찬양", stkp: "표지끝", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "표시" },
+  "아이": { theme: "귀여운", font: "동글", rib: "리본", pst: "폴라로이드", stk: "웃음", stkp: "모두", tr: "섞어", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "표시", wm: "없음" },
+  "성탄": { theme: "성탄", font: "도현", rib: "리본", pst: "모던", stk: "성탄", stkp: "모두", tr: "확대", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음" },
+  "부활": { theme: "봄", font: "동글", rib: "유리", pst: "모던", stk: "봄", stkp: "표지끝", tr: "위로", mv: "번갈아", flt: "따뜻", capfx: "올라오기", bar: "없음", wm: "없음" },
+  "감사": { theme: "추수", font: "도현", rib: "선", pst: "모던", stk: "감사", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "표시" },
+};
+document.querySelectorAll("[data-style]").forEach(b => b.onclick = () => {
+  setS(STYLES[b.dataset.style]); document.querySelectorAll("[data-style]").forEach(x => x.classList.toggle("on", x === b));
+  changed(); toast("스타일을 맞췄습니다 · 오른쪽 미리보기를 확인하세요");
+});
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
   const p = PRESETS[b.dataset.preset];
   if (b.dataset.preset === "nl") { const m = (localStorage.getItem("cc-shorts-nlno") || ""); p.title = "양목사의 유학일기" + (m ? " " + m : ""); }
@@ -329,8 +399,49 @@ function showMusic() { $("mname").textContent = music ? "🎵 " + music.name : "
 // ── 그리기 ───────────────────────────────────────
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
-const SERIF = '"Noto Serif KR","Nanum Myeongjo","나눔명조","Batang","바탕","AppleMyungjo",serif';
-const F = (size, bold = true) => `${bold ? 700 : 400} ${size}px ${TH.serif ? SERIF : FONT}`;
+const SERIF = '"Noto Serif KR","Nanum Myeongjo","나눔명조","Batang","바탕","AppleMyungjo","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",serif';
+// 글자체: 자동 = 디자인에 맞춤 / fam: 글꼴, k: 크기 보정, w: 굵기(굵게,보통)
+const FONTS = {
+  "자동": null,
+  "고딕": { fam: '"Noto Sans KR",' + FONT, k: 1, w: [800, 400] },
+  "굵은제목": { fam: '"Black Han Sans",' + FONT, k: 1, w: [400, 400] },
+  "도현": { fam: '"Do Hyeon",' + FONT, k: 1.05, w: [400, 400] },
+  "동글": { fam: '"Jua",' + FONT, k: 1, w: [400, 400] },
+  "손글씨": { fam: '"Gaegu",' + FONT, k: 1.15, w: [700, 700] },
+  "펜글씨": { fam: '"Nanum Pen Script",' + FONT, k: 1.35, w: [400, 400] },
+  "명조": { fam: '"Nanum Myeongjo",' + SERIF, k: 1, w: [800, 700] },
+  "고운바탕": { fam: '"Gowun Batang",' + SERIF, k: 1, w: [700, 700] },
+};
+let FAM = null;
+const STK = { "기도": ["🙏", "⛪", "🕊️"], "찬양": ["🎵", "🎶", "🎹"], "사랑": ["❤️", "💕", "😊"], "축하": ["🎉", "✨", "🎊"], "성탄": ["🎄", "⭐", "🎁"], "봄": ["🌸", "🌷", "🦋"], "감사": ["🍂", "🙌", "🌾"], "여행": ["✈️", "🌍", "📸"], "웃음": ["😊", "👍", "💛"] };
+function sticker(ctx, e, x, y, size, deg) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate((deg || 0) * Math.PI / 180);
+  ctx.font = `${Math.round(size)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = size * 0.15; ctx.shadowOffsetY = size * 0.05;
+  ctx.fillText(e, 0, 0); ctx.restore();
+}
+function stickers(ctx, s, where, idx = 0) {          // where: title / end / quote / photo
+  const set = STK[s.stk]; if (!set) return;
+  const L = LAND(), b = L ? 120 : 150;
+  if (where === "title") {
+    if (L) { sticker(ctx, set[0], 170, H * 0.36, b, -12); sticker(ctx, set[1], W - 170, H * 0.66, b, 12); sticker(ctx, set[2], W - 260, H * 0.24, b * 0.6, 8); }
+    else { sticker(ctx, set[0], 150, 520, b, -12); sticker(ctx, set[1], W - 150, 1330, b, 12); sticker(ctx, set[2], W - 190, 500, b * 0.6, 10); sticker(ctx, set[0], 200, 1420, b * 0.5, -6); }
+  } else if (where === "end") {
+    if (L) { sticker(ctx, set[1], 200, H - 170, b * 0.9, -10); sticker(ctx, set[2], W - 200, H - 170, b * 0.9, 10); }
+    else { sticker(ctx, set[1], 190, H - 330, b, -10); sticker(ctx, set[2], W - 190, H - 330, b, 10); sticker(ctx, set[0], W / 2, H - 230, b * 0.6, 0); }
+  } else if (where === "quote") {
+    sticker(ctx, set[0], L ? W - 200 : W - 160, L ? H - 150 : H - 380, b * 0.8, 10);
+  } else if (where === "photo" && s.stkp === "모두") {
+    sticker(ctx, set[idx % 3], L ? W - 110 : W - 110, L ? 150 : 300, b * 0.7, idx % 2 ? 10 : -10);
+  }
+}
+const F = (size, bold = true) => FAM ? `${FAM.w[bold ? 0 : 1]} ${Math.round(size * FAM.k)}px ${FAM.fam}` : `${bold ? 700 : 400} ${size}px ${TH.serif ? SERIF : FONT}`;
+async function loadFont(s, list) {                 // 고른 글꼴을 미리 받아 둠 (실패하면 기본 글꼴)
+  if (!FAM) return;
+  const txt = [s.title, s.sub, s.top, s.end, s.end2, s.end3, s.quote, "다음 편에서 계속됩니다 ▶ 1편 2편 3편 사진을 골라 주세요", ...(list || []).map(p => p.cap || "")].join(" ") || "가";
+  const fam = FAM.fam.split(",")[0];
+  try { await Promise.race([Promise.all(FAM.w.map(w => document.fonts.load(`${w} 40px ${fam}`, txt))), new Promise(r => setTimeout(r, 6000))]); } catch (e) {}
+}
 
 // ── 디자인 테마 ─────────────────────────────────
 function grad(ctx, stops, x0 = 0, y0 = 0, x1 = 0, y1 = H) { const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -452,46 +563,53 @@ const LAND = () => W > H;
 function titleCard(s) {
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 1); RIB = s.rib;
   if (TH.top) { ctx.save(); TH.top(ctx); ctx.restore(); }
-  ribbon(ctx, L ? 200 : 360, s.top, L ? 40 : 44);
-  const [lines, sz] = fitLines(ctx, s.title || " ", L ? 120 : 130, L ? W - 360 : W - 140);
+  ribbon(ctx, L ? 160 : 330, s.top, z(L ? 40 : 44));
+  const [lines, sz] = fitLines(ctx, s.title || " ", z(L ? 115 : 130), L ? W - 360 : W - 140);
   const lh = Math.round(sz * 1.3);
-  let y = L ? (H - lines.length * lh) / 2 - 10 : 700 - (lines.length - 1) * 80;
+  let y = L ? (H - lines.length * lh) / 2 - 10 : 760 - (lines.length - 1) * lh / 2;
   if (s.part) {                                    // 1편 / 3편 표시
-    const py = y - (L ? 70 : 90), ps = L ? 40 : 46;
+    const ps = z(L ? 40 : 46), py = y - ps * 1.9;
     ctx.save(); ctx.font = F(ps); const pw = ctx.measureText(s.part).width + ps * 1.6, ph = ps * 1.7;
     ctx.fillStyle = TH.accent; ctx.beginPath(); ctx.roundRect((W - pw) / 2, py - ph / 2, pw, ph, ph / 2); ctx.fill();
     ctx.fillStyle = TH.pill; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(s.part, W / 2, py + 2); ctx.restore();
   }
   for (const l of lines) { textC(ctx, y, l, sz, TH.title, { stroke: TH.tStroke ? 6 : 0, sfill: TH.tStroke, max: L ? W - 360 : W - 120 }); y += lh; }
-  textC(ctx, y + (L ? 24 : 40), s.sub, L ? 46 : 52, TH.sub, { bold: !!TH.serif });
+  textC(ctx, y + (L ? 24 : 40), s.sub, z(L ? 44 : 50), TH.sub, { bold: !!TH.serif });
+  stickers(ctx, s, "title");
   return c;
 }
 function endCard(s) {
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 2);
-  star(ctx, W / 2, L ? 250 : 520, L ? 55 : 70);
-  const [lines, sz] = fitLines(ctx, s.end || " ", L ? 90 : 96, L ? W - 400 : W - 140);
-  let y = L ? 360 : 700;
+  star(ctx, W / 2, L ? 200 : 500, z(L ? 50 : 66));
+  const [lines, sz] = fitLines(ctx, s.end || " ", z(L ? 84 : 96), L ? W - 400 : W - 140);
+  let y = L ? 300 + (FS - 1) * 60 : 660 + (FS - 1) * 80;
   for (const l of lines) { textC(ctx, y, l, sz, TH.title, { stroke: TH.eStroke ? 5 : 0, sfill: TH.eStroke, max: L ? W - 400 : W - 120 }); y += Math.round(sz * 1.35); }
-  textC(ctx, y + 30, s.end2, L ? 48 : 54, TH.sub, { bold: !!TH.serif });
-  if (s.end3) textC(ctx, L ? H - 190 : H - 560, s.end3, L ? 56 : 64, TH.end3 || TH.accent, { stroke: TH.eStroke ? 4 : 0, sfill: TH.eStroke });
-  if (s.next) textC(ctx, L ? H - 110 : H - 430, "다음 편에서 계속됩니다  ▶", L ? 44 : 52, TH.title, { bold: false });
+  textC(ctx, y + 30, s.end2, z(L ? 44 : 52), TH.sub, { bold: !!TH.serif });
+  if (s.end3) textC(ctx, L ? H - 190 : H - 560, s.end3, z(L ? 52 : 62), TH.end3 || TH.accent, { stroke: TH.eStroke ? 4 : 0, sfill: TH.eStroke });
+  if (s.next) textC(ctx, L ? H - 110 : H - 430, "다음 편에서 계속됩니다  ▶", z(L ? 40 : 50), TH.title, { bold: false });
+  stickers(ctx, s, "end");
   return c;
 }
 function quoteCard(s) {
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 3); RIB = s.rib;
-  ribbon(ctx, L ? 130 : 360, s.top, L ? 38 : 44);
+  ribbon(ctx, L ? 110 : 330, s.top, z(L ? 38 : 44));
   ctx.fillStyle = TH.accent; ctx.font = F(L ? 170 : 220); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("“", W / 2, L ? 190 : 470);
-  const maxW = L ? W - 420 : W - 200, area = L ? 440 : 820, top0 = L ? 360 : 640;
-  let size = L ? 64 : 72, lines;
-  for (;;) { ctx.font = F(size); lines = wrap(ctx, s.quote.replace(/\s*\/\s*/g, " "), maxW); if (lines.length * size * 1.5 <= area || size <= 40) break; size -= 4; }
+  const maxW = L ? W - 320 : W - 140, area = L ? 500 : 900, top0 = L ? 340 : 620;
+  let size = z(L ? 62 : 72), lines;
+  for (;;) { ctx.font = F(size); lines = wrap(ctx, s.quote.replace(/\s*\/\s*/g, " "), maxW); if (lines.length * size * 1.5 <= area || size <= z(40)) break; size -= 4; }
   let y = top0 + Math.max(0, (area - lines.length * size * 1.5) / 2) - (L ? 40 : 0);
   for (const l of lines) { textC(ctx, y, l, size, TH.title, { max: maxW, stroke: TH.tStroke && TH.title !== "#fff" ? 4 : 0, sfill: TH.tStroke }); y += Math.round(size * 1.5); }
   ctx.fillStyle = TH.accent; ctx.fillRect(W / 2 - 60, y + 26, 120, 5);
-  textC(ctx, y + 62, s.sub, L ? 40 : 46, TH.sub, { bold: !!TH.serif });
+  textC(ctx, y + 62, s.sub, z(L ? 38 : 44), TH.sub, { bold: !!TH.serif });
+  stickers(ctx, s, "quote");
   return c;
 }
-function photoCard(p, s, idx) {
+const FLT = { "따뜻": "sepia(.18) saturate(1.2) brightness(1.04)", "선명": "saturate(1.35) contrast(1.08)", "흑백": "grayscale(1) contrast(1.1)", "빈티지": "sepia(.45) contrast(.92) saturate(.8) brightness(1.05)" };
+function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자막 빼고 / "cap" 자막만(투명)
   const c = mk(), ctx = c.getContext("2d"), im = p.bmp, L = LAND(), st = s.pst || "모던"; RIB = s.rib; TH = THEMES[s.theme] || THEMES["기본"];
+  const flt = FLT[s.flt] || "none";
+  let g;
+  if (mode !== "cap") {
   // 배경: 같은 사진을 꽉 채워 흐리게 + 위아래 어둡게
   const cs = Math.max(W / im.width, H / im.height) * 1.08;
   ctx.save(); ctx.filter = "blur(46px) saturate(1.15)";
@@ -500,7 +618,7 @@ function photoCard(p, s, idx) {
   ctx.fillStyle = "rgba(8,14,30,.38)"; ctx.fillRect(0, 0, W, H);
   if (st === "꽉") {                                // 화면 가득 (가장자리가 조금 잘림)
     const k = Math.max(W / im.width, H / im.height);
-    ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
+    ctx.filter = flt; ctx.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k); ctx.filter = "none";
   } else if (st === "폴라로이드") {
     const k = L ? Math.min((W - 360) / im.width, (H - 420) / im.height) : Math.min((W - 160) / im.width, 1220 / im.height);
     const pw = im.width * k, ph = im.height * k, fw = pw + 40, fh = ph + (L ? 80 : 110), ang = [-2.2, 1.6, -1.2, 2.0][idx % 4] * Math.PI / 180 * (L ? 0.6 : 1);
@@ -508,25 +626,26 @@ function photoCard(p, s, idx) {
     ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-ang);
     ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 36; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 24;
     ctx.fillStyle = "#fff"; ctx.fillRect(-fw / 2, -fh / 2, fw, fh); ctx.shadowColor = "transparent";
-    ctx.drawImage(im, -fw / 2 + 20, -fh / 2 + 20, pw, ph); ctx.restore();
+    ctx.filter = flt; ctx.drawImage(im, -fw / 2 + 20, -fh / 2 + 20, pw, ph); ctx.restore();
   } else {                                          // 모던: 크게, 둥근 모서리, 부드러운 그림자
     const maxW = L ? W - 160 : W - 90, maxH = L ? H - 150 : H - 560;
     const k = Math.min(maxW / im.width, maxH / im.height), pw = im.width * k, ph = im.height * k;
     const x = (W - pw) / 2, y = L ? (H - ph) / 2 + 10 : (H - ph) / 2 - 20, r = L ? 22 : 30;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 60; ctx.shadowOffsetY = 18;
     ctx.fillStyle = "#000"; ctx.beginPath(); ctx.roundRect(x, y, pw, ph, r); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, pw, ph, r); ctx.clip(); ctx.drawImage(im, x, y, pw, ph); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(x, y, pw, ph, r); ctx.clip(); ctx.filter = flt; ctx.drawImage(im, x, y, pw, ph); ctx.restore();
     ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.roundRect(x, y, pw, ph, r); ctx.stroke(); ctx.restore();
   }
   // 위쪽 살짝 어둡게 (띠 글씨가 잘 보이게)
-  let g = ctx.createLinearGradient(0, 0, 0, L ? 180 : 360); g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  g = ctx.createLinearGradient(0, 0, 0, L ? 180 : 360); g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, L ? 180 : 360);
-  ribbon(ctx, L ? 64 : 150, s.top, L ? 40 : 42);
-  const cap = p.cap || (st === "폴라로이드" ? "" : "");
-  if (cap) {                                        // 자막: 아래쪽 그라데이션 위에 흰 글씨 (방송 자막 느낌)
-    const maxW = L ? W - 360 : W - 140, keep = L ? 2 : 3, most = L ? 4 : 6;
-    let size = L ? 54 : 62, lines;
-    for (;;) { ctx.font = F(size); lines = wrap(ctx, cap, maxW); if (lines.length <= keep || size <= (L ? 36 : 40)) break; size -= 4; }
+  ribbon(ctx, L ? 64 : 150, s.top, z(L ? 36 : 40));
+  }
+  const cap = p.cap || "";
+  if (cap && mode !== "nocap") {                                        // 자막: 아래쪽 그라데이션 위에 흰 글씨 (방송 자막 느낌)
+    const maxW = L ? W - 260 : W - 90, keep = L ? 2 : 3, most = L ? 4 : 6;
+    let size = z(L ? 54 : 64), lines;
+    for (;;) { ctx.font = F(size); lines = wrap(ctx, cap, maxW); if (lines.length <= keep || size <= z(L ? 36 : 42)) break; size -= 4; }
     if (lines.length > most) { lines = lines.slice(0, most); lines[most - 1] = lines[most - 1].replace(/\s*\S*$/, "") + "…"; }
     const lh = Math.round(size * 1.42), bottom = L ? 70 : 170, top = H - bottom - lh * lines.length;
     g = ctx.createLinearGradient(0, top - (L ? 160 : 260), 0, H);
@@ -534,9 +653,12 @@ function photoCard(p, s, idx) {
     ctx.fillStyle = g; ctx.fillRect(0, top - (L ? 160 : 260), W, H);
     ctx.fillStyle = TH.accent; ctx.fillRect(W / 2 - 40, top - 34, 80, 5);
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 12;
-    lines.forEach((l, i) => textC(ctx, top + i * lh, l, size, "#fff", { max: maxW }));
+    c.lines = [];
+    lines.forEach((l, i) => { if (mode === "cap") { c.lines.push(top + i * lh - 6); } textC(ctx, top + i * lh, l, size, "#fff", { max: maxW, stroke: Math.round(size / 14), sfill: "rgba(0,0,0,.85)" }); });
+    c.lh = lh; c.capTop = top - (L ? 160 : 260);
     ctx.restore();
-  } else if (st === "폴라로이드") textC(ctx, L ? H - 98 : H - 230, (s.title || "").replace(/\s*\/\s*/g, " "), L ? 50 : 64, "#fff", { stroke: 4, sfill: "#1d2433" });
+  } else if (!cap && mode !== "cap" && st === "폴라로이드") textC(ctx, L ? H - 98 : H - 230, (s.title || "").replace(/\s*\/\s*/g, " "), z(L ? 48 : 60), "#fff", { stroke: 4, sfill: "#1d2433" });
+  if (mode !== "cap") stickers(ctx, s, "photo", idx);
   return c;
 }
 const capSecs = (cap, per) => cap ? Math.max(per, 2 + cap.length / 12) : per;
@@ -553,6 +675,20 @@ function plan(s, list = photos) {
   return { n, fade, total: n.reduce((a, b) => a + b, 0) - fade * (n.length - 1) };
 }
 
+// ── 이모티콘 넣기 (마지막으로 누른 글 칸의 커서 위치에) ──
+let lastField = null;
+document.addEventListener("focusin", e => { const t = e.target; if ((t.tagName === "INPUT" && t.type === "text") || t.tagName === "TEXTAREA") lastField = t; });
+const EMOJI = "🙏 ✝️ ⛪ 🕊️ 📖 ❤️ 💕 😊 😍 🥰 👍 🙌 🎉 ✨ ⭐ 🌟 🎄 🎁 🎵 🎶 🌸 🌷 🍂 ☀️ 🌈 ✈️ 🌍 🇳🇱 🇰🇷 📸 👨‍👩‍👧‍👦 🏫 🎂 💐".split(" ");
+document.querySelectorAll(".emobar").forEach(bar => {
+  bar.innerHTML = '<span class="hint">😊 이모티콘 넣기 <small>(글 칸을 먼저 누르고 고르세요)</small></span>';
+  for (const e of EMOJI) { const b = document.createElement("button"); b.type = "button"; b.textContent = e;
+    b.onmousedown = ev => ev.preventDefault();
+    b.onclick = () => { const f = lastField; if (!f) return toast("이모티콘을 넣을 글 칸을 먼저 눌러 주세요");
+      const a = f.selectionStart ?? f.value.length, z2 = f.selectionEnd ?? a; f.value = f.value.slice(0, a) + e + f.value.slice(z2);
+      f.focus(); f.selectionStart = f.selectionEnd = a + e.length; f.dispatchEvent(new Event("input", { bubbles: true })); };
+    bar.appendChild(b); }
+});
+
 // ── 미리보기 · 자동 글 ───────────────────────────
 let pvTimer;
 function changed() { clearTimeout(pvTimer); pvTimer = setTimeout(refresh, 250); saveSoon(); }
@@ -568,7 +704,7 @@ async function refresh() {
   const s = getS(); fmtUI(s.fmt); showPartMusic();
   localStorage.setItem("cc-shorts-set", JSON.stringify(s));
   const m = s.title.match(/유학일기\s*(\d+)/); if (m) localStorage.setItem("cc-shorts-nlno", String(Number(m[1]) + 1));
-  await document.fonts.ready;
+  await document.fonts.ready; await loadFont(s, photos.slice(0, 1));
   const cards = [titleCard(s), photos.length ? photoCard(photos[0], s, 0) : null, endCard(s)];
   cards.forEach((c, i) => { const cv = $("pv" + i), ctx = cv.getContext("2d"), w = cv.width, h = cv.height; ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, w, h); if (c) ctx.drawImage(c, 0, 0, w, h); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", w / 2, h / 2); } });
   const t = plan(s).total / FPS, K = Math.min(Number(s.parts) || 1, photos.length || 1);
@@ -710,16 +846,44 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e });
   enc.configure(vsel.cfg);
   // 장면: 필요할 때 그리고 다 쓰면 버림 (메모리 절약)
+  const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로";
+  const isPhoto = i => i >= 1 && i <= nP;
   const cache = new Map();
-  const card = i => { if (!cache.has(i)) cache.set(i, i === 0 ? titleCard(s) : i === n.length - 1 ? endCard(s) : i > list.length ? quoteCard(s) : photoCard(list[i - 1], s, i - 1)); return cache.get(i); };
+  const get = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
+  const base = i => get(i + "b", () => i === 0 ? titleCard(s) : i === last ? endCard(s) : !isPhoto(i) ? quoteCard(s) : photoCard(list[i - 1], s, i - 1, fx ? "nocap" : ""));
+  const capL = i => get(i + "c", () => photoCard(list[i - 1], s, i - 1, "cap"));
+  const MV = ["확대", "축소", "이동"];
+  const motion = i => s.mv === "번갈아" ? (isPhoto(i) ? MV[(i - 1) % 3] : "확대") : s.mv;
+  const TRS = ["페이드", "밀기", "위로", "확대"];
+  const trans = i => s.tr === "섞어" ? TRS[i % 4] : s.tr;
   const out = mk(), o = out.getContext("2d");
-  const draw = (i, k, a = 1) => {           // 천천히 확대(켄 번즈)
-    const z = 1 + 0.06 * (k / Math.max(1, n[i] - 1)), cw = W / z, ch = H / z;
-    o.globalAlpha = a; o.drawImage(card(i), (W - cw) / 2, (H - ch) / 2, cw, ch, 0, 0, W, H); o.globalAlpha = 1;
+  const scA = mk(), scB = mk();
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const scene = (i, k, cv) => {                    // 한 장면의 k번째 그림 (사진 움직임 + 자막 효과)
+    const x = cv.getContext("2d"), t = k / Math.max(1, n[i] - 1), mv = motion(i);
+    let zm = 1, ox = 0;
+    if (mv === "확대") zm = 1 + 0.07 * t; else if (mv === "축소") zm = 1.07 - 0.07 * t; else if (mv === "이동") { zm = 1.08; ox = (t - .5) * (W - W / zm) * 0.95; }
+    const cw = W / zm, ch = H / zm;
+    x.globalAlpha = 1; x.drawImage(base(i), (W - cw) / 2 + ox, (H - ch) / 2, cw, ch, 0, 0, W, H);
+    if (fx && isPhoto(i) && list[i - 1].cap) {
+      const c = capL(i), T = Math.round(FPS * 0.5);
+      if (s.capfx === "올라오기") { const e = ease(Math.min(1, k / T)); x.globalAlpha = e; x.drawImage(c, 0, (1 - e) * 70); x.globalAlpha = 1; }
+      else {                                          // 한 줄씩: 줄마다 0.35초 간격
+        const gr = Math.min(1, k / T); x.save(); x.globalAlpha = gr; x.beginPath(); x.rect(0, 0, W, (c.lines && c.lines[0]) || H); x.clip(); x.drawImage(c, 0, 0); x.restore();
+        (c.lines || []).forEach((y0, j) => { const e = ease(Math.max(0, Math.min(1, (k - j * FPS * 0.35) / T))); if (!e) return;
+          x.save(); x.beginPath(); x.rect(0, y0, W, c.lh + 6); x.clip(); x.globalAlpha = e; x.drawImage(c, (1 - e) * -40, 0); x.restore(); });
+      }
+    }
+    return cv;
+  };
+  const overlay = () => {                            // 진행 바 · 교회 이름
+    if (s.bar === "표시") { o.fillStyle = "rgba(255,255,255,.25)"; o.fillRect(0, 0, W, 10); o.fillStyle = TH.accent; o.fillRect(0, 0, W * Math.min(1, (f + 1) / total), 10); }
+    if (s.wm === "표시" && s.end2) { o.save(); o.font = F(LAND() ? 30 : 34); o.textAlign = "left"; o.textBaseline = "top"; o.globalAlpha = .75; o.shadowColor = "rgba(0,0,0,.6)"; o.shadowBlur = 8; o.fillStyle = "#fff"; o.fillText("⛪ " + s.end2, 36, LAND() ? 30 : 40); o.restore(); }
   };
   let f = 0;
   const span = (p1 - p0) * 0.92;
   const emit = async () => {
+    overlay();
     const vf = new VideoFrame(out, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close(); f++;
     if (err) throw err;
@@ -728,9 +892,18 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
   };
   for (let i = 0; i < n.length; i++) {
     const start = i ? fade : 0, end = n[i] - (i < n.length - 1 ? fade : 0);
-    for (let k = start; k < end; k++) { draw(i, k); await emit(); }
-    if (i < n.length - 1) for (let j = 0; j < fade; j++) { draw(i, end + j); draw(i + 1, j, (j + 1) / (fade + 1)); await emit(); }
-    cache.delete(i - 1);
+    for (let k = start; k < end; k++) { o.drawImage(scene(i, k, scA), 0, 0); await emit(); }
+    if (i < n.length - 1) for (let j = 0; j < fade; j++) {
+      const t = ease((j + 1) / (fade + 1)), A = scene(i, end + j, scA), B = scene(i + 1, j, scB), tr = trans(i);
+      o.globalAlpha = 1;
+      if (tr === "밀기") { o.drawImage(A, -t * W, 0); o.drawImage(B, (1 - t) * W, 0); }
+      else if (tr === "위로") { o.drawImage(A, 0, 0); o.fillStyle = "rgba(0,0,0," + t * .4 + ")"; o.fillRect(0, 0, W, H); o.drawImage(B, 0, (1 - t) * H); }
+      else if (tr === "확대") { o.drawImage(A, 0, 0); const sc = 1.25 - .25 * t; o.globalAlpha = t; o.drawImage(B, W * (1 - sc) / 2, H * (1 - sc) / 2, W * sc, H * sc); }
+      else if (tr === "바로") { o.drawImage(j < fade / 2 ? A : B, 0, 0); }
+      else { o.drawImage(A, 0, 0); o.globalAlpha = t; o.drawImage(B, 0, 0); }
+      o.globalAlpha = 1; await emit();
+    }
+    cache.delete((i - 1) + "b"); cache.delete((i - 1) + "c");
   }
   await enc.flush(); enc.close();
   if (err) throw err;
@@ -756,7 +929,7 @@ let outUrls = [];
 $("go").onclick = async () => {
   if (busy) return;
   if (!photos.length) return toast("사진을 먼저 골라 주세요");
-  getS();
+  await loadFont(getS(), photos);
   const vsel = await pickVideo();
   if (!vsel) { $("unsup").hidden = false; return; }
   busy = true; $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false;
