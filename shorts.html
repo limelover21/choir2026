@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>쇼츠 만들기 · 동래언약교회</title>
+<title>쇼츠·동영상 만들기 · 동래언약교회</title>
 <style>
 :root{--pine:#14532d;--pine2:#1f7a45;--red:#c8102e;--gold:#e5a823;--cream:#fdf8ef;--ink:#1d2433;--line:#e6dcc8;--muted:#6b6455}
 *{box-sizing:border-box}
@@ -53,17 +53,30 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .copyrow b{font-size:15px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
+.fmts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fmts button{flex-direction:column;align-items:flex-start;padding:14px 16px;background:#fbf6ea;border:2px solid #e6dcc8;font-weight:400;text-align:left}
+.fmts button b{font-size:17px}.fmts button small{color:var(--muted);font-size:13px}
+.fmts button.on{border-color:var(--pine);background:#eef7ef;box-shadow:0 0 0 3px rgba(31,122,69,.15)}
+.pv.land{grid-template-columns:1fr}.pv.land canvas{aspect-ratio:16/9}
 .mus{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
 <header>
-  <h1>🎬 쇼츠 만들기</h1>
-  <p>사진을 고르고 버튼 한 번 — 세로 쇼츠 영상(1080×1920)이 만들어집니다</p>
+  <h1>🎬 쇼츠·동영상 만들기</h1>
+  <p>사진을 고르고 버튼 한 번 — 쇼츠(세로)나 일반 동영상(가로)이 만들어집니다</p>
 </header>
 
 <main>
 <div>
+  <section class="card" style="padding:14px 18px">
+    <h2 style="margin-bottom:8px">어떤 영상을 만들까요?</h2>
+    <select id="s-fmt" hidden><option value="세로">세로</option><option value="가로">가로</option></select>
+    <div class="fmts">
+      <button type="button" data-fmt="세로"><b>📱 쇼츠 (세로)</b><small>1080×1920 · 유튜브 쇼츠·릴스·밴드</small></button>
+      <button type="button" data-fmt="가로"><b>🖥 일반 동영상 (가로)</b><small>1920×1080 · 유튜브·홈페이지·예배 화면</small></button>
+    </div>
+  </section>
   <div class="safe">🔒 사진과 음악은 <b>이 컴퓨터(폰) 안에서만</b> 영상으로 만들어지고, 인터넷 어디에도 올라가지 않습니다. 영상은 다운로드 폴더에 저장됩니다.</div>
 
   <section class="card">
@@ -75,6 +88,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
     </div>
     <ul id="plist"></ul>
     <div id="pinfo" class="hint"></div>
+    <div class="dl" style="margin-top:4px"><span class="hint" id="saved" style="margin:0;align-self:center">💾 작업은 이 컴퓨터에 자동 저장됩니다</span>
+      <button id="newWork" style="margin-left:auto">🗑 새 영상 시작 (모두 비우기)</button></div>
     <details style="margin-top:6px">
       <summary style="cursor:pointer;font-weight:700">✏️ 자막 한꺼번에 입력하기 (한 줄 = 사진 한 장)</summary>
       <textarea id="bulk" rows="5" placeholder="첫 번째 사진 자막&#10;두 번째 사진 자막&#10;(자막 없는 사진은 빈 줄)"></textarea>
@@ -94,7 +109,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <div><label class="f">제목 <small>(/ 를 넣으면 그 자리에서 줄이 바뀝니다)</small></label><input type="text" id="s-title"></div>
       <div><label class="f">부제</label><input type="text" id="s-sub"></div>
     </div>
-    <label class="f">상단 띠 문구 (모든 사진 위에 나옴)</label><input type="text" id="s-top">
+    <div class="row2" style="grid-template-columns:1fr 190px">
+      <div><label class="f">상단 띠 문구 (모든 사진 위에 나옴)</label><input type="text" id="s-top"></div>
+      <div><label class="f">띠 모양</label><select id="s-rib"><option value="유리">유리 (반투명)</option><option value="선">금색 선</option><option value="리본">빨간 리본</option><option value="없음">띠 없음</option></select></div>
+    </div>
     <div class="row2">
       <div><label class="f">끝 화면 큰 글씨</label><input type="text" id="s-end"></div>
       <div><label class="f">끝 화면 작은 글씨</label><input type="text" id="s-end2"></div>
@@ -178,20 +196,22 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script src="mp4-muxer.js"></script>
 <script>
 "use strict";
-const W = 1080, H = 1920, FPS = 30, FADE = 0.6;
+let W = 1080, H = 1920;
+const FPS = 30, FADE = 0.6;
+function setFmt(f) { if (f === "가로") { W = 1920; H = 1080; } else { W = 1080; H = 1920; } }
 const FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",NanumGothic,sans-serif';
 const C = { red: "#c8102e", pine: "#14532d", gold: "#e5a823", night: "#0d1d40", soft: "rgb(255,236,190)" };
 const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", theme: "s-theme", per: "s-per" };
+const KEYS = { fmt: "s-fmt", rib: "s-rib", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", theme: "s-theme", per: "s-per" };
 const PRESETS = {
   nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   xmas: { title: "지난 성탄 찬양의 추억", sub: "동래언약교회 기관별 찬양대회", top: "동래언약교회 성탄절 특별행사", end: "12월 25일, / 올해도 함께 찬양해요", end2: "오전 10시 30분 · 교회당", end3: "메리 크리스마스", quote: "", theme: "성탄", per: 3 },
 };
-function getS() { const s = {}; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); return s; }
+function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); return s; }
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
 setS(Object.assign({}, PRESETS.nl, JSON.parse(localStorage.getItem("cc-shorts-set") || "{}")));
 document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => {
@@ -243,6 +263,7 @@ function renderList() {
   });
   $("pinfo").textContent = photos.length ? `사진 ${photos.length}장 · ▲▼로 순서를 바꿀 수 있습니다` : "";
   $("bulk").value = photos.map(p => p.cap).join("\n");
+  saveSoon();
 }
 $("bulkGo").onclick = () => {
   const lines = $("bulk").value.split("\n");
@@ -254,8 +275,8 @@ $("bulkGo").onclick = () => {
 // ── 음악 ─────────────────────────────────────────
 let music = null;
 $("mpick").onclick = () => $("mfile").click();
-$("mfile").onchange = e => { music = e.target.files[0] || null; e.target.value = ""; showMusic(); };
-$("mclear").onclick = () => { music = null; showMusic(); };
+$("mfile").onchange = e => { music = e.target.files[0] || null; e.target.value = ""; showMusic(); saveSoon(); };
+$("mclear").onclick = () => { music = null; showMusic(); saveSoon(); };
 function showMusic() { $("mname").textContent = music ? "🎵 " + music.name : "없음 — 음악 없이 만들어집니다"; $("mclear").hidden = !music; }
 
 // ── 그리기 ───────────────────────────────────────
@@ -304,52 +325,80 @@ function textC(ctx, y, txt, size, fill, { bold = true, stroke = 0, sfill = null,
   if (stroke) { ctx.lineWidth = stroke * 2; ctx.strokeStyle = sfill; ctx.lineJoin = "round"; ctx.strokeText(txt, W / 2, y); }
   ctx.fillStyle = fill; ctx.fillText(txt, W / 2, y);
 }
-function ribbon(ctx, cy, txt, size) {
-  if (!txt) return;
-  ctx.font = F(size); const w = ctx.measureText(txt).width + 120, x0 = (W - w) / 2, x1 = (W + w) / 2, h = size + 44;
-  ctx.fillStyle = C.red; ctx.beginPath();
-  ctx.moveTo(x0 - 30, cy - h / 2); ctx.lineTo(x1 + 30, cy - h / 2); ctx.lineTo(x1, cy); ctx.lineTo(x1 + 30, cy + h / 2); ctx.lineTo(x0 - 30, cy + h / 2); ctx.lineTo(x0, cy); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, W / 2, cy + 2);
+let RIB = "유리";
+function ribbon(ctx, cy, txt, size) {           // 상단 띠: 유리 / 금색 선 / 빨간 리본 / 없음
+  if (!txt || RIB === "없음") return;
+  ctx.save();
+  if (RIB === "리본") {
+    ctx.font = F(size); const w = Math.min(W - 160, ctx.measureText(txt).width + 120), x0 = (W - w) / 2, x1 = (W + w) / 2, h = size + 44;
+    ctx.fillStyle = C.red; ctx.beginPath();
+    ctx.moveTo(x0 - 30, cy - h / 2); ctx.lineTo(x1 + 30, cy - h / 2); ctx.lineTo(x1, cy); ctx.lineTo(x1 + 30, cy + h / 2); ctx.lineTo(x0 - 30, cy + h / 2); ctx.lineTo(x0, cy); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, W / 2, cy + 2, w - 40);
+  } else if (RIB === "선") {
+    size = Math.round(size * 0.92);
+    ctx.font = `600 ${size}px ${FONT}`; ctx.letterSpacing = "6px";
+    const tw = Math.min(W - 320, ctx.measureText(txt).width), line = Math.min(120, (W - tw) / 2 - 60);
+    ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 14;
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, W / 2, cy + 2, W - 320);
+    ctx.shadowColor = "transparent"; ctx.fillStyle = C.gold;
+    ctx.fillRect(W / 2 - tw / 2 - 30 - line, cy - 1.5, line, 3); ctx.fillRect(W / 2 + tw / 2 + 30, cy - 1.5, line, 3);
+  } else {
+    size = Math.round(size * 0.9);
+    ctx.font = `600 ${size}px ${FONT}`; ctx.letterSpacing = "3px";
+    const tw = ctx.measureText(txt).width, dot = size * 0.32, padX = size * 1.05, gap = size * 0.55;
+    const w = Math.min(W - 80, tw + padX * 2 + dot * 2 + gap), h = size * 2.1, x = (W - w) / 2, y = cy - h / 2;
+    ctx.shadowColor = "rgba(0,0,0,.28)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = "rgba(10,18,38,.42)"; ctx.beginPath(); ctx.roundRect(x, y, w, h, h / 2); ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.38)"; ctx.stroke();
+    ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(x + padX + dot, cy, dot, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText(txt, x + padX + dot * 2 + gap, cy + 2, w - padX * 2 - dot * 2 - gap);
+  }
+  ctx.restore();
 }
 function star(ctx, cx, cy, r) {
   ctx.fillStyle = C.gold; ctx.beginPath();
   for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = -Math.PI / 2 + i * Math.PI / 5; ctx[i ? "lineTo" : "moveTo"](cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
   ctx.fill();
 }
+const LAND = () => W > H;
 function titleCard(s) {
-  const c = mk(), ctx = c.getContext("2d"); bg(ctx, s.theme, 1);
-  if (s.theme === "성탄") for (let i = 0, x = 60; x < W; x += 90, i++) { ctx.fillStyle = i % 3 ? C.gold : "rgb(255,230,150)"; ctx.beginPath(); ctx.arc(x, 120 + (i % 2 ? 15 : -15), 14, 0, 7); ctx.fill(); }
-  ribbon(ctx, 360, s.top, 44);
-  const [lines, sz] = fitLines(ctx, s.title || " ", 130);
-  let y = 700 - (lines.length - 1) * 80;
-  for (const l of lines) { textC(ctx, y, l, sz, "#fff", { stroke: 6, sfill: C.pine }); y += Math.round(sz * 1.3); }
-  textC(ctx, y + 40, s.sub, 52, C.soft, { bold: false });
+  const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 1); RIB = s.rib;
+  if (s.theme === "성탄") for (let i = 0, x = 60; x < W; x += 90, i++) { ctx.fillStyle = i % 3 ? C.gold : "rgb(255,230,150)"; ctx.beginPath(); ctx.arc(x, (L ? 70 : 120) + (i % 2 ? 15 : -15), 14, 0, 7); ctx.fill(); }
+  ribbon(ctx, L ? 200 : 360, s.top, L ? 40 : 44);
+  const [lines, sz] = fitLines(ctx, s.title || " ", L ? 120 : 130, L ? W - 360 : W - 140);
+  const lh = Math.round(sz * 1.3);
+  let y = L ? (H - lines.length * lh) / 2 - 10 : 700 - (lines.length - 1) * 80;
+  for (const l of lines) { textC(ctx, y, l, sz, "#fff", { stroke: 6, sfill: C.pine, max: L ? W - 360 : W - 120 }); y += lh; }
+  textC(ctx, y + (L ? 24 : 40), s.sub, L ? 46 : 52, C.soft, { bold: false });
   return c;
 }
 function endCard(s) {
-  const c = mk(), ctx = c.getContext("2d"); bg(ctx, s.theme, 2);
-  star(ctx, W / 2, 520, 70);
-  const [lines, sz] = fitLines(ctx, s.end || " ", 96);
-  let y = 700;
-  for (const l of lines) { textC(ctx, y, l, sz, "#fff", { stroke: 5, sfill: C.red }); y += Math.round(sz * 1.35); }
-  textC(ctx, y + 30, s.end2, 54, C.soft, { bold: false });
-  if (s.end3) textC(ctx, H - 560, s.end3, 64, C.gold);
+  const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 2);
+  star(ctx, W / 2, L ? 250 : 520, L ? 55 : 70);
+  const [lines, sz] = fitLines(ctx, s.end || " ", L ? 90 : 96, L ? W - 400 : W - 140);
+  let y = L ? 360 : 700;
+  for (const l of lines) { textC(ctx, y, l, sz, "#fff", { stroke: 5, sfill: C.red, max: L ? W - 400 : W - 120 }); y += Math.round(sz * 1.35); }
+  textC(ctx, y + 30, s.end2, L ? 48 : 54, C.soft, { bold: false });
+  if (s.end3) textC(ctx, L ? H - 190 : H - 560, s.end3, L ? 56 : 64, C.gold);
   return c;
 }
 function quoteCard(s) {
-  const c = mk(), ctx = c.getContext("2d"); bg(ctx, s.theme, 3);
-  ribbon(ctx, 360, s.top, 44);
-  ctx.fillStyle = C.gold; ctx.font = F(220); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("“", W / 2, 470);
-  let size = 72, lines;
-  for (;;) { ctx.font = F(size); lines = wrap(ctx, s.quote.replace(/\s*\/\s*/g, " "), W - 200); if (lines.length * size * 1.5 <= 820 || size <= 44) break; size -= 4; }
-  let y = 760 + Math.max(0, (820 - lines.length * size * 1.5) / 2) - 120;
-  for (const l of lines) { textC(ctx, y, l, size, "#fff", { max: W - 200 }); y += Math.round(size * 1.5); }
-  ctx.fillStyle = C.gold; ctx.fillRect(W / 2 - 60, y + 30, 120, 5);
-  textC(ctx, y + 70, s.sub, 46, C.soft, { bold: false });
+  const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 3); RIB = s.rib;
+  ribbon(ctx, L ? 130 : 360, s.top, L ? 38 : 44);
+  ctx.fillStyle = C.gold; ctx.font = F(L ? 170 : 220); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("“", W / 2, L ? 190 : 470);
+  const maxW = L ? W - 420 : W - 200, area = L ? 440 : 820, top0 = L ? 360 : 640;
+  let size = L ? 64 : 72, lines;
+  for (;;) { ctx.font = F(size); lines = wrap(ctx, s.quote.replace(/\s*\/\s*/g, " "), maxW); if (lines.length * size * 1.5 <= area || size <= 40) break; size -= 4; }
+  let y = top0 + Math.max(0, (area - lines.length * size * 1.5) / 2) - (L ? 40 : 0);
+  for (const l of lines) { textC(ctx, y, l, size, "#fff", { max: maxW }); y += Math.round(size * 1.5); }
+  ctx.fillStyle = C.gold; ctx.fillRect(W / 2 - 60, y + 26, 120, 5);
+  textC(ctx, y + 62, s.sub, L ? 40 : 46, C.soft, { bold: false });
   return c;
 }
 function photoCard(p, s, idx) {
-  const c = mk(), ctx = c.getContext("2d"), im = p.bmp;
+  const c = mk(), ctx = c.getContext("2d"), im = p.bmp, L = LAND(); RIB = s.rib;
   // 배경: 같은 사진을 꽉 채워 흐리게
   const cs = Math.max(W / im.width, H / im.height) * 1.1;
   ctx.save(); ctx.filter = "blur(40px)";
@@ -357,22 +406,26 @@ function photoCard(p, s, idx) {
   ctx.restore();
   ctx.fillStyle = "rgba(10,20,45,.45)"; ctx.fillRect(0, 0, W, H);
   // 폴라로이드 액자
-  const k = Math.min((W - 160) / im.width, 1220 / im.height), pw = im.width * k, ph = im.height * k;
-  const fw = pw + 40, fh = ph + 110, ang = [-2.2, 1.6, -1.2, 2.0][idx % 4] * Math.PI / 180;
-  const cx = W / 2, cy = H / 2 + 40;
+  const k = L ? Math.min((W - 360) / im.width, (H - 420) / im.height) : Math.min((W - 160) / im.width, 1220 / im.height);
+  const pw = im.width * k, ph = im.height * k;
+  const fw = pw + 40, fh = ph + (L ? 80 : 110), ang = [-2.2, 1.6, -1.2, 2.0][idx % 4] * Math.PI / 180 * (L ? 0.6 : 1);
+  const cx = W / 2, cy = L ? (p.cap ? (H - 170) / 2 + 50 : H / 2 - 10) : H / 2 + 40;
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(-ang);
   ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 36; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 24;
   ctx.fillStyle = "#fff"; ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
   ctx.shadowColor = "transparent";
   ctx.drawImage(im, -fw / 2 + 20, -fh / 2 + 20, pw, ph);
   ctx.restore();
-  ribbon(ctx, 190, s.top, 40);
-  if (p.cap) {
-    ctx.font = F(60); const lines = wrap(ctx, p.cap, W - 160).slice(0, 3);
-    const top = H - 150 - 84 * lines.length;
-    ctx.fillStyle = "rgba(15,25,50,.92)"; ctx.beginPath(); ctx.roundRect(50, top - 30, W - 100, H - 120 - (top - 30), 36); ctx.fill();
-    lines.forEach((l, i) => textC(ctx, top + i * 84, l, 60, "#fff", { max: W - 160 }));
-  } else textC(ctx, H - 230, (s.title || "").replace(/\s*\/\s*/g, " "), 64, "#fff", { stroke: 4, sfill: C.pine });
+  ribbon(ctx, L ? 70 : 190, s.top, L ? 34 : 40);
+  if (p.cap) {                                     // 자막: 잘리지 않게 글자 크기를 줄여 표시
+    const maxW = L ? W - 520 : W - 160, keep = L ? 2 : 3, most = L ? 4 : 6, bx = L ? 220 : 50;
+    let size = L ? 52 : 60, lines;
+    for (;;) { ctx.font = F(size); lines = wrap(ctx, p.cap, maxW); if (lines.length <= keep || size <= (L ? 36 : 40)) break; size -= 4; }
+    if (lines.length > most) { lines = lines.slice(0, most); lines[most - 1] = lines[most - 1].replace(/\s*\S*$/, "") + "…"; }
+    const lh = Math.round(size * 1.4), bottom = L ? 40 : 120, top = H - bottom - 30 - lh * lines.length;
+    ctx.fillStyle = "rgba(15,25,50,.9)"; ctx.beginPath(); ctx.roundRect(bx, top - 26, W - bx * 2, H - bottom - (top - 26), 30); ctx.fill();
+    lines.forEach((l, i) => textC(ctx, top + i * lh, l, size, "#fff", { max: maxW }));
+  } else textC(ctx, L ? H - 98 : H - 230, (s.title || "").replace(/\s*\/\s*/g, " "), L ? 50 : 64, "#fff", { stroke: 4, sfill: C.pine });
   return c;
 }
 const capSecs = (cap, per) => cap ? Math.max(per, 2 + cap.length / 12) : per;
@@ -385,17 +438,24 @@ function plan(s) {
 
 // ── 미리보기 · 자동 글 ───────────────────────────
 let pvTimer;
-function changed() { clearTimeout(pvTimer); pvTimer = setTimeout(refresh, 250); }
+function changed() { clearTimeout(pvTimer); pvTimer = setTimeout(refresh, 250); saveSoon(); }
 for (const k in KEYS) $(KEYS[k]).addEventListener("input", changed);
+function fmtUI(f) {
+  document.querySelectorAll("[data-fmt]").forEach(b => b.classList.toggle("on", b.dataset.fmt === f));
+  const land = f === "가로"; $("go").textContent = land ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기";
+  document.querySelector(".pv").classList.toggle("land", land);
+  for (let i = 0; i < 3; i++) { const c = $("pv" + i); c.width = land ? 480 : 270; c.height = land ? 270 : 480; }
+}
+document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => { $("s-fmt").value = b.dataset.fmt; ytEdited = false; changed(); });
 async function refresh() {
-  const s = getS();
+  const s = getS(); fmtUI(s.fmt);
   localStorage.setItem("cc-shorts-set", JSON.stringify(s));
   const m = s.title.match(/유학일기\s*(\d+)/); if (m) localStorage.setItem("cc-shorts-nlno", String(Number(m[1]) + 1));
   await document.fonts.ready;
   const cards = [titleCard(s), photos.length ? photoCard(photos[0], s, 0) : null, endCard(s)];
-  cards.forEach((c, i) => { const ctx = $("pv" + i).getContext("2d"); ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, 270, 480); if (c) ctx.drawImage(c, 0, 0, 270, 480); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", 135, 240); } });
+  cards.forEach((c, i) => { const cv = $("pv" + i), ctx = cv.getContext("2d"), w = cv.width, h = cv.height; ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, w, h); if (c) ctx.drawImage(c, 0, 0, w, h); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", w / 2, h / 2); } });
   const t = plan(s).total / FPS;
-  $("durTxt").innerHTML = photos.length ? `사진 ${photos.length}장 · 영상 길이 약 <b>${Math.round(t)}초</b>` + (t > 180 ? ` <span style="color:var(--red)">— 3분이 넘으면 쇼츠가 안 됩니다. 사진을 줄이세요</span>` : "") : "사진을 고르면 영상 길이가 나옵니다";
+  $("durTxt").innerHTML = photos.length ? `사진 ${photos.length}장 · 영상 길이 약 <b>${Math.round(t)}초</b>` + (s.fmt !== "가로" && t > 180 ? ` <span style="color:var(--red)">— 3분이 넘으면 쇼츠가 안 됩니다. 사진을 줄이세요</span>` : "") : "사진을 고르면 영상 길이가 나옵니다";
   autoText(s);
 }
 let ytEdited = false;
@@ -404,9 +464,10 @@ $("ytDesc").addEventListener("input", () => ytEdited = true);
 function autoText(s) {
   if (ytEdited) return;
   const t = (s.title || "").replace(/\s*\/\s*/g, " ");
-  $("ytTitle").value = `${t}${s.sub ? " | " + s.sub : ""} #shorts`.slice(0, 100);
+  const SH = s.fmt !== "가로";
+  $("ytTitle").value = `${t}${s.sub ? " | " + s.sub : ""}${SH ? " #shorts" : ""}`.slice(0, 100);
   const caps = photos.map(p => p.cap).filter(Boolean);
-  const tags = ["#shorts", "#동래언약교회"];
+  const tags = SH ? ["#shorts", "#동래언약교회"] : ["#동래언약교회"];
   if (/네덜란드/.test(t + s.sub + s.top)) tags.push("#네덜란드", "#유학일기", "#네덜란드유학", "#신학유학");
   if (s.theme === "성탄" || /성탄|크리스마스/.test(t + s.top)) tags.push("#성탄절", "#크리스마스", "#찬양");
   tags.push("#교회소식");
@@ -416,14 +477,14 @@ document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($(b
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("복사했습니다"); } catch { prompt("Ctrl+C 로 복사하세요", t); } }
 $("aiCopy").onclick = async () => {
   const s = getS(), caps = photos.map((p, i) => p.cap ? `${i + 1}. ${p.cap}` : "").filter(Boolean);
-  const t = `교회 소식 쇼츠 영상을 유튜브와 교회 홈페이지에 올리려고 합니다. 함께 쓸 글을 한국어로 써 주세요.
+  const t = `교회 소식 ${s.fmt === "가로" ? "동영상(가로)" : "쇼츠 영상(세로)"}을 유튜브와 교회 홈페이지에 올리려고 합니다. 함께 쓸 글을 한국어로 써 주세요.
 - 교회 성도들이 읽는 글이니 따뜻하고 정중하게, 과장 없이 써 주세요.
 - 원문에 없는 사실은 지어내지 마세요. 아이들의 이름이나 개인정보는 쓰지 마세요.
 
 써 줄 것 (각각 제목을 달아 구분해 주세요):
 1) 영상 자막 — 사진 ${photos.length}장에 맞춰 정확히 ${photos.length}줄, 원문 이야기 순서대로 한 줄에 12~28자. 번호나 기호 없이 한 줄씩만 써서, 그대로 복사해 붙여 넣을 수 있게 해 주세요.${photos.length ? " (사진을 함께 올렸다면 사진 순서와 내용에 맞춰 주세요)" : ""}
 2) 원문 글 화면 — 영상 끝에 보여줄 원문의 핵심 문장 1~2개, 원문 그대로 80자 이내
-3) 유튜브 쇼츠 제목 (60자 이내, 끝에 #shorts)
+3) ${s.fmt === "가로" ? "유튜브 동영상 제목 (60자 이내)" : "유튜브 쇼츠 제목 (60자 이내, 끝에 #shorts)"}
 4) 유튜브 설명 3~6줄 + 해시태그 8~12개
 5) 교회 홈페이지 게시글 (4~8줄, 영상 링크 자리 표시)
 6) 교회 밴드 글 (8~15줄, 이모지 조금)
@@ -499,15 +560,18 @@ async function pickVideo() {
 }
 async function pickAudio() {
   if (!("AudioEncoder" in window)) return null;
-  for (const [codec, mux] of [["mp4a.40.2", "aac"], ["opus", "opus"]]) {
-    const cfg = { codec, sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 };
-    try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) return { cfg, mux }; } catch {}
+  const tries = [];
+  for (const sr of [48000, 44100]) for (const br of [128000, 160000, 192000]) tries.push(["mp4a.40.2", "aac", sr, br]);
+  tries.push(["opus", "opus", 48000, 128000]);
+  for (const [codec, mux, sampleRate, bitrate] of tries) {
+    const cfg = { codec, sampleRate, numberOfChannels: 2, bitrate };
+    try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) return { cfg, mux, sr: sampleRate }; } catch {}
   }
   return null;
 }
-async function musicPCM(file, dur) {
+async function musicPCM(file, dur, sr) {
   const raw = await new AudioContext().decodeAudioData(await file.arrayBuffer());
-  const len = Math.ceil(dur * 48000), oc = new OfflineAudioContext(2, len, 48000);
+  const len = Math.ceil(dur * sr), oc = new OfflineAudioContext(2, len, sr);
   const src = oc.createBufferSource(); src.buffer = raw; src.loop = true;
   const g = oc.createGain(); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, 1);
   g.gain.setValueAtTime(1, Math.max(1, dur - 2.5)); g.gain.linearRampToValueAtTime(0, dur);
@@ -519,6 +583,7 @@ let busy = false;
 $("go").onclick = async () => {
   if (busy) return;
   if (!photos.length) return toast("사진을 먼저 골라 주세요");
+  getS();
   const vsel = await pickVideo();
   if (!vsel) { $("unsup").hidden = false; return; }
   busy = true; $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false;
@@ -531,7 +596,7 @@ $("go").onclick = async () => {
     const muxer = new Mp4Muxer.Muxer({
       target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset",
       video: { codec: vsel.mux, width: W, height: H, frameRate: FPS },
-      audio: asel ? { codec: asel.mux, numberOfChannels: 2, sampleRate: 48000 } : undefined,
+      audio: asel ? { codec: asel.mux, numberOfChannels: 2, sampleRate: asel.sr } : undefined,
     });
     let err = null;
     const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e });
@@ -564,14 +629,14 @@ $("go").onclick = async () => {
 
     if (asel) {
       setP(94, "배경음악 넣는 중…");
-      const pcm = await musicPCM(music, dur);
+      const pcm = await musicPCM(music, dur, asel.sr), SR = asel.sr;
       const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => err = e });
       aenc.configure(asel.cfg);
       const L = pcm.getChannelData(0), R = pcm.getChannelData(1), STEP = 1024;
       for (let i = 0; i < pcm.length; i += STEP) {
         const m = Math.min(STEP, pcm.length - i), buf = new Float32Array(m * 2);
         buf.set(L.subarray(i, i + m), 0); buf.set(R.subarray(i, i + m), m);
-        const ad = new AudioData({ format: "f32-planar", sampleRate: 48000, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / 48000 * 1e6), data: buf });
+        const ad = new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: m, numberOfChannels: 2, timestamp: Math.round(i / SR * 1e6), data: buf });
         aenc.encode(ad); ad.close();
         if (aenc.encodeQueueSize > 50) await sleep(2);
       }
@@ -583,11 +648,12 @@ $("go").onclick = async () => {
     const name = (s.title || "쇼츠").replace(/\s*\/\s*/g, " ").replace(/[\\/:*?"<>|]/g, "").trim();
     const d = new Date(), stamp = `${d.getMonth() + 1}월${d.getDate()}일`;
     const v = $("vid"); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(blob);
-    $("dlv").href = v.src; $("dlv").download = `${name}_${stamp}.mp4`;
+    $("dlv").href = v.src; $("dlv").download = `${name}_${s.fmt === "가로" ? "동영상" : "쇼츠"}_${stamp}.mp4`;
     const thumb = await new Promise(r => titleCard(s).toBlob(r, "image/jpeg", .9));
     if ($("dlt").href) URL.revokeObjectURL($("dlt").href);
     $("dlt").href = URL.createObjectURL(thumb); $("dlt").download = `${name}_표지.jpg`;
-    setP(100, `완성! ${Math.round(dur)}초 · ${(blob.size / 1048576).toFixed(1)}MB`);
+    const mtxt = !music ? "음악 없음" : !asel ? "⚠ 음악이 들어가지 않았습니다 (이 브라우저는 지원 안 함 · 크롬/엣지 최신으로)" : asel.mux === "aac" ? "🎵 음악 들어감" : "🎵 음악 들어감(Opus) — 윈도우 기본 플레이어에선 소리가 안 날 수 있어요. 크롬으로 재생하거나 유튜브·밴드에 올리면 소리가 납니다";
+    setP(100, `완성! ${Math.round(dur)}초 · ${(blob.size / 1048576).toFixed(1)}MB · ${mtxt}`);
     $("out").hidden = false; v.scrollIntoView({ behavior: "smooth", block: "center" });
     toast("영상이 완성됐습니다. ‘영상 저장’을 누르세요");
   } catch (e) {
@@ -595,7 +661,41 @@ $("go").onclick = async () => {
   } finally { busy = false; $("go").disabled = false; }
 };
 (async () => { if (!(await pickVideo())) $("unsup").hidden = false; })();
-refresh();
+// ── 작업 자동 저장 (이 컴퓨터의 브라우저 안에만 · IndexedDB) ──
+const TXT = ["orig", "ytTitle", "ytDesc", "homeTxt", "bandTxt", "blogTxt"];
+const WDB = { db: null, open() { return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open("cc-shorts", 1); r.onupgradeneeded = () => r.result.createObjectStore("work"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
+  async put(v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("work", "readwrite"); t.objectStore("work").put(v, "cur"); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
+  async get() { const db = await this.open(); return new Promise(ok => { const r = db.transaction("work").objectStore("work").get("cur"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } };
+let saveT, loading = true;
+function saveSoon() { if (loading) return; clearTimeout(saveT); saveT = setTimeout(saveWork, 600); }
+async function saveWork() {
+  try {
+    const t = {}; TXT.forEach(k => t[k] = $(k).value);
+    await WDB.put({ photos: photos.map(p => ({ file: p.file, cap: p.cap })), music, texts: t, ytEdited, at: Date.now() });
+    const d = new Date(); $("saved").textContent = `💾 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")} — 새로고침해도 그대로 남아 있습니다`;
+  } catch (e) { $("saved").textContent = "⚠ 자동 저장 실패: " + (e.message || e); }
+}
+TXT.forEach(k => $(k).addEventListener("input", saveSoon));
+$("newWork").onclick = async () => {
+  if (!confirm("사진·자막·음악·원문·글을 모두 비우고 새 영상을 시작할까요?\n(제목 등 2번 칸 설정은 남습니다)")) return;
+  photos.forEach(p => { URL.revokeObjectURL(p.url); p.bmp.close?.(); }); photos = []; music = null; ytEdited = false;
+  TXT.forEach(k => $(k).value = ""); $("s-quote").value = ""; showMusic(); renderList(); changed(); await saveWork(); toast("새 영상을 시작합니다");
+};
+(async () => {
+  try {
+    const w = await WDB.get();
+    if (w && (w.photos?.length || w.texts?.orig)) {
+      for (const it of w.photos || []) {
+        try { const bmp = await createImageBitmap(it.file, { imageOrientation: "from-image" }); photos.push({ file: it.file, url: URL.createObjectURL(it.file), bmp, cap: it.cap || "" }); } catch {}
+      }
+      music = w.music || null; ytEdited = !!w.ytEdited;
+      TXT.forEach(k => { if (w.texts && w.texts[k] != null) $(k).value = w.texts[k]; });
+      renderList(); showMusic();
+      $("saved").textContent = `💾 지난 작업을 불러왔습니다 (사진 ${photos.length}장) — 새로 하려면 오른쪽 ‘새 영상 시작’`;
+    }
+  } catch {}
+  loading = false; refresh();
+})();
 </script>
 </body>
 </html>
