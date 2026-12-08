@@ -106,6 +106,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div><label class="f">사진당 시간(초)</label><input type="number" id="s-per" min="1.5" max="10" step="0.5"></div>
       </div>
     </div>
+    <label class="f">원문 글 화면 (선택 · 끝 화면 앞에 따로 보여줄 원문 문장)</label>
+    <textarea id="s-quote" rows="2" placeholder="예: 신자의 생활은 신학책과 교회 속에만 있지 않고, 신자가 살아가는 모든 곳에 있습니다."></textarea>
   </section>
 
   <section class="card">
@@ -120,16 +122,26 @@ button:disabled{opacity:.5;cursor:not-allowed}
   </section>
 
   <section class="card">
-    <h2><span class="step">4</span>유튜브·홈페이지 글</h2>
-    <label class="f">원문 (밴드 글 등을 그대로 붙여 넣기 · 선택)</label>
-    <textarea id="orig" rows="5" placeholder="양주동 목사님 밴드 글을 여기에 붙여 넣으면 AI에게 부탁할 때 함께 들어갑니다"></textarea>
+    <h2><span class="step">4</span>원문과 글 (AI)</h2>
+    <label class="f">원문 (밴드 글 등을 그대로 붙여 넣기)</label>
+    <textarea id="orig" rows="6" placeholder="양주동 목사님 밴드 글을 여기에 붙여 넣으세요"></textarea>
+    <div class="row2" style="align-items:end">
+      <div><label class="f">글쓰기 암호</label><input type="text" id="wcode" placeholder="처음 한 번만 입력" autocomplete="off"></div>
+      <div><button class="primary big" id="aiGo" style="margin-top:8px">✨ AI로 글 쓰기 · 자막 만들기</button></div>
+    </div>
+    <p class="hint" id="aiMsg">원문을 붙여 넣고 누르면 <b>사진 자막, 원문 글 화면, 유튜브·홈페이지·밴드·블로그 글</b>이 한 번에 채워집니다. (30초~1분) 사진은 AI에게 보내지 않습니다.</p>
     <div class="copyrow"><b>유튜브 제목</b><button data-copy="ytTitle">복사</button></div>
     <input type="text" id="ytTitle">
     <div class="copyrow"><b>유튜브 설명·해시태그</b><button data-copy="ytDesc">복사</button></div>
     <textarea id="ytDesc" rows="7"></textarea>
-    <p class="hint">위 글은 입력한 제목·자막으로 자동으로 채워집니다. 고쳐 써도 됩니다.</p>
-    <div class="note">✨ <b>더 좋은 글이 필요하면</b> — 아래 버튼을 누르면 AI에게 보낼 부탁 글이 복사되고 Claude가 열립니다. 입력창에 <b>붙여넣기(Ctrl+V)</b>만 하면 유튜브·홈페이지·밴드·블로그 글을 한 번에 써 줍니다.<br>
-      <button class="primary" id="aiCopy" style="margin-top:8px">📋 AI 부탁 글 복사하고 Claude 열기</button></div>
+    <div class="copyrow"><b>홈페이지 글</b><button data-copy="homeTxt">복사</button></div>
+    <textarea id="homeTxt" rows="7" placeholder="AI로 글 쓰기를 누르면 채워집니다"></textarea>
+    <div class="copyrow"><b>밴드 글</b><button data-copy="bandTxt">복사</button></div>
+    <textarea id="bandTxt" rows="7" placeholder="AI로 글 쓰기를 누르면 채워집니다"></textarea>
+    <div class="copyrow"><b>블로그 글</b><button data-copy="blogTxt">복사</button></div>
+    <textarea id="blogTxt" rows="9" placeholder="AI로 글 쓰기를 누르면 채워집니다"></textarea>
+    <div class="dl" style="margin-top:12px"><button id="txtSave">⬇ 글 전부 파일로 저장</button>
+      <button id="aiCopy">📋 API 없이: Claude 창에 부탁 글 복사하기</button></div>
   </section>
 </div>
 
@@ -158,6 +170,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script src="mp4-muxer.js"></script>
 <script>
 "use strict";
@@ -168,11 +181,11 @@ const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", theme: "s-theme", per: "s-per" };
+const KEYS = { title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", theme: "s-theme", per: "s-per" };
 const PRESETS = {
-  nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", theme: "기본", per: 3 },
-  news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", theme: "기본", per: 3 },
-  xmas: { title: "지난 성탄 찬양의 추억", sub: "동래언약교회 기관별 찬양대회", top: "동래언약교회 성탄절 특별행사", end: "12월 25일, / 올해도 함께 찬양해요", end2: "오전 10시 30분 · 교회당", end3: "메리 크리스마스", theme: "성탄", per: 3 },
+  nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
+  news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
+  xmas: { title: "지난 성탄 찬양의 추억", sub: "동래언약교회 기관별 찬양대회", top: "동래언약교회 성탄절 특별행사", end: "12월 25일, / 올해도 함께 찬양해요", end2: "오전 10시 30분 · 교회당", end3: "메리 크리스마스", quote: "", theme: "성탄", per: 3 },
 };
 function getS() { const s = {}; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); return s; }
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
@@ -319,6 +332,18 @@ function endCard(s) {
   if (s.end3) textC(ctx, H - 560, s.end3, 64, C.gold);
   return c;
 }
+function quoteCard(s) {
+  const c = mk(), ctx = c.getContext("2d"); bg(ctx, s.theme, 3);
+  ribbon(ctx, 360, s.top, 44);
+  ctx.fillStyle = C.gold; ctx.font = F(220); ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText("“", W / 2, 470);
+  let size = 72, lines;
+  for (;;) { ctx.font = F(size); lines = wrap(ctx, s.quote.replace(/\s*\/\s*/g, " "), W - 200); if (lines.length * size * 1.5 <= 820 || size <= 44) break; size -= 4; }
+  let y = 760 + Math.max(0, (820 - lines.length * size * 1.5) / 2) - 120;
+  for (const l of lines) { textC(ctx, y, l, size, "#fff", { max: W - 200 }); y += Math.round(size * 1.5); }
+  ctx.fillStyle = C.gold; ctx.fillRect(W / 2 - 60, y + 30, 120, 5);
+  textC(ctx, y + 70, s.sub, 46, C.soft, { bold: false });
+  return c;
+}
 function photoCard(p, s, idx) {
   const c = mk(), ctx = c.getContext("2d"), im = p.bmp;
   // 배경: 같은 사진을 꽉 채워 흐리게
@@ -348,7 +373,7 @@ function photoCard(p, s, idx) {
 }
 const capSecs = (cap, per) => cap ? Math.max(per, 2 + cap.length / 12) : per;
 function plan(s) {
-  const secs = [3, ...photos.map(p => capSecs(p.cap, s.per)), 3.5];
+  const secs = [3, ...photos.map(p => capSecs(p.cap, s.per)), ...(s.quote ? [Math.min(9, Math.max(4.5, s.quote.length / 9))] : []), 3.5];
   const n = secs.map(x => Math.max(1, Math.round(x * FPS)));
   const fade = Math.round(FADE * FPS);
   return { n, fade, total: n.reduce((a, b) => a + b, 0) - fade * (n.length - 1) };
@@ -391,12 +416,14 @@ $("aiCopy").onclick = async () => {
 - 교회 성도들이 읽는 글이니 따뜻하고 정중하게, 과장 없이 써 주세요.
 - 원문에 없는 사실은 지어내지 마세요. 아이들의 이름이나 개인정보는 쓰지 마세요.
 
-써 줄 것:
-1) 유튜브 쇼츠 제목 (60자 이내, 끝에 #shorts)
-2) 유튜브 설명 3~6줄 + 해시태그 8~12개
-3) 교회 홈페이지 게시글 (4~8줄, 영상 링크 자리 표시)
-4) 교회 밴드 글 (8~15줄, 이모지 조금)
-5) 블로그 글 (소제목 포함, 600~1000자)
+써 줄 것 (각각 제목을 달아 구분해 주세요):
+1) 영상 자막 — 사진 ${photos.length}장에 맞춰 정확히 ${photos.length}줄, 원문 이야기 순서대로 한 줄에 12~28자. 번호나 기호 없이 한 줄씩만 써서, 그대로 복사해 붙여 넣을 수 있게 해 주세요.${photos.length ? " (사진을 함께 올렸다면 사진 순서와 내용에 맞춰 주세요)" : ""}
+2) 원문 글 화면 — 영상 끝에 보여줄 원문의 핵심 문장 1~2개, 원문 그대로 80자 이내
+3) 유튜브 쇼츠 제목 (60자 이내, 끝에 #shorts)
+4) 유튜브 설명 3~6줄 + 해시태그 8~12개
+5) 교회 홈페이지 게시글 (4~8줄, 영상 링크 자리 표시)
+6) 교회 밴드 글 (8~15줄, 이모지 조금)
+7) 블로그 글 (소제목 포함, 600~1000자)
 
 [영상 정보]
 제목: ${s.title.replace(/\s*\/\s*/g, " ")}
@@ -405,8 +432,53 @@ $("aiCopy").onclick = async () => {
 사진 ${photos.length}장${caps.length ? "\n사진 자막:\n" + caps.join("\n") : ""}
 ${$("orig").value.trim() ? "\n[원문]\n" + $("orig").value.trim() : ""}`;
   try { await navigator.clipboard.writeText(t); } catch { prompt("Ctrl+C 로 복사하세요", t); }
-  toast("복사했습니다. 열리는 Claude 창에 붙여넣기(Ctrl+V) 하세요");
+  toast("복사했습니다. 열리는 Claude 창에 붙여넣기(Ctrl+V) 하세요. 자막은 1번 사진 칸의 ‘자막 한꺼번에 입력’에 붙여 넣으세요");
   window.open("https://claude.ai/new", "_blank", "noopener");
+};
+
+// ── AI 글쓰기 (Supabase 서버의 write-post 함수) ──
+$("wcode").value = localStorage.getItem("cc-shorts-wcode") || "";
+$("aiGo").onclick = async () => {
+  const cfg = window.CC_CONFIG || {}, s = getS(), orig = $("orig").value.trim(), code = $("wcode").value.trim();
+  if (!cfg.SUPABASE_URL) return toast("서버 설정(config.js)이 없습니다");
+  if (!code) { $("wcode").focus(); return toast("글쓰기 암호를 입력해 주세요"); }
+  if (!orig && !photos.some(p => p.cap)) return toast("원문을 붙여 넣어 주세요");
+  const btn = $("aiGo"), msg = $("aiMsg"), old = msg.innerHTML;
+  btn.disabled = true; btn.textContent = "✍️ AI가 글을 쓰는 중… (30초~1분)";
+  try {
+    const r = await fetch(cfg.SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/write-post", {
+      method: "POST",
+      headers: Object.assign({ "Content-Type": "application/json", apikey: cfg.SUPABASE_ANON_KEY }, cfg.SUPABASE_ANON_KEY.startsWith("eyJ") ? { Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY } : {}),
+      body: JSON.stringify({ code, title: s.title.replace(/\s*\/\s*/g, " "), sub: s.sub, top: s.top, end: s.end.replace(/\s*\/\s*/g, " "), end2: s.end2,
+        photoCount: photos.length, seconds: Math.round(plan(s).total / FPS), captions: photos.map(p => p.cap), original: orig }),
+    });
+    const d = await r.json().catch(() => ({ error: r.status === 404 ? "서버에 write-post 함수가 아직 없습니다" : "서버 응답 오류 (" + r.status + ")" }));
+    if (!r.ok || d.error) throw new Error(d.error || d.message || "오류 " + r.status);
+    localStorage.setItem("cc-shorts-wcode", code);
+    ytEdited = true;
+    $("ytTitle").value = d.youtube_title;
+    $("ytDesc").value = d.youtube_description.trim() + "\n\n" + (d.hashtags || []).map(t => t.startsWith("#") ? t : "#" + t).join(" ");
+    $("homeTxt").value = d.homepage_post; $("bandTxt").value = d.band_post; $("blogTxt").value = d.blog_post;
+    let capMsg = "";
+    if (photos.length && d.captions?.length) {
+      const filled = photos.some(p => p.cap);
+      if (!filled || confirm("AI가 만든 자막으로 지금 자막을 바꿀까요?\n(취소를 누르면 지금 자막을 그대로 둡니다)")) {
+        photos.forEach((p, i) => p.cap = (d.captions[i] || "").trim()); renderList(); capMsg = " 사진 자막도 채웠습니다.";
+      }
+    }
+    if (d.quote && (!s.quote || confirm("원문 글 화면을 AI가 고른 문장으로 바꿀까요?\n\n" + d.quote))) $("s-quote").value = d.quote;
+    changed();
+    msg.innerHTML = "✅ 글을 다 썼습니다." + capMsg + " 미리보기를 확인하고 고칠 곳은 직접 고쳐 주세요. <b>사실과 다른 내용이 없는지</b> 꼭 읽어 보세요.";
+    toast("AI 글쓰기 완료");
+  } catch (e) {
+    msg.innerHTML = '<span style="color:var(--red)">⚠ ' + (e.message || e).replace(/</g, "&lt;") + "</span>";
+    if (/Failed to fetch|NetworkError/i.test(String(e))) msg.innerHTML += " — 인터넷 연결 또는 서버 함수 설정을 확인해 주세요";
+  } finally { btn.disabled = false; btn.textContent = "✨ AI로 글 쓰기 · 자막 만들기"; }
+};
+$("txtSave").onclick = () => {
+  const t = `[유튜브 제목]\n${$("ytTitle").value}\n\n[유튜브 설명]\n${$("ytDesc").value}\n\n[홈페이지 글]\n${$("homeTxt").value}\n\n[밴드 글]\n${$("bandTxt").value}\n\n[블로그 글]\n${$("blogTxt").value}\n`;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t.replace(/\n/g, "\r\n")], { type: "text/plain" }));
+  a.download = ((getS().title || "쇼츠").replace(/\s*\/\s*/g, " ").replace(/[\\/:*?"<>|]/g, "")) + "_글.txt"; a.click();
 };
 
 // ── 영상 만들기 ───────────────────────────────────
@@ -462,7 +534,7 @@ $("go").onclick = async () => {
 
     // 장면: 필요할 때 그리고 다 쓰면 버림 (메모리 절약)
     const cache = new Map();
-    const card = i => { if (!cache.has(i)) cache.set(i, i === 0 ? titleCard(s) : i === n.length - 1 ? endCard(s) : photoCard(photos[i - 1], s, i - 1)); return cache.get(i); };
+    const card = i => { if (!cache.has(i)) cache.set(i, i === 0 ? titleCard(s) : i === n.length - 1 ? endCard(s) : i > photos.length ? quoteCard(s) : photoCard(photos[i - 1], s, i - 1)); return cache.get(i); };
     const out = mk(), o = out.getContext("2d");
     const draw = (i, k, a = 1) => {           // 천천히 확대(켄 번즈)
       const z = 1 + 0.06 * (k / Math.max(1, n[i] - 1)), cw = W / z, ch = H / z;
