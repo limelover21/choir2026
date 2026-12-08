@@ -122,6 +122,16 @@ body.with-photos #progress .big-msg{margin-bottom:4px}
 /* 동영상 슬라이드 */
 .mem-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s;background:#000}
 .mem-stage video.on{opacity:1}
+.mem-stage video{pointer-events:none}
+.big-bt{position:absolute;right:12px;top:12px;z-index:5;padding:8px 14px;border-radius:999px;border:0;background:#000a;color:#fff;font-weight:700;font-size:16px;cursor:pointer;opacity:0;transition:opacity .3s}
+.mem-stage:hover .big-bt{opacity:.9}
+body.idle .big-bt{opacity:0!important}
+.mem-stage:fullscreen{height:100vh!important;max-width:none;width:100vw;margin:0;border:0;border-radius:0;background:#000}
+.mem-stage:fullscreen img.on{animation:none}
+.mem-stage:fullscreen .big-bt::after{content:" 닫기 (Esc)"}
+body.idle #mp{opacity:.12;transition:opacity .6s}
+body.idle.mem,body.idle.news,.mem-stage:fullscreen{cursor:none}
+.mem-stage:fullscreen:hover{cursor:default}
 /* 움직이는 꾸미기 */
 #snow:is(.fx-낙엽,.fx-꽃잎,.fx-하트,.fx-색종이,.fx-반짝이,.fx-빛망울) i{box-shadow:none}
 #snow.fx-낙엽 i{border-radius:0 70% 0 70%;background:var(--c);animation-name:fallr}
@@ -186,7 +196,7 @@ body.not-xmas .hero .santa{display:none!important}
     <div class="mem-box">
       <div class="mem-title"><span id="nwtitle">네덜란드에서 온 소식</span></div>
       <div class="news-wrap" id="nwwrap">
-        <div class="mem-stage news-photo" id="nwstage"><img id="nw-a" alt=""><img id="nw-b" alt=""><video id="nw-v" playsinline></video></div>
+        <div class="mem-stage news-photo" id="nwstage"><img id="nw-a" alt=""><img id="nw-b" alt=""><video id="nw-v" playsinline disablepictureinpicture disableremoteplayback></video><button type="button" class="big-bt" title="크게 보기 (F 키 · 두 번 클릭)">⛶ 크게 보기</button></div>
         <article class="letter"><div class="lt-head"><b id="nwname"></b><small id="nwsub"></small></div><div class="lt-body" id="nwbody"><div class="lt-scroll" id="nwtext"></div></div></article>
       </div>
       <p class="mem-empty" id="nwempty">관리: 설정 → 네덜란드 소식에서 사진과 글을 넣어 주세요</p>
@@ -197,7 +207,7 @@ body.not-xmas .hero .santa{display:none!important}
   <section id="memories">
     <div class="mem-box">
       <div class="mem-title"><span>지난 성탄 찬양의 추억</span></div>
-      <div class="mem-stage" id="memstage"><img id="mem-a" alt=""><img id="mem-b" alt=""><video id="mem-v" playsinline></video></div>
+      <div class="mem-stage" id="memstage"><img id="mem-a" alt=""><img id="mem-b" alt=""><video id="mem-v" playsinline disablepictureinpicture disableremoteplayback></video><button type="button" class="big-bt" title="크게 보기 (F 키 · 두 번 클릭)">⛶ 크게 보기</button></div>
       <p class="mem-empty" id="memempty">관리: 설정에서 추억 사진·동영상을 불러오세요</p>
       <div class="prog mem-prog"><div class="bar"><i id="mbar"></i></div><b id="mtxt"></b></div>
     </div>
@@ -390,6 +400,23 @@ window.addEventListener("hashchange", route);
 $("lf").addEventListener("submit", e => { e.preventDefault(); login($("ac").value); });
 $("awlist").addEventListener("click", e => { const id = e.target.dataset.show; if (id) { shown.add(id); lastSig = ""; render(); } });
 $("hide").addEventListener("click", () => { shown.clear(); lastSig = ""; render(); });
+// 사진·동영상 크게 보기: 버튼 · 두 번 클릭 · F 키
+function bigStage(st) {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  (st.requestFullscreen?.() || Promise.reject()).catch(() => toast("전체 화면이 막혀 있습니다. F11 키를 눌러 주세요."));
+}
+document.querySelectorAll(".mem-stage").forEach(st => {
+  st.querySelector(".big-bt").addEventListener("click", e => { e.stopPropagation(); bigStage(st); });
+  st.addEventListener("dblclick", () => bigStage(st));
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "f" && e.key !== "F" && e.key !== "ㄹ") return;
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+  const sec = [...document.querySelectorAll(".mem-stage")].find(x => x.offsetParent || x === document.fullscreenElement);
+  if (sec) { e.preventDefault(); bigStage(sec); }
+});
+let idleT; const wake = () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add("idle"), 4000); };
+["mousemove", "mousedown", "keydown", "touchstart"].forEach(ev => document.addEventListener(ev, wake, { passive: true })); wake();
 $("fs").addEventListener("click", () => {
   if (document.fullscreenElement) return document.exitFullscreen();
   (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => toast("전체 화면이 막혀 있습니다. F11 키를 눌러 주세요."));
