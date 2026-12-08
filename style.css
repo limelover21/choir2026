@@ -1,0 +1,75 @@
+/* VOICE: 행사 포스터와 한 벌 — 포근하고 밝은 성탄 잔치, 입력은 또박또박
+   IDEA: '기관별 찬양대회 심사 안내' 포스터 — 빨간 리본 머리띠, 초록 제목에 빨간 '찬양', 초록 알약 부제, 음표, 눈 덮인 교회 마을
+   PICTURE: 첫 화면 위쪽 리본·제목·음표·트리, 아래쪽 눈 덮인 교회와 마을, 그 사이 빨강/초록 머리표의 흰 심사표 카드
+   COLOUR and TYPE: 눈빛 크림 바탕(양쪽 테마 같은 팔레트), 상록 초록, 크랜베리 빨강, 금색 / Jua 제목 + Noto Sans KR
+   LAYOUT: 가운데 무대 최대 1100px, 카드 머리에 포스터식 빨강·초록 알약 제목, 휴대폰에서는 한 줄로 쌓임 */
+:root{color-scheme:light;
+--paper:#fdf8ef;--pine:#14532d;--pine2:#1f6b3d;--red:#c8102e;--red2:#a30d26;--gold:#e5a823;--gold2:#fff3d1;
+--card:#ffffff;--ink:#2a2420;--mute:#75685c;--line:#efe4d3;--soft:#fbf3e6;--ok:#18794a;--bad:#c8102e}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;
+  background:radial-gradient(circle at 20% 30%,#fff 0 2px,transparent 3px) 0 0/90px 90px,
+             radial-gradient(circle at 70% 60%,#fff 0 1.5px,transparent 2.5px) 0 0/70px 70px,
+             linear-gradient(#fff6e6,var(--paper) 30%,#fbf5ea)}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:0}
+/* 내리는 눈 */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 3px #d9cbb4;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+/* 포스터 머리: 밤하늘 → 구름 모양 크림 영역 */
+.hero{position:relative;z-index:1;text-align:center;background:radial-gradient(900px 300px at 50% 0,#2a4d8c,transparent 70%),linear-gradient(#0d1d40,#18346a 70%,#22457f)}
+.hero .sky{padding:0 8px 54px}
+.hero svg.top{display:block;width:min(1000px,100%);margin:0 auto}
+.hero .cloud{position:relative;background:var(--paper);padding:6px 12px 8px;margin-top:-30px}
+.hero .cloud::before{content:"";position:absolute;left:0;right:0;top:-38px;height:40px;background:radial-gradient(circle at 50% 100%,var(--paper) 39px,transparent 40px) 0 0/84px 40px repeat-x}
+.hero h1{position:relative;margin:-26px 0 0;font-size:clamp(46px,10vw,92px);line-height:1.02;color:var(--pine);text-shadow:0 3px 0 #fff,0 6px 0 #0000001a}
+.hero h1 em{font-style:normal;color:var(--red)}
+.motto{margin:12px 0 0}
+.motto span{display:inline-block;padding:6px 40px;color:#fff;font-family:Jua,sans-serif;font-size:clamp(17px,3vw,24px);background:linear-gradient(#e0263f,#a30d26);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.verse{margin:12px auto 0;max-width:640px;color:#4a3d33;font-size:clamp(14px,1.8vw,17px);line-height:1.6;word-break:keep-all;text-wrap:balance}
+.verse small{display:block;color:var(--mute);font-size:13px}
+.when{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.when span{background:#fff;border:1.5px solid #f0d9b5;border-radius:999px;padding:6px 18px;white-space:nowrap}
+.when b{color:var(--red);margin-right:6px}
+.hero .pill{display:inline-block;margin-top:12px;padding:6px 30px;border-radius:999px;background:var(--pine2);border:3px solid #fff;box-shadow:0 0 0 2px var(--pine2),0 6px 14px #14532d40;color:#fff;font-family:Jua,sans-serif;font-size:clamp(20px,3.6vw,28px)}
+.stage{position:relative;z-index:1;max-width:1100px;margin:34px auto 0;padding:0 max(4vw,12px) 10px}
+.village{position:relative;z-index:1;display:block;width:100%;height:clamp(110px,18vw,200px);margin-top:10px}
+.foot{position:relative;z-index:1;background:#eef3f6;text-align:center;color:#56656e;font-size:13px;padding:8px 16px 26px;margin-top:-2px}
+/* 카드: 포스터의 '심사기준(빨강) / 심사방법(초록)' 상자처럼 */
+.card{position:relative;background:var(--card);border:2px dashed #e7c9a5;border-radius:20px;padding:clamp(18px,3vw,28px);padding-top:clamp(30px,4vw,38px);box-shadow:0 10px 26px #7a4a1a18;margin:28px 0 18px}
+.card>.head{position:absolute;top:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 26px;border-radius:999px;color:#fff;font-family:Jua,sans-serif;font-size:clamp(19px,3vw,23px);background:var(--red);box-shadow:0 4px 0 var(--red2)}
+.card.green>.head{background:var(--pine2);box-shadow:0 4px 0 var(--pine)}
+.card h2{font-size:clamp(22px,3.2vw,28px);line-height:1.2;margin:0 0 6px;color:var(--pine)}
+.lead{color:var(--mute);margin:0 0 16px}
+button,.btn{font:inherit;min-height:44px;padding:8px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;box-shadow:0 3px 0 var(--red2)}
+button.grn{background:var(--pine2);border-color:var(--pine2);color:#fff;font-weight:700;box-shadow:0 3px 0 var(--pine)}
+button.gold{background:var(--gold);border-color:var(--gold);color:#2b1d00;font-weight:700;box-shadow:0 3px 0 #b47f10}
+button:active{transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.45;cursor:not-allowed}
+:is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1.5px solid #e2d3bd;border-radius:10px;min-height:44px;padding:6px 12px}
+input.bad{border-color:var(--bad);background:#fdecef}
+textarea{width:100%;min-height:110px;font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.tag.ok{color:var(--ok);background:#e7f5ec}.tag.bad{color:var(--bad);background:#fdecef}
+.note{padding:12px 14px;border-radius:12px;background:var(--gold2);border-left:4px solid var(--gold);margin:0 0 14px}
+.note.bad{background:#fdecef;border-color:var(--red)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500}th small{display:block}
+.scroll{overflow-x:auto}
+.prog{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:14px;border-radius:9px;background:#f1e6d4;overflow:hidden}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#e0263f 10px 20px);transition:width .5s}
+.prog b{white-space:nowrap;color:var(--pine)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#2a2420;color:#fff;padding:11px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+#dlg{position:fixed;inset:0;background:#2a2420b0;display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
+#dlg.on{display:flex}#dlg .card{max-width:440px;width:100%;margin:0;border-style:solid}
+#dlg-msg{white-space:pre-line;margin-top:0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}

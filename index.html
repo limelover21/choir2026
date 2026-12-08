@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>찬양대회 심사표</title>
+<meta name="claude:search" content="교회 성탄절 기관별 찬양대회의 심사위원용 휴대폰 심사표입니다. 접속 코드로 들어가 자기 기관을 뺀 다섯 기관을 다섯 항목으로 채점해 제출합니다. 빨간 리본과 눈 덮인 마을이 있는 성탄 포스터 모양 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.crit{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.crit:last-of-type{border-bottom:0}
+.ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fdecef;color:var(--red)}
+.crit:nth-of-type(even) .ic{background:#e6f2ea;color:var(--pine2)}
+.crit b{display:block;font-weight:700}.crit small{color:var(--mute);font-size:13px}
+.score{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.score input{width:4.4em;font-size:22px;text-align:center;font-weight:700;padding:4px 6px;min-height:50px}
+.score span{color:var(--mute)}
+.score output{font-size:22px;font-weight:700;color:var(--pine);min-width:2.4em;text-align:right}
+.sum{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--soft)}
+.sum b{font-family:Jua,sans-serif;font-size:30px;color:var(--red)}
+.done .sum b{color:var(--pine)}
+#code{font-size:28px;letter-spacing:.35em;text-align:center;width:100%;max-width:280px;font-weight:700}
+.welcome{text-align:center}
+.welcome .name{font-family:Jua,sans-serif;font-size:clamp(26px,6vw,34px);color:var(--pine)}
+.thanks{text-align:center;padding:10px 0}
+.thanks svg{width:90px;height:90px}
+@media(max-width:600px){.crit{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}.ic{width:40px;height:40px}.crit small{font-size:12px;line-height:1.4;display:block}.score input{width:3.3em;font-size:20px}}
+.ticon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 4px;border-radius:50%;background:#fff4dc}
+.full{width:100%;min-height:54px;font-size:18px;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<header class="hero">
+  <div class="sky"><div id="hero-top"></div></div>
+  <div class="cloud">
+  <h1>기관별 <em>찬양</em>대회</h1>
+  <p class="motto"><span>한마음으로 찬양하는 성탄의 기쁨</span></p>
+  <div class="pill">심사위원 심사표</div>
+  </div>
+</header>
+<main class="stage" id="app" aria-live="polite">
+  <div class="card"><div class="head">불러오는 중</div><p class="lead" style="text-align:center;margin:0">잠시만 기다려 주세요…</p></div>
+</main>
+<div id="village"></div>
+<p class="foot">여섯 기관이 준비한 특별한 찬양으로 예수님의 탄생을 함께 기뻐하고 축하하는 시간<br>12월 25일(금) 성탄절 오전 10시 30분 · 교회당</p>
+<div id="toast" role="status"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlg-msg"></p><div class="tools" style="justify-content:flex-end;margin-bottom:0"><button id="dlg-no">다시 볼게요</button><button class="pri" id="dlg-ok">확인</button></div></div></div>
+<script>addEventListener("load",function(){if(typeof decorate!=="function"){document.body.innerHTML='<div style="max-width:560px;margin:60px auto;padding:28px;border:3px dashed #e5a823;border-radius:18px;background:#fdf8ef;font:17px/1.7 sans-serif;color:#3a2a1f"><h2 style="color:#c8102e;margin-top:0">\u26a0 압축을 먼저 풀어 주세요</h2><p>압축 파일 안에서 바로 열면 디자인 파일(style.css)과 프로그램 파일(common.js)이 함께 열리지 않습니다.</p><ol><li>찬양대회_심사앱.zip 을 마우스 오른쪽 클릭</li><li><b>[모두 압축 풀기]</b></li><li>풀린 폴더 안의 파일을 여세요</li></ol><p style="color:#6b5a4c">※ 실제 행사에서는 Vercel 주소로 접속합니다 (배포안내.md 참고).</p></div>'}})</script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+let code = "", me = null, busy = false;
+const draftKey = t => `cc-draft-${code}-${t}`;
+
+function loginView(msg) {
+  $("app").innerHTML = `<div class="card welcome"><div class="head">심사위원 입장</div>
+    <p style="margin-top:6px">성탄의 기쁨을 함께 나누는 찬양대회에<br>심사위원으로 섬겨 주셔서 감사합니다.</p>
+    <form id="login"><label for="code" class="lead" style="display:block;margin-bottom:8px">받으신 접속 코드 6자리를 입력해 주세요</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      ${msg ? `<p class="note bad" style="margin-top:12px">${esc(msg)}</p>` : ""}
+      <button class="pri full" type="submit">입장하기</button></form></div>`;
+  $("login").addEventListener("submit", e => { e.preventDefault(); const c = $("code").value.replace(/\D/g, ""); if (c.length !== 6) return toast("코드 6자리를 입력해 주세요"); enter(c); });
+  $("code").focus();
+}
+
+async function enter(c) {
+  try { me = await api("judge_login", { p_code: c }); code = c; store.set("cc-judge-code", c); render(); }
+  catch (e) { store.set("cc-judge-code", null); loginView(e.message); }
+}
+
+function render() {
+  const mine = me.teams[me.judge];
+  const done = new Map(me.scores.map(s => [s.team, s]));
+  const count = done.size;
+  let h = `<div class="card welcome green"><div class="head">환영합니다</div>
+    <div class="name">${esc(mine)} 심사위원님</div>
+    <p class="lead" style="margin:4px 0 14px">본인 기관을 제외한 다섯 기관을 심사해 주세요.<br>한 기관씩 점수를 넣고 <b>제출</b>을 누르시면 됩니다.</p>
+    <div class="prog"><div class="bar"><i style="width:${count / 5 * 100}%"></i></div><b>${count} / 5 제출</b></div>
+    ${me.closed ? `<p class="note bad" style="margin:14px 0 0">심사가 마감되었습니다.</p>` : ""}</div>`;
+  if (count === 5) h += `<div class="card thanks"><div class="head">수고하셨습니다</div>
+    <svg viewBox="0 0 60 100" aria-hidden="true"><rect x="26" y="82" width="8" height="14" fill="#6b4a2a"/><path d="M30 6 L56 40 H44 L60 64 H46 L60 86 H0 L14 64 H0 L16 40 H4 Z" fill="#1f6b3d"/><path d="M30 0l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#e5a823"/><circle cx="22" cy="50" r="4" fill="#c8102e"/><circle cx="40" cy="70" r="4" fill="#e5a823"/><circle cx="18" cy="76" r="4" fill="#c8102e"/><circle cx="36" cy="34" r="3" fill="#c8102e"/></svg>
+    <p style="font-family:Jua,sans-serif;font-size:24px;color:var(--pine);margin:6px 0">다섯 기관 심사를 모두 마치셨습니다</p>
+    <p class="lead" style="margin:0">귀한 섬김에 감사드립니다. 결과는 앞 화면에서 함께 발표합니다.<br>메리 크리스마스!</p></div>`;
+  me.teams.forEach((name, t) => {
+    if (t === me.judge) return;
+    const s = done.get(t);
+    if (s) {
+      h += `<div class="card done green"><div class="head">${esc(name)}</div><div class="ticon">${teamIcon(t, 40)}</div>
+        ${CRIT.map(([k, n, m], i) => `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n}</b><small>${m}점 만점</small></div><div class="score"><output>${fmt(s[k])}</output><span>/ ${m}</span></div></div>`).join("")}
+        <div class="sum"><span><span class="tag ok">제출 완료</span></span><b>${fmt(total(s))}점</b></div>
+        <p class="lead" style="margin:10px 0 0;font-size:14px">고칠 점이 있으면 집계 담당자에게 말씀해 주세요.</p></div>`;
+    } else {
+      let d = {}; try { d = JSON.parse(store.get(draftKey(t)) || "{}"); } catch (e) {}
+      h += `<div class="card" data-team="${t}"><div class="head">${esc(name)}</div><div class="ticon">${teamIcon(t, 40)}</div>
+        ${CRIT.map(([k, n, m, desc], i) => `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n}</b><small>${desc}</small></div>
+          <div class="score"><input inputmode="decimal" id="s-${t}-${k}" data-t="${t}" data-k="${k}" value="${esc(d[k] ?? "")}" aria-label="${esc(name)} ${n}, ${m}점 만점" ${me.closed ? "disabled" : ""}><span>/ ${m}</span></div></div>`).join("")}
+        <div class="sum"><span>합계 <small style="color:var(--mute)">/ 100</small></span><b id="sum-${t}">–</b></div>
+        <button class="pri full" data-submit="${t}" ${me.closed ? "disabled" : ""}>${esc(name)} 심사표 제출</button></div>`;
+    }
+  });
+  $("app").innerHTML = h + `<p style="text-align:center"><button id="out" style="background:transparent;border:0;color:var(--mute);text-decoration:underline">다른 코드로 들어가기</button></p>`;
+  me.teams.forEach((_, t) => { if (t !== me.judge && !done.has(t)) liveSum(t); });
+}
+
+function valid(inp) {
+  const v = inp.value.trim(), m = MAXS[inp.dataset.k];
+  const ok = /^\d{1,2}(\.\d)?$/.test(v) && Number(v) <= m;
+  inp.classList.toggle("bad", v !== "" && !ok); return ok;
+}
+function liveSum(t) {
+  let s = 0, all = true; const d = {};
+  for (const [k] of CRIT) { const i = $(`s-${t}-${k}`); d[k] = i.value; if (valid(i)) s += Number(i.value); else all = false; }
+  $(`sum-${t}`).textContent = all ? `${fmt(s)}점` : "–";
+  store.set(draftKey(t), JSON.stringify(d));
+}
+
+async function submit(t) {
+  if (busy) return;
+  const o = {}, bad = [];
+  for (const [k, n, m] of CRIT) { const i = $(`s-${t}-${k}`); if (!valid(i)) { bad.push(`${n} (0~${m})`); i.classList.add("bad"); } else o[k] = Number(i.value); }
+  if (bad.length) { $(`s-${t}-${CRIT.find(c => bad[0].startsWith(c[1]))[0]}`).focus(); return toast(`확인해 주세요: ${bad.join(", ")}`); }
+  const name = me.teams[t];
+  ask(`${name}\n\n${CRIT.map(([k, n]) => `${n}  ${fmt(o[k])}`).join("\n")}\n\n합계 ${fmt(total(o))}점\n\n제출하면 직접 고칠 수 없습니다. 제출할까요?`, "제출하기", async () => {
+    busy = true;
+    try {
+      me = await api("judge_submit", { p_code: code, p_team: t, p_music: o.music, p_delivery: o.delivery, p_teamwork: o.teamwork, p_stage: o.stage, p_theme: o.theme });
+      store.set(draftKey(t), null); render(); toast(`${name} 심사표를 제출했습니다`);
+    } catch (e) { toast(e.message); if (/이미 제출/.test(e.message)) enter(code); }
+    finally { busy = false; }
+  });
+}
+
+$("app").addEventListener("input", e => { if (e.target.dataset.t) liveSum(e.target.dataset.t); });
+$("app").addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !e.target.dataset.t) return; e.preventDefault();
+  const ins = [...document.querySelectorAll(`[data-t="${e.target.dataset.t}"]`)], i = ins.indexOf(e.target);
+  ins[i + 1] ? ins[i + 1].focus() : submit(Number(e.target.dataset.t));
+});
+$("app").addEventListener("click", e => {
+  const s = e.target.closest("[data-submit]"); if (s) submit(Number(s.dataset.submit));
+  if (e.target.id === "out") { store.set("cc-judge-code", null); code = ""; me = null; loginView(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && code && !busy && !$("dlg").classList.contains("on")) api("judge_login", { p_code: code }).then(r => { me = r; render(); }).catch(() => {}); });
+
+decorate();
+const fromLink = new URLSearchParams(location.search).get("c");
+const saved = fromLink || store.get("cc-judge-code");
+if (fromLink) history.replaceState(null, "", location.pathname);
+saved ? enter(saved) : loginView();
+}
+</script>
+</body>
+</html>

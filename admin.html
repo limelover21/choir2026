@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>찬양대회 무대 화면</title>
+<meta name="claude:search" content="교회 성탄절 기관별 찬양대회의 빔프로젝터 무대 화면이자 집계 관리 화면입니다. 심사 진행 중에는 여섯 기관의 트리 장식에 불이 켜지고, 시상 발표에서 AI 특별상과 최우수상, 대상을 한 장씩 공개하며, 담당자는 심사 현황과 설정을 관리합니다. 성탄 포스터처럼 빨간 리본과 눈 덮인 마을이 있는 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+nav{position:sticky;top:0;z-index:20;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#fdf8efe8;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav a{padding:8px 16px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:500;min-height:40px;display:inline-flex;align-items:center}
+nav a.on{background:var(--pine2);color:#fff}
+nav a.adm.on{background:#5a4b3c}
+nav .sep{width:1px;background:var(--line);margin:4px 6px}
+nav .live{font-size:13px;color:var(--mute);align-self:center;margin-left:6px}
+section{display:none}section.on{display:block}
+.hero h1{font-size:clamp(40px,7vw,84px)}
+/* 표지 산타 아이 */
+.hero .santa{position:absolute;z-index:2;top:-96px;width:clamp(150px,15vw,230px);display:none;filter:drop-shadow(0 8px 10px #0004)}
+body.cover .hero .santa.has{display:block}
+.hero .santa.L{left:max(5vw,calc(50% - 600px))}.hero .santa.R{right:max(5vw,calc(50% - 600px))}
+@media(max-width:899px){.hero .santa{width:110px;top:-60px}}
+.kidset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.kidcol{display:flex;flex-direction:column;gap:8px;align-items:center;background:var(--soft);border-radius:14px;padding:14px}
+.kidcol label:not(.btn){display:flex;gap:10px;align-items:center;width:100%;max-width:300px}.kidcol input[type=range]{flex:1;min-height:30px}
+.kidprev{width:170px}
+/* 사진 파노라마 */
+.pano{position:relative;overflow:hidden;width:100vw;margin:6px 0 18px calc(50% - 50vw);padding:26px 0 18px;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.pano:empty{display:none}
+.pano::before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:#8a6a3a}
+.pano .track{display:flex;gap:26px;width:max-content;animation:pan linear infinite}
+.pano figure{margin:0;flex:none;background:#fff;padding:8px 8px 22px;box-shadow:0 8px 16px #5a3a1a30;transform:rotate(var(--r));position:relative}
+.pano figure::before{content:"";position:absolute;top:-16px;left:50%;width:12px;height:22px;margin-left:-6px;border-radius:3px;background:linear-gradient(#e0263f,#a30d26)}
+.pano img{display:block;height:clamp(110px,15vh,190px);width:auto;border-radius:2px}
+@keyframes pan{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.pano .track{animation:none}.pano{overflow-x:auto}}
+#cover{text-align:center}
+.verse.cv{margin-top:0}
+.cv-sub{font-family:Jua,sans-serif;font-size:clamp(20px,2.4vw,28px);color:var(--pine);margin:6px 0 0}
+#login .pano{margin-top:24px}
+/* 추억 사진 슬라이드 */
+body.mem .hero,body.mem .village,body.mem .foot{display:none}
+body.mem{background:radial-gradient(1000px 500px at 50% 0,#2a4d8c,transparent 70%),linear-gradient(#0d1d40,#18346a)}
+.mem-box{padding-top:18px;text-align:center}
+.mem-title span{display:inline-block;padding:6px 44px;color:#fff;font-family:Jua,sans-serif;font-size:clamp(22px,3vw,34px);background:linear-gradient(#e0263f,#a30d26);clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
+.mem-stage{position:relative;height:min(72vh,760px);margin:18px auto 14px;max-width:1300px;border:10px solid #fff;border-radius:6px;box-shadow:0 18px 40px #0008;background:#0a1630;overflow:hidden}
+.mem-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1.6s ease}
+.mem-stage img.on{opacity:1;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.mem-stage img.on{animation:none}}
+.mem-empty{color:#dfe7f5}
+.mem-prog{max-width:520px;margin:0 auto}.mem-prog b{color:#fff}
+body.with-photos #progress .big-msg{margin-bottom:4px}
+/* 진행 중: 포스터의 리본 기관 카드 */
+.orns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,26px);margin-top:26px}
+.orn{position:relative;text-align:center;background:#fffdf8;border:2px dashed #e9b949;border-radius:22px;padding:30px 10px 16px;transition:background .4s}
+.orn .bow{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:64px}
+.orn .ic{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:#fff4dc}
+.orn .nm{font-family:Jua,sans-serif;font-size:clamp(22px,2.4vw,30px);color:#2a2420;line-height:1.2;margin-top:8px}
+.orn .lights{display:flex;justify-content:center;gap:5px;margin-top:8px}
+.orn .lights i{width:18px;height:18px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#eadfcb}
+.orn .lights i.on{background:var(--gold)}
+.orn .cnt{font-size:14px;color:var(--mute);margin-top:4px}
+.orn.full{background:#fff6dd;border-style:solid}
+.orn.full .cnt{color:var(--ok);font-weight:700}
+.big-msg{text-align:center;font-family:Jua,sans-serif;font-size:clamp(20px,2.4vw,28px);color:var(--red);margin:0 0 8px}
+.hero .sky{padding-bottom:40px}.hero svg.top{max-height:150px}.hero h1{font-size:clamp(44px,7vw,80px)}
+/* 시상 */
+.awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,28px);align-items:stretch;margin-top:8px}
+.aw{position:relative;border-radius:22px;padding:34px 18px 22px;text-align:center;color:#fff;min-height:clamp(260px,34vw,380px);display:flex;flex-direction:column;justify-content:center;gap:8px;box-shadow:0 14px 30px #00000030;overflow:hidden}
+.aw.ai{background:linear-gradient(150deg,#8e5be0,#5b2fb3)}
+.aw.second{background:linear-gradient(150deg,#2b8a57,#14532d)}
+.aw.first{background:linear-gradient(150deg,#e0263f,#9e0b22);outline:4px solid var(--gold);outline-offset:-10px}
+.aw .lbl{font-family:Jua,sans-serif;font-size:clamp(22px,2.4vw,30px)}
+.aw .lbl small{display:block;font-family:"Noto Sans KR";font-size:14px;opacity:.85}
+.aw .who{font-family:Jua,sans-serif;font-size:clamp(38px,5vw,66px);line-height:1.1;margin:6px 0}
+.aw .amt{display:inline-block;align-self:center;background:#fff;color:#2a2420;border-radius:999px;padding:4px 18px;font-weight:700}
+.aw .why{font-size:15px;opacity:.95;line-height:1.5}
+.aw .cover{font-size:clamp(50px,6vw,80px);opacity:.5;font-family:Jua,sans-serif}
+.aw.shown .who{animation:rise .9s cubic-bezier(.2,1.4,.4,1)}
+.aw .spark{position:absolute;inset:0;pointer-events:none}
+.aw.shown .spark i{position:absolute;width:10px;height:10px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:var(--gold);animation:pop 1.4s ease-out forwards}
+@keyframes rise{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.aw.shown .who,.aw.shown .spark i{animation:none}.aw.shown .spark{display:none}}
+/* 결과·관리 */
+.rank{font-family:Jua,sans-serif;font-size:26px;color:var(--red)}
+.res td{font-size:18px}.res td b{font-size:20px}
+.mx td,.mx th{text-align:center}
+.mx td.self{color:var(--mute);background:var(--soft)}
+.mx td.done{color:var(--ok);font-weight:700}
+.mx td.miss{color:var(--bad)}
+.mx button{min-height:32px;padding:2px 8px;font-size:12px;margin-left:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 22px}
+.order li{display:flex;align-items:center;gap:8px;margin:6px 0}.order li span{flex:1}
+.order button{min-height:36px;padding:2px 12px}
+.jl td{white-space:nowrap}.jl td.code{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.1em}
+@media(min-width:1000px){.orns{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:700px){.orns,.awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.awards{grid-template-columns:minmax(0,1fr)}}
+:fullscreen nav{opacity:.15;transition:opacity .3s}:fullscreen nav:hover{opacity:1}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<nav id="nav" hidden>
+  <a href="#cover" data-t="cover">표지</a><a href="#memories" data-t="memories">추억 사진</a><a href="#progress" data-t="progress">심사 진행</a><a href="#awards" data-t="awards">시상 발표</a><a href="#results" data-t="results">전체 결과</a>
+  <span class="sep"></span>
+  <a href="#board" class="adm" data-t="board">관리: 현황</a><a href="#setup" class="adm" data-t="setup">관리: 설정</a>
+  <button id="fs" style="min-height:40px;padding:4px 14px">전체 화면</button><span class="live" id="live"></span>
+</nav>
+<header class="hero">
+  <div class="sky"><div id="hero-top"></div></div>
+  <div class="cloud">
+  <h1>기관별 <em>찬양</em>대회</h1>
+  <p class="motto"><span>한마음으로 찬양하는 성탄의 기쁨</span></p>
+  <div class="pill" id="pill">심사 집계</div>
+  </div>
+</header>
+<main class="stage">
+  <section id="login" class="on">
+    <div class="card" style="max-width:460px;margin-inline:auto;text-align:center"><div class="head">집계 담당자 입장</div>
+      <form id="lf"><label for="ac" class="lead" style="display:block;margin:6px 0 10px">관리자 코드를 입력하세요</label>
+        <input id="ac" autocomplete="off" style="font-size:24px;text-align:center;letter-spacing:.2em;width:100%;max-width:300px;text-transform:uppercase">
+        <p id="lerr"></p><button class="pri" style="width:100%;min-height:52px;font-size:18px">입장하기</button></form></div>
+    <div class="pano" data-pano></div>
+  </section>
+
+  <section id="cover">
+    <p class="verse cv">“지극히 높은 곳에서는 하나님께 영광이요 땅에서는 하나님이 기뻐하신 사람들 중에 평화로다”<small>누가복음 2장 14절</small></p>
+    <div class="when" id="cvwhen"></div>
+    <div class="pano" data-pano></div>
+    <p class="cv-sub">여섯 기관이 준비한 특별한 찬양으로 예수님의 탄생을 함께 기뻐합니다</p>
+  </section>
+
+  <section id="memories">
+    <div class="mem-box">
+      <div class="mem-title"><span>지난 성탄 찬양의 추억</span></div>
+      <div class="mem-stage" id="memstage"><img id="mem-a" alt=""><img id="mem-b" alt=""></div>
+      <p class="mem-empty" id="memempty">관리: 설정에서 추억 사진을 불러오세요</p>
+      <div class="prog mem-prog"><div class="bar"><i id="mbar"></i></div><b id="mtxt"></b></div>
+    </div>
+  </section>
+
+  <section id="progress">
+    <div class="pano" data-pano></div>
+    <div class="card green" style="padding-bottom:30px"><div class="head">심사 진행 현황</div>
+      <p class="big-msg" id="pmsg"></p>
+      <div class="prog" style="max-width:640px;margin:4px auto 6px"><div class="bar"><i id="pbar"></i></div><b id="ptxt"></b></div>
+      <div class="orns" id="orns"></div>
+    </div>
+  </section>
+
+  <section id="awards">
+    <div class="card"><div class="head">시상 및 상금</div>
+      <div id="awarn"></div>
+      <div class="awards" id="awlist"></div>
+      <div class="tools" style="justify-content:center;margin-bottom:0"><button id="hide">다시 가리기</button></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <div class="card green"><div class="head">최종 결과</div>
+      <p class="lead" style="text-align:center">각 기관 점수는 다른 기관 심사위원 5명의 평균입니다</p>
+      <div class="scroll" id="rtable"></div>
+    </div>
+  </section>
+
+  <section id="board">
+    <div class="card"><div class="head">심사표 현황</div>
+      <p class="lead">가로는 심사받는 기관, 세로는 심사위원입니다. 잘못 제출된 심사표는 <b>되돌리기</b>를 누르면 심사위원이 다시 입력할 수 있습니다. <b>이 탭은 점수가 보이니 빔프로젝터에 띄우지 마세요.</b></p>
+      <div class="scroll" id="mx"></div>
+      <div class="tools"><button id="close"></button><button id="copy">결과표 복사 (엑셀)</button></div>
+      <div id="tieinfo"></div>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="grid2">
+      <div class="card green"><div class="head">기관 이름</div>
+        <p class="lead">1번 기관의 심사위원은 1번 기관을 심사하지 않습니다.</p>
+        <div id="names"></div><div class="tools"><button class="grn" id="savenames">저장</button></div></div>
+      <div class="card"><div class="head">심사위원 접속 링크</div>
+        <p class="lead">각 심사위원에게 <b>본인 것만</b> 카톡으로 보내 주세요. 링크를 누르면 바로 심사표가 열립니다.</p>
+        <div class="scroll" id="jlinks"></div></div>
+      <div class="card green"><div class="head">동점 처리 기준</div>
+        <p class="lead">총점 평균이 같으면 위 항목부터 평균이 높은 기관이 앞섭니다.</p><ol class="order" id="tie"></ol></div>
+      <div class="card" style="--x:0"><div class="head">AI 특별상</div>
+        <p class="lead">노트북의 AI 심사 프로그램이 만든 <b>ai_results.json</b> 을 불러오거나 직접 정하세요. 본상 순위와는 별개입니다.</p>
+        <div class="tools"><label class="btn" for="aif" style="display:inline-flex;align-items:center">AI 결과 파일 불러오기</label><input type="file" id="aif" accept=".json,application/json" hidden></div>
+        <div class="tools"><select id="aipick" aria-label="AI 특별상 직접 선택"></select><button id="aiset">직접 지정</button><button id="aiclr">지우기</button></div>
+        <div id="aiview"></div></div>
+      <div class="card"><div class="head">추억 사진</div>
+        <p class="lead">표지·심사 진행·추억 사진 화면에 나옵니다. 사진은 <b>이 노트북에만 저장</b>되고 인터넷에는 올라가지 않습니다. 행사 노트북에서 불러오세요.</p>
+        <div class="tools"><label class="btn" for="phf" style="display:inline-flex;align-items:center">사진 불러오기 (여러 장 선택)</label><input type="file" id="phf" accept="image/*" multiple hidden><button id="phclr">사진 모두 지우기</button></div>
+        <p id="phcnt" class="lead" style="margin:0"></p></div>
+      <div class="card green" style="grid-column:1/-1"><div class="head">표지 산타 아이</div>
+        <p class="lead">표지 화면 양쪽에 산타복을 입은 아이가 나옵니다. 아이 사진을 고른 뒤 막대로 얼굴을 동그라미 안에 맞춰 주세요. <b>이 노트북에만 저장</b>됩니다.</p>
+        <div class="kidset">
+          <div class="kidcol" data-side="L"><b>왼쪽 아이</b><div class="kidprev" id="prevL"></div>
+            <label class="btn" for="kfL" style="display:inline-flex;align-items:center">사진 고르기</label><input type="file" id="kfL" accept="image/*" hidden>
+            <label>좌우 <input type="range" min="-80" max="80" step="1" data-k="x"></label><label>상하 <input type="range" min="-80" max="80" step="1" data-k="y"></label><label>확대 <input type="range" min="0.8" max="4" step="0.05" data-k="z"></label>
+            <button data-clear="L">지우기</button></div>
+          <div class="kidcol" data-side="R"><b>오른쪽 아이</b><div class="kidprev" id="prevR"></div>
+            <label class="btn" for="kfR" style="display:inline-flex;align-items:center">사진 고르기</label><input type="file" id="kfR" accept="image/*" hidden>
+            <label>좌우 <input type="range" min="-80" max="80" step="1" data-k="x"></label><label>상하 <input type="range" min="-80" max="80" step="1" data-k="y"></label><label>확대 <input type="range" min="0.8" max="4" step="0.05" data-k="z"></label>
+            <button data-clear="R">지우기</button></div>
+        </div>
+      </div>
+      <div class="card green"><div class="head">리허설</div>
+        <p class="lead">예시 점수로 무대 화면을 연습해 보세요. <b>행사 전에 반드시 초기화</b>하세요.</p>
+        <div class="tools"><button id="demo">예시 점수 채우기</button><button id="reset" style="color:var(--red)">전체 초기화</button><button id="logout">로그아웃</button></div></div>
+    </div>
+  </section>
+</main>
+<div id="village"></div>
+<p class="foot">“지극히 높은 곳에서는 하나님께 영광이요 땅에서는 하나님이 기뻐하신 사람들 중에 평화로다” (누가복음 2:14)<br>12월 25일(금) 성탄절 오전 10시 30분 · 교회당</p>
+<div id="toast" role="status"></div>
+<div id="dlg" role="dialog" aria-modal="true"><div class="card"><p id="dlg-msg"></p><div class="tools" style="justify-content:flex-end;margin-bottom:0"><button id="dlg-no">취소</button><button class="pri" id="dlg-ok">확인</button></div></div></div>
+<script>addEventListener("load",function(){if(typeof decorate!=="function"){document.body.innerHTML='<div style="max-width:560px;margin:60px auto;padding:28px;border:3px dashed #e5a823;border-radius:18px;background:#fdf8ef;font:17px/1.7 sans-serif;color:#3a2a1f"><h2 style="color:#c8102e;margin-top:0">\u26a0 압축을 먼저 풀어 주세요</h2><p>압축 파일 안에서 바로 열면 디자인 파일(style.css)과 프로그램 파일(common.js)이 함께 열리지 않습니다.</p><ol><li>찬양대회_심사앱.zip 을 마우스 오른쪽 클릭</li><li><b>[모두 압축 풀기]</b></li><li>풀린 폴더 안의 파일을 여세요</li></ol><p style="color:#6b5a4c">※ 실제 행사에서는 Vercel 주소로 접속합니다 (배포안내.md 참고).</p></div>'}})</script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+{
+let A = store.get("cc-admin-code") || "", D = null, shown = new Set(), timer = null, lastSig = "";
+const TABS = ["cover", "memories", "progress", "awards", "results", "board", "setup"];
+
+async function call(fn, extra) {
+  try { const r = await api(fn, { p_admin: A, ...extra }); D = r; render(); return true; }
+  catch (e) { toast(e.message); if (/관리자 코드/.test(e.message)) logout(); return false; }
+}
+async function login(code) {
+  A = code.trim().toUpperCase();
+  try { D = await api("admin_get", { p_admin: A }); store.set("cc-admin-code", A); $("nav").hidden = false; route(); render(); poll(); }
+  catch (e) { $("lerr").innerHTML = `<span class="note bad" style="display:block">${esc(e.message)}</span>`; store.set("cc-admin-code", null); }
+}
+function logout() { store.set("cc-admin-code", null); A = ""; D = null; clearInterval(timer); $("nav").hidden = true; show("login"); }
+function poll() {
+  clearInterval(timer);
+  timer = setInterval(async () => {
+    if (document.hidden || $("dlg").classList.contains("on")) return;
+    try { D = await api("admin_get", { p_admin: A }); render(); $("live").textContent = `${new Date().toLocaleTimeString("ko-KR")} 갱신`; }
+    catch (e) { $("live").textContent = "연결 끊김 — 다시 시도 중"; }
+  }, 4000);
+}
+
+function render() {
+  if (!D) return;
+  const sig = JSON.stringify([D.scores, D.teams, D.tie, D.ai, D.closed, D.judges, [...shown]]);
+  if (sig === lastSig) return; lastSig = sig;
+  const n = D.scores.length, r = tally(D.teams, D.scores, D.tie);
+  // 진행 중 화면 (점수는 보이지 않음)
+  $("pbar").style.width = $("mbar").style.width = `${n / 30 * 100}%`; $("ptxt").textContent = $("mtxt").textContent = `심사표 ${n} / 30`;
+  $("pmsg").textContent = n >= 30 ? "모든 심사가 끝났습니다. 곧 시상을 발표합니다!" : D.closed ? "심사가 마감되었습니다" : "심사위원님들이 정성껏 심사하고 계십니다";
+  $("orns").innerHTML = D.teams.map((name, t) => {
+    const got = D.scores.filter(s => s.team === t).length;
+    return `<div class="orn${got === 5 ? " full" : ""}">${BOW}<div class="ic">${teamIcon(t, 40)}</div><div class="nm">${esc(name)}</div>
+      <div class="lights">${Array.from({ length: 5 }, (_, i) => `<i class="${i < got ? "on" : ""}"></i>`).join("")}</div><div class="cnt">${got === 5 ? "심사 완료" : `심사 ${got} / 5`}</div></div>`;
+  }).join("");
+  // 시상 발표
+  const w = [];
+  if (n < 30) w.push(`아직 심사표 ${30 - n}장이 들어오지 않았습니다.`);
+  if (r[0]?.joint || r[1]?.joint) w.push("1·2등에 공동 순위가 있습니다. 관리: 현황에서 확인하세요.");
+  if (!D.ai) w.push("AI 특별상이 아직 정해지지 않았습니다 (관리: 설정).");
+  $("awarn").innerHTML = w.length ? `<p class="note bad">${w.map(esc).join("<br>")}</p>` : "";
+  const list = [
+    { id: "ai", cls: "ai", lbl: "AI 특별상", sub: "AI 심사위원 평가", amt: PRIZES.ai, who: D.ai?.winner, why: D.ai?.reason },
+    { id: "2", cls: "second", lbl: "2등", sub: "최우수상", amt: PRIZES.second, who: r[1]?.name, why: r[1] ? `평균 ${f2(r[1].total)}점` : "" },
+    { id: "1", cls: "first", lbl: "1등", sub: "대상", amt: PRIZES.first, who: r[0]?.name, why: r[0] ? `평균 ${f2(r[0].total)}점` : "" },
+  ];
+  $("awlist").innerHTML = list.map(a => {
+    const on = shown.has(a.id);
+    return `<div class="aw ${a.cls}${on ? " shown" : ""}"><div class="spark">${on ? Array.from({ length: 14 }, (_, i) => `<i style="left:50%;top:45%;--x:${Math.round(Math.cos(i / 14 * 6.28) * 140)}px;--y:${Math.round(Math.sin(i / 14 * 6.28) * 110)}px"></i>`).join("") : ""}</div>
+      <div class="lbl">${a.lbl}<small>${a.sub}</small></div>
+      ${on ? `<div class="who">${esc(a.who || "미정")}</div>${a.why ? `<div class="why">${esc(a.why)}</div>` : ""}` : `<div class="cover">?</div>`}
+      <div class="amt">상금 ${a.amt}</div>
+      ${on ? "" : `<button class="gold" data-show="${a.id}" style="align-self:center;margin-top:8px">공개하기</button>`}</div>`;
+  }).join("");
+  // 전체 결과
+  $("rtable").innerHTML = `<table class="stack res"><thead><tr><th>순위</th><th>기관</th>${CRIT.map(([, nm, m]) => `<th class="num">${nm} <small>${m}점</small></th>`).join("")}<th class="num">총점 평균</th></tr></thead><tbody>${
+    r.map(x => `<tr><td class="rank">${x.rank}${x.joint ? " <span class='tag bad'>공동</span>" : ""}</td><td><b>${esc(x.name)}</b>${x.byTie ? " <span class='tag'>동점 기준 적용</span>" : ""}</td>${CRIT.map(([k]) => `<td class="num">${f2(x.avg[k])}</td>`).join("")}<td class="num"><b>${f2(x.total)}</b></td></tr>`).join("")}</tbody></table>`;
+  // 관리: 현황
+  const get = (j, t) => D.scores.find(s => s.judge === j && s.team === t);
+  $("mx").innerHTML = `<table class="mx"><tr><th>심사위원 ＼ 기관</th>${D.teams.map(x => `<th>${esc(x)}</th>`).join("")}<th>제출</th></tr>${
+    D.teams.map((jn, j) => `<tr><th>${esc(jn)}</th>${D.teams.map((_, t) => { if (t === j) return `<td class="self">본인</td>`; const s = get(j, t);
+      return s ? `<td class="done">${fmt(total(s))}<button data-reopen="${j}-${t}" aria-label="${esc(jn)} 심사위원의 ${esc(D.teams[t])} 심사표 되돌리기">되돌리기</button></td>` : `<td class="miss">대기</td>`; }).join("")}
+      <td class="num">${D.scores.filter(s => s.judge === j).length}/5</td></tr>`).join("")}</table>`;
+  $("close").textContent = D.closed ? "심사 다시 열기" : "심사 마감하기 (더 이상 제출 불가)";
+  $("close").className = D.closed ? "grn" : "pri";
+  $("tieinfo").innerHTML = r.some(x => x.byTie || x.joint) ? `<p class="note">${r.filter(x => x.byTie || x.joint).map(x => `${esc(x.name)}: 총점 평균 ${f2(x.total)}${x.joint ? " — 모든 항목까지 같아 공동 순위" : " — 동점 기준으로 순위 결정"}`).join("<br>")}</p>` : "";
+  // 관리: 설정
+  if (!document.activeElement?.id?.startsWith("n-")) $("names").innerHTML = D.teams.map((x, i) => `<p style="margin:0 0 8px;display:flex;gap:10px;align-items:center"><label for="n-${i}" style="width:3.5em">${i + 1}번</label><input id="n-${i}" value="${esc(x)}" maxlength="20" style="flex:1"></p>`).join("");
+  const base = location.href.replace(/admin\.html.*$/, "").replace(/#.*$/, "");
+  $("jlinks").innerHTML = `<table class="jl"><tr><th>심사위원</th><th>코드</th><th></th></tr>${D.judges.map(j => `<tr><td>${esc(D.teams[j.idx])}</td><td class="code">${esc(j.code)}</td><td><button data-copy="${j.idx}">안내 문구 복사</button></td></tr>`).join("")}</table>`;
+  $("jlinks").dataset.base = base;
+  $("tie").innerHTML = D.tie.map((k, i) => `<li><span>${CNAME[k]}</span><button data-up="${i}" ${i ? "" : "disabled"} aria-label="${CNAME[k]} 위로">▲</button><button data-dn="${i}" ${i < D.tie.length - 1 ? "" : "disabled"} aria-label="${CNAME[k]} 아래로">▼</button></li>`).join("");
+  $("aipick").innerHTML = D.teams.map(x => `<option>${esc(x)}</option>`).join("");
+  const ai = D.ai;
+  $("aiview").innerHTML = !ai ? `<p class="lead">아직 정해지지 않았습니다.</p>` :
+    `<p class="note${D.teams.includes(ai.winner) ? "" : " bad"}">AI 특별상: <b>${esc(ai.winner)}</b>${D.teams.includes(ai.winner) ? "" : " — 기관 이름과 다릅니다. 영상 파일 이름을 확인하세요."}${ai.reason ? `<br>${esc(ai.reason)}` : ""}</p>${(ai.teams || []).length ? `<table class="stack"><thead><tr><th>AI 순위</th><th>기관</th><th class="num">점수</th><th>심사평</th></tr></thead><tbody>${ai.teams.map(x => `<tr><td>${esc(x.rank)}</td><td>${esc(x.team)}</td><td class="num">${esc(x.total)}</td><td>${esc(x.comment)}</td></tr>`).join("")}</tbody></table>` : ""}`;
+}
+
+function show(t) {
+  for (const id of ["login", ...TABS]) $(id).classList.toggle("on", id === t);
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.t === t));
+  window.scrollTo(0, 0);
+  document.body.classList.toggle("mem", t === "memories"); document.body.classList.toggle("cover", t === "cover"); slide(t === "memories");
+  $("pill").textContent = { cover: "12월 25일 성탄절", memories: "추억 사진", progress: "심사 진행 중", awards: "시상 발표", results: "최종 결과", board: "집계 관리", setup: "설정", login: "심사 집계" }[t];
+}
+function route() { const h = location.hash.slice(1); if (A && D) show(TABS.includes(h) ? h : "cover"); }
+window.addEventListener("hashchange", route);
+
+$("lf").addEventListener("submit", e => { e.preventDefault(); login($("ac").value); });
+$("awlist").addEventListener("click", e => { const id = e.target.dataset.show; if (id) { shown.add(id); lastSig = ""; render(); } });
+$("hide").addEventListener("click", () => { shown.clear(); lastSig = ""; render(); });
+$("fs").addEventListener("click", () => {
+  if (document.fullscreenElement) return document.exitFullscreen();
+  (document.documentElement.requestFullscreen?.() || Promise.reject()).catch(() => toast("전체 화면이 막혀 있습니다. F11 키를 눌러 주세요."));
+});
+$("mx").addEventListener("click", e => { const v = e.target.dataset.reopen; if (!v) return; const [j, t] = v.split("-").map(Number);
+  ask(`${D.teams[j]} 심사위원의 ${D.teams[t]} 심사표를 되돌립니다.\n심사위원이 다시 입력해서 제출해야 합니다.`, "되돌리기", () => call("admin_reopen", { p_judge: j, p_team: t })); });
+$("close").addEventListener("click", () => ask(D.closed ? "심사를 다시 열어 제출을 받습니다." : "심사를 마감합니다. 심사위원이 더 이상 제출할 수 없습니다.", "확인", () => call("admin_set_closed", { p_closed: !D.closed })));
+$("copy").addEventListener("click", () => { const r = tally(D.teams, D.scores, D.tie);
+  const tsv = [["순위", "기관", ...CRIT.map(c => c[1]), "총점 평균", "심사 수"].join("\t"), ...r.map(x => [x.rank, x.name, ...CRIT.map(([k]) => f2(x.avg[k])), f2(x.total), x.n].join("\t"))].join("\n");
+  navigator.clipboard.writeText(tsv).then(() => toast("복사했습니다. 엑셀에 붙여넣으세요."), () => toast("복사가 막혔습니다.")); });
+$("savenames").addEventListener("click", () => { const v = D.teams.map((_, i) => $(`n-${i}`).value.trim());
+  if (v.some(x => !x)) return toast("빈 이름이 있습니다."); if (new Set(v).size < 6) return toast("같은 이름이 있습니다.");
+  call("admin_save_settings", { p_teams: v, p_tie: D.tie }).then(ok => ok && toast("기관 이름을 저장했습니다.")); });
+$("tie").addEventListener("click", e => { const u = e.target.dataset.up, d = e.target.dataset.dn; if (u === undefined && d === undefined) return;
+  const i = Number(u ?? d), j = u !== undefined ? i - 1 : i + 1, t = [...D.tie]; [t[i], t[j]] = [t[j], t[i]]; call("admin_save_settings", { p_teams: D.teams, p_tie: t }); });
+$("jlinks").addEventListener("click", e => { const i = e.target.dataset.copy; if (i === undefined) return; const j = D.judges[Number(i)];
+  const link = `${$("jlinks").dataset.base}?c=${j.code}`;
+  const msg = `[기관별 찬양대회 심사 안내]\n${D.teams[j.idx]} 심사위원님, 귀한 섬김에 감사드립니다.\n아래 링크를 누르시면 심사표가 열립니다.\n${link}\n(접속 코드: ${j.code})\n※ 본인만 사용해 주세요.`;
+  navigator.clipboard.writeText(msg).then(() => toast(`${D.teams[j.idx]} 심사위원 안내 문구를 복사했습니다`), () => toast(link)); });
+$("aif").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const d = JSON.parse(t); if (d.kind !== "choir-ai-results" || !d.winner) throw 0;
+    return call("admin_set_ai", { p_ai: { winner: String(d.winner), reason: String(d.award_reason || ""), teams: (d.teams || []).map(x => ({ rank: x.rank, team: String(x.team), total: x.total, comment: String(x.comment || "") })) } }); })
+  .then(ok => ok && toast("AI 결과를 불러왔습니다.")).catch(() => toast("ai_results.json 파일이 아닙니다.")).finally(() => e.target.value = ""); });
+$("aiset").addEventListener("click", () => call("admin_set_ai", { p_ai: { winner: $("aipick").value, reason: "", teams: [] } }));
+$("aiclr").addEventListener("click", () => ask("AI 특별상 결과를 지울까요?", "지우기", () => call("admin_set_ai", { p_ai: null })));
+$("demo").addEventListener("click", () => ask("빈 심사표를 예시 점수로 채웁니다.\n리허설이 끝나면 꼭 전체 초기화하세요.", "채우기", () => call("admin_demo")));
+$("reset").addEventListener("click", () => ask("모든 심사 점수와 AI 결과를 지웁니다.\n기관 이름과 접속 코드는 그대로 남습니다.", "초기화", () => ask("정말 지울까요? 되돌릴 수 없습니다.", "모두 지우기", () => call("admin_reset").then(() => shown.clear()))));
+$("logout").addEventListener("click", logout);
+
+/* ── 추억 사진: 이 노트북 브라우저(IndexedDB)에만 저장 ── */
+const PH = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("cc-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p", { autoIncrement: true }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("p", mode), q = fn(t.objectStore("p")); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); }); },
+  add(b) { return this.run("readwrite", s => s.add(b)); }, all() { return this.run("readonly", s => s.getAll()); }, clear() { return this.run("readwrite", s => s.clear()); },
+};
+let urls = [], slideTimer = null, slideIdx = 0;
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.86));
+}
+async function loadPhotos() {
+  let blobs = []; try { blobs = await PH.all(); } catch (e) {}
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = blobs.map(b => URL.createObjectURL(b));
+  const has = urls.length > 0; document.body.classList.toggle("with-photos", has);
+  const fig = (u, i) => `<figure style="--r:${[-2, 1.5, -1, 2.2][i % 4]}deg"><img src="${u}" alt="" loading="lazy"></figure>`;
+  document.querySelectorAll("[data-pano]").forEach(p => { p.innerHTML = has ? `<div class="track" style="animation-duration:${Math.max(30, urls.length * 7)}s">${[...urls, ...urls].map(fig).join("")}</div>` : ""; });
+  $("phcnt").textContent = has ? `저장된 사진 ${urls.length}장` : "저장된 사진이 없습니다.";
+  $("memempty").hidden = has; $("memstage").hidden = !has;
+}
+function slide(on) {
+  clearInterval(slideTimer); if (!on || !urls.length) return;
+  const a = $("mem-a"), b = $("mem-b");
+  const step = () => { const [cur, nxt] = slideIdx % 2 ? [b, a] : [a, b]; nxt.src = urls[slideIdx % urls.length]; nxt.classList.remove("on"); void nxt.offsetWidth; nxt.classList.add("on"); cur.classList.remove("on"); slideIdx++; };
+  step(); slideTimer = setInterval(step, 7000);
+}
+$("phf").addEventListener("change", async e => {
+  const files = [...e.target.files]; if (!files.length) return; toast(`사진 ${files.length}장을 불러오는 중…`);
+  let ok = 0; for (const f of files) { try { await PH.add(await shrink(f)); ok++; } catch (err) {} }
+  e.target.value = ""; await loadPhotos(); toast(`사진 ${ok}장을 저장했습니다`);
+});
+$("phclr").addEventListener("click", () => ask("이 노트북에 저장된 추억 사진을 모두 지웁니다.", "지우기", async () => { await PH.clear(); await loadPhotos(); }));
+
+/* ── 표지 산타 아이: 얼굴 사진 + 산타복 그림 (이 노트북에만 저장) ── */
+const KD = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("cc-kids", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("k", mode), q = fn(t.objectStore("k")); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); }); },
+  get(k) { return this.run("readonly", s => s.get(k)); }, put(k, v) { return this.run("readwrite", s => s.put(v, k)); }, del(k) { return this.run("readwrite", s => s.delete(k)); },
+};
+const kids = { L: null, R: null }, kidUrl = { L: "", R: "" };
+function santa(side) {
+  const k = kids[side]; if (!k) return "";
+  const id = "fc" + side + Math.random().toString(36).slice(2, 6), d = 128 * k.z, flip = side === "R" ? -1 : 1;
+  return `<svg viewBox="0 0 220 280" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="110" cy="118" r="62"/></clipPath>
+   <radialGradient id="${id}s" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff4a5f"/><stop offset="1" stop-color="#b5102b"/></radialGradient></defs>
+   <path d="M30 280 Q32 196 110 186 Q188 196 190 280Z" fill="url(#${id}s)"/>
+   <path d="M30 262 Q110 252 190 262 L190 280 L30 280Z" fill="#fff"/><path d="M100 188 h20 v80 h-20z" fill="#fff"/>
+   <rect x="34" y="236" width="152" height="16" fill="#2a1a12"/><rect x="96" y="232" width="28" height="24" rx="3" fill="none" stroke="#f2c14e" stroke-width="5"/>
+   <path d="M36 214 Q14 232 22 254" stroke="#d81b3a" stroke-width="26" stroke-linecap="round" fill="none"/><path d="M184 214 Q206 232 198 254" stroke="#d81b3a" stroke-width="26" stroke-linecap="round" fill="none"/>
+   <circle cx="22" cy="258" r="13" fill="#fff"/><circle cx="198" cy="258" r="13" fill="#fff"/>
+   <path d="M74 184 Q110 206 146 184 Q146 172 110 176 Q74 172 74 184Z" fill="#fff"/>
+   <circle cx="110" cy="118" r="66" fill="#fff"/>
+   <g clip-path="url(#${id})"><rect x="40" y="48" width="140" height="140" fill="#f3d9c4"/><image href="${kidUrl[side]}" x="${110 - d / 2 + k.x}" y="${118 - d / 2 + k.y}" width="${d}" height="${d}" preserveAspectRatio="xMidYMid slice"/></g>
+   <g transform="translate(110 0) scale(${flip} 1) translate(-110 0)">
+    <path d="M44 74 Q54 8 120 6 Q178 8 200 60 Q186 52 172 58 Q160 30 128 26 Q150 44 176 70Z" fill="url(#${id}s)"/>
+    <circle cx="200" cy="64" r="15" fill="#fff"/></g>
+   <path d="M40 78 Q110 46 180 78 Q184 90 176 96 Q110 66 44 96 Q36 90 40 78Z" fill="#fff"/>
+   <g fill="#e5a823" font-family="serif" font-size="28"><text x="${side === "L" ? 186 : 8}" y="168">♪</text></g></svg>`;
+}
+function drawKids() {
+  for (const side of ["L", "R"]) {
+    const el = document.querySelector(`.hero .santa.${side}`); el.innerHTML = santa(side); el.classList.toggle("has", !!kids[side]);
+    $("prev" + side).innerHTML = santa(side) || `<p class="lead" style="text-align:center">사진 없음</p>`;
+    const col = document.querySelector(`.kidcol[data-side=${side}]`);
+    col.querySelectorAll("input[type=range]").forEach(r => { r.disabled = !kids[side]; if (kids[side]) r.value = kids[side][r.dataset.k]; });
+  }
+}
+async function loadKids() {
+  for (const side of ["L", "R"]) {
+    let v = null; try { v = await KD.get(side); } catch (e) {}
+    if (kidUrl[side]) URL.revokeObjectURL(kidUrl[side]);
+    kids[side] = v || null; kidUrl[side] = v ? URL.createObjectURL(v.blob) : "";
+  }
+  drawKids();
+}
+document.querySelector(".hero .cloud").insertAdjacentHTML("afterbegin", `<div class="santa L"></div><div class="santa R"></div>`);
+for (const side of ["L", "R"]) {
+  $("kf" + side).addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return;
+    try { const b = await shrink(f); let r = 1; try { const bm = await createImageBitmap(b); r = bm.width / bm.height; bm.close(); } catch (_) {}
+      const close = r > .7 && r < 1.45; // 얼굴만 자른 사진이면 동그라미에 바로 맞춤
+      await KD.put(side, { blob: b, x: 0, y: close ? 4 : 0, z: close ? 1.05 : 1.6 }); await loadKids();
+      toast(close ? "사진을 넣었습니다. 얼굴이 딱 맞지 않으면 막대로 조정하세요" : "사진을 넣었습니다. 막대로 얼굴을 동그라미에 맞춰 주세요"); } catch (err) { toast("사진을 저장하지 못했습니다"); }
+    e.target.value = ""; });
+}
+let kSave;
+document.querySelector(".kidset").addEventListener("input", e => {
+  const r = e.target; if (r.type !== "range") return; const side = r.closest(".kidcol").dataset.side; if (!kids[side]) return;
+  kids[side][r.dataset.k] = Number(r.value); drawKids();
+  clearTimeout(kSave); kSave = setTimeout(() => KD.put(side, kids[side]).catch(() => {}), 400);
+});
+document.querySelector(".kidset").addEventListener("click", e => { const side = e.target.dataset.clear; if (side) KD.del(side).then(loadKids); });
+
+decorate();
+$("cvwhen").innerHTML = EVENT_INFO;
+loadPhotos(); loadKids();
+A ? login(A) : show("login");
+}
+</script>
+</body>
+</html>
