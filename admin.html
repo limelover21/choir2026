@@ -262,7 +262,7 @@ function render() {
   // 시상 발표
   const w = [];
   if (n < 30) w.push(`아직 심사표 ${30 - n}장이 들어오지 않았습니다.`);
-  if (r[0]?.joint || r[1]?.joint) w.push("1·2등에 공동 순위가 있습니다. 관리: 현황에서 확인하세요.");
+  if (n > 0 && (r[0]?.joint || r[1]?.joint)) w.push("1·2등에 공동 순위가 있습니다. 관리: 현황에서 확인하세요.");
   if (!D.ai) w.push("AI 특별상이 아직 정해지지 않았습니다 (관리: 설정).");
   $("awarn").innerHTML = w.length ? `<p class="note bad">${w.map(esc).join("<br>")}</p>` : "";
   const list = [
@@ -289,10 +289,11 @@ function render() {
       <td class="num">${D.scores.filter(s => s.judge === j).length}/5</td></tr>`).join("")}</table>`;
   $("close").textContent = D.closed ? "심사 다시 열기" : "심사 마감하기 (더 이상 제출 불가)";
   $("close").className = D.closed ? "grn" : "pri";
-  $("tieinfo").innerHTML = r.some(x => x.byTie || x.joint) ? `<p class="note">${r.filter(x => x.byTie || x.joint).map(x => `${esc(x.name)}: 총점 평균 ${f2(x.total)}${x.joint ? " — 모든 항목까지 같아 공동 순위" : " — 동점 기준으로 순위 결정"}`).join("<br>")}</p>` : "";
+  const tied = r.filter(x => x.n > 0 && (x.byTie || x.joint)); // 점수가 들어온 기관만
+  $("tieinfo").innerHTML = tied.length ? `<p class="note">${tied.map(x => `${esc(x.name)}: 총점 평균 ${f2(x.total)}${x.joint ? " — 모든 항목까지 같아 공동 순위" : " — 동점 기준으로 순위 결정"}`).join("<br>")}</p>` : "";
   // 관리: 설정
   if (!document.activeElement?.id?.startsWith("n-")) $("names").innerHTML = D.teams.map((x, i) => `<p style="margin:0 0 8px;display:flex;gap:10px;align-items:center"><label for="n-${i}" style="width:3.5em">${i + 1}번</label><input id="n-${i}" value="${esc(x)}" maxlength="20" style="flex:1"></p>`).join("");
-  const base = location.href.replace(/admin\.html.*$/, "").replace(/#.*$/, "");
+  const base = (location.protocol === "file:" ? "file://" : location.origin) + location.pathname.replace(/admin(\.html)?\/?$/, ""); // /admin 이든 /admin.html 이든 심사위원 화면(/)으로
   $("jlinks").innerHTML = `<table class="jl"><tr><th>심사위원</th><th>코드</th><th></th></tr>${D.judges.map(j => `<tr><td>${esc(D.teams[j.idx])}</td><td class="code">${esc(j.code)}</td><td><button data-copy="${j.idx}">안내 문구 복사</button></td></tr>`).join("")}</table>`;
   $("jlinks").dataset.base = base;
   $("tie").innerHTML = D.tie.map((k, i) => `<li><span>${CNAME[k]}</span><button data-up="${i}" ${i ? "" : "disabled"} aria-label="${CNAME[k]} 위로">▲</button><button data-dn="${i}" ${i < D.tie.length - 1 ? "" : "disabled"} aria-label="${CNAME[k]} 아래로">▼</button></li>`).join("");

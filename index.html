@@ -9,7 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <style>
-.crit{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.crit{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line)}
+.grades{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}
+.grades label{position:relative;display:block}
+.grades input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.grades span{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;border:2px solid var(--line);border-radius:12px;background:#fff;font-family:Jua,sans-serif;font-size:24px;line-height:1.1;color:var(--ink);transition:.15s}
+.grades span small{font-family:"Noto Sans KR",sans-serif;font-size:11px;color:var(--mute)}
+.grades input:checked+span{background:var(--pine2);border-color:var(--pine2);color:#fff;transform:translateY(-2px);box-shadow:0 4px 10px #1f6b3d40}
+.grades input:checked+span small{color:#e6f2ea}
+.grades input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.grades input:disabled+span{opacity:.5}
+.pick{font-size:13px;font-weight:700;color:var(--pine2);white-space:nowrap;margin-left:4px}.crit small .pick{margin-left:0;font-size:inherit}
+.pick.none{color:var(--mute);font-weight:400}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin:12px 0 0;font-size:13px;color:var(--mute)}
+.legend b{color:var(--pine);font-family:Jua,sans-serif;font-size:16px;margin-right:2px}
 .crit:last-of-type{border-bottom:0}
 .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#fdecef;color:var(--red)}
 .crit:nth-of-type(even) .ic{background:#e6f2ea;color:var(--pine2)}
@@ -26,7 +39,7 @@
 .welcome .name{font-family:Jua,sans-serif;font-size:clamp(26px,6vw,34px);color:var(--pine)}
 .thanks{text-align:center;padding:10px 0}
 .thanks svg{width:90px;height:90px}
-@media(max-width:600px){.crit{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}.ic{width:40px;height:40px}.crit small{font-size:12px;line-height:1.4;display:block}.score input{width:3.3em;font-size:20px}}
+@media(max-width:600px){.crit{grid-template-columns:40px minmax(0,1fr) auto;gap:8px 10px}.grades{gap:5px}.grades span{min-height:54px;font-size:22px}.ic{width:40px;height:40px}.crit small{font-size:12px;line-height:1.4;display:block}.score input{width:3.3em;font-size:20px}}
 .ticon{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 4px;border-radius:50%;background:#fff4dc}
 .full{width:100%;min-height:54px;font-size:18px;margin-top:14px}
 </style>
@@ -54,7 +67,7 @@
 <script>
 {
 let code = "", me = null, busy = false;
-const draftKey = t => `cc-draft-${code}-${t}`;
+const draftKey = t => `cc-grade-${code}-${t}`; // 등급제 임시 저장
 
 function loginView(msg) {
   $("app").innerHTML = `<div class="card welcome"><div class="head">심사위원 입장</div>
@@ -78,8 +91,9 @@ function render() {
   const count = done.size;
   let h = `<div class="card welcome green"><div class="head">환영합니다</div>
     <div class="name">${esc(mine)} 심사위원님</div>
-    <p class="lead" style="margin:4px 0 14px">본인 기관을 제외한 다섯 기관을 심사해 주세요.<br>한 기관씩 점수를 넣고 <b>제출</b>을 누르시면 됩니다.</p>
+    <p class="lead" style="margin:4px 0 14px">본인 기관을 제외한 다섯 기관을 심사해 주세요.<br>항목마다 <b>1~5등급</b>을 누르고 <b>제출</b>을 누르시면 됩니다.</p>
     <div class="prog"><div class="bar"><i style="width:${count / 5 * 100}%"></i></div><b>${count} / 5 제출</b></div>
+    <p class="legend">${Object.entries(GRADES).map(([g, n]) => `<span><b>${g}</b>${n}</span>`).join("")}</p>
     ${me.closed ? `<p class="note bad" style="margin:14px 0 0">심사가 마감되었습니다.</p>` : ""}</div>`;
   if (count === 5) h += `<div class="card thanks"><div class="head">수고하셨습니다</div>
     <svg viewBox="0 0 60 100" aria-hidden="true"><rect x="26" y="82" width="8" height="14" fill="#6b4a2a"/><path d="M30 6 L56 40 H44 L60 64 H46 L60 86 H0 L14 64 H0 L16 40 H4 Z" fill="#1f6b3d"/><path d="M30 0l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#e5a823"/><circle cx="22" cy="50" r="4" fill="#c8102e"/><circle cx="40" cy="70" r="4" fill="#e5a823"/><circle cx="18" cy="76" r="4" fill="#c8102e"/><circle cx="36" cy="34" r="3" fill="#c8102e"/></svg>
@@ -90,14 +104,14 @@ function render() {
     const s = done.get(t);
     if (s) {
       h += `<div class="card done green"><div class="head">${esc(name)}</div><div class="ticon">${teamIcon(t, 40)}</div>
-        ${CRIT.map(([k, n, m], i) => `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n}</b><small>${m}점 만점</small></div><div class="score"><output>${fmt(s[k])}</output><span>/ ${m}</span></div></div>`).join("")}
+        ${CRIT.map(([k, n, m], i) => { const g = gradeOf(k, s[k]); return `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n}</b><small>${g ? `<span class="pick">${g}등급 ${GRADES[g]}</span>` : `${m}점 만점`}</small></div><div class="score"><output>${fmt(s[k])}</output><span>/ ${m}</span></div></div>`; }).join("")}
         <div class="sum"><span><span class="tag ok">제출 완료</span></span><b>${fmt(total(s))}점</b></div>
         <p class="lead" style="margin:10px 0 0;font-size:14px">고칠 점이 있으면 집계 담당자에게 말씀해 주세요.</p></div>`;
     } else {
       let d = {}; try { d = JSON.parse(store.get(draftKey(t)) || "{}"); } catch (e) {}
       h += `<div class="card" data-team="${t}"><div class="head">${esc(name)}</div><div class="ticon">${teamIcon(t, 40)}</div>
-        ${CRIT.map(([k, n, m, desc], i) => `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n}</b><small>${desc}</small></div>
-          <div class="score"><input inputmode="decimal" id="s-${t}-${k}" data-t="${t}" data-k="${k}" value="${esc(d[k] ?? "")}" aria-label="${esc(name)} ${n}, ${m}점 만점" ${me.closed ? "disabled" : ""}><span>/ ${m}</span></div></div>`).join("")}
+        ${CRIT.map(([k, n, m, desc], i) => `<div class="crit"><div class="ic">${icon(i)}</div><div><b>${n} <span class="pick" id="p-${t}-${k}"></span></b><small>${desc} · ${m}점</small></div>
+          <div class="grades" role="radiogroup" aria-label="${esc(name)} ${n} 등급">${[1, 2, 3, 4, 5].map(g => `<label><input type="radio" name="g-${t}-${k}" value="${g}" data-t="${t}" data-k="${k}" ${String(d[k]) === String(g) ? "checked" : ""} ${me.closed ? "disabled" : ""} aria-label="${g}등급 ${GRADES[g]} ${gpts(k, g)}점"><span>${g}<small>${gpts(k, g)}점</small></span></label>`).join("")}</div></div>`).join("")}
         <div class="sum"><span>합계 <small style="color:var(--mute)">/ 100</small></span><b id="sum-${t}">–</b></div>
         <button class="pri full" data-submit="${t}" ${me.closed ? "disabled" : ""}>${esc(name)} 심사표 제출</button></div>`;
     }
@@ -106,14 +120,14 @@ function render() {
   me.teams.forEach((_, t) => { if (t !== me.judge && !done.has(t)) liveSum(t); });
 }
 
-function valid(inp) {
-  const v = inp.value.trim(), m = MAXS[inp.dataset.k];
-  const ok = /^\d{1,2}(\.\d)?$/.test(v) && Number(v) <= m;
-  inp.classList.toggle("bad", v !== "" && !ok); return ok;
-}
+function picked(t, k) { const r = document.querySelector(`input[name="g-${t}-${k}"]:checked`); return r ? Number(r.value) : null; }
 function liveSum(t) {
   let s = 0, all = true; const d = {};
-  for (const [k] of CRIT) { const i = $(`s-${t}-${k}`); d[k] = i.value; if (valid(i)) s += Number(i.value); else all = false; }
+  for (const [k] of CRIT) {
+    const g = picked(t, k), p = $(`p-${t}-${k}`); d[k] = g;
+    p.textContent = g ? `${GRADES[g]} · ${fmt(gpts(k, g))}점` : "선택 전"; p.classList.toggle("none", !g);
+    if (g) s += gpts(k, g); else all = false;
+  }
   $(`sum-${t}`).textContent = all ? `${fmt(s)}점` : "–";
   store.set(draftKey(t), JSON.stringify(d));
 }
@@ -121,10 +135,10 @@ function liveSum(t) {
 async function submit(t) {
   if (busy) return;
   const o = {}, bad = [];
-  for (const [k, n, m] of CRIT) { const i = $(`s-${t}-${k}`); if (!valid(i)) { bad.push(`${n} (0~${m})`); i.classList.add("bad"); } else o[k] = Number(i.value); }
-  if (bad.length) { $(`s-${t}-${CRIT.find(c => bad[0].startsWith(c[1]))[0]}`).focus(); return toast(`확인해 주세요: ${bad.join(", ")}`); }
+  for (const [k, n] of CRIT) { const g = picked(t, k); if (!g) bad.push(n); else { o[k] = gpts(k, g); o["g_" + k] = g; } }
+  if (bad.length) { const k = CRIT.find(c => c[1] === bad[0])[0]; document.querySelector(`input[name="g-${t}-${k}"]`).focus(); return toast(`등급을 골라 주세요: ${bad.join(", ")}`); }
   const name = me.teams[t];
-  ask(`${name}\n\n${CRIT.map(([k, n]) => `${n}  ${fmt(o[k])}`).join("\n")}\n\n합계 ${fmt(total(o))}점\n\n제출하면 직접 고칠 수 없습니다. 제출할까요?`, "제출하기", async () => {
+  ask(`${name}\n\n${CRIT.map(([k, n]) => `${n}  ${o["g_" + k]}등급(${GRADES[o["g_" + k]]}) ${fmt(o[k])}점`).join("\n")}\n\n합계 ${fmt(total(o))}점\n\n제출하면 직접 고칠 수 없습니다. 제출할까요?`, "제출하기", async () => {
     busy = true;
     try {
       me = await api("judge_submit", { p_code: code, p_team: t, p_music: o.music, p_delivery: o.delivery, p_teamwork: o.teamwork, p_stage: o.stage, p_theme: o.theme });
@@ -134,12 +148,7 @@ async function submit(t) {
   });
 }
 
-$("app").addEventListener("input", e => { if (e.target.dataset.t) liveSum(e.target.dataset.t); });
-$("app").addEventListener("keydown", e => {
-  if (e.key !== "Enter" || !e.target.dataset.t) return; e.preventDefault();
-  const ins = [...document.querySelectorAll(`[data-t="${e.target.dataset.t}"]`)], i = ins.indexOf(e.target);
-  ins[i + 1] ? ins[i + 1].focus() : submit(Number(e.target.dataset.t));
-});
+$("app").addEventListener("change", e => { if (e.target.dataset.t) liveSum(e.target.dataset.t); });
 $("app").addEventListener("click", e => {
   const s = e.target.closest("[data-submit]"); if (s) submit(Number(s.dataset.submit));
   if (e.target.id === "out") { store.set("cc-judge-code", null); code = ""; me = null; loginView(); }

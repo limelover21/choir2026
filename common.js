@@ -7,6 +7,10 @@ const CRIT = [
   ["theme", "성탄 주제 적합성", 10, "예수님의 탄생과 성탄 의미의 표현", '<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z"/>'],
 ];
 const MAXS = Object.fromEntries(CRIT.map(c => [c[0], c[2]]));
+/* 등급제: 1~5등급 → 배점의 1/5 씩 (25점: 5·10·15·20·25 / 20점: 4·8·12·16·20 / 10점: 2·4·6·8·10) */
+const GRADES = { 1: "매우 미흡", 2: "미흡", 3: "보통", 4: "우수", 5: "매우 우수" };
+const gpts = (k, g) => g * MAXS[k] / 5;
+const gradeOf = (k, v) => { const g = Number(v) / (MAXS[k] / 5); return Number.isInteger(g) && g >= 1 && g <= 5 ? g : null; };
 const CNAME = Object.fromEntries(CRIT.map(c => [c[0], c[1]]));
 const icon = i => `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${CRIT[i][4]}</svg>`;
 const PRIZES = { first: "20만원", second: "10만원", ai: "5만원" };
@@ -48,7 +52,7 @@ function trialApi(fn, a) {
     case "admin_reopen": admin(); db.scores = db.scores.filter(x => !(x.judge === +a.p_judge && x.team === +a.p_team)); save(); return full();
     case "admin_demo": admin();
       for (let j = 0; j < 6; j++) for (let t = 0; t < 6; t++) if (j !== t && !db.scores.some(x => x.judge === j && x.team === t))
-        db.scores.push({ judge: j, team: t, music: r(16, 25), delivery: r(16, 25), teamwork: r(13, 20), stage: r(13, 20), theme: r(6, 10), submitted_at: new Date().toISOString() });
+        db.scores.push({ judge: j, team: t, music: 5 * r(3, 5), delivery: 5 * r(3, 5), teamwork: 4 * r(3, 5), stage: 4 * r(3, 5), theme: 2 * r(3, 5), submitted_at: new Date().toISOString() });
       save(); return full();
     case "admin_reset": admin(); db.scores = []; db.ai = null; db.closed = false; save(); return full();
   }
