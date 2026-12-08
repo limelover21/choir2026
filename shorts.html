@@ -50,6 +50,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #plist .vopt{font-size:13px;color:var(--ink);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 #plist .vopt input[type=number]{width:4.2em;padding:3px 6px;font-size:14px}
 #plist .vopt .chk{display:inline-flex;gap:4px;align-items:center}
+#plist .vopt select{width:auto;padding:3px 4px;font-size:14px;display:inline-block}
+#plist .vopt label{white-space:nowrap}
+#plist .vopt button{padding:4px 9px;font-size:13px}
+#plist img.vth{cursor:pointer}
+#vpm{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:14px}
+#vpm.on{display:flex}
+#vpm .box{background:#fffdf8;border-radius:16px;padding:14px;max-width:560px;width:100%}
+#vpm video{width:100%;max-height:60vh;background:#000;border-radius:10px}
+#vpm .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+#vpm .tm{font-weight:800;font-size:18px;min-width:5.5em}
 #plist .ops button{padding:7px 10px;font-size:14px}
 .side{position:sticky;top:12px}
 .pv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -375,7 +385,7 @@ async function loadVideo(f, it = {}) {              // 동영상: 첫 장면을 
   const bmp = await createImageBitmap(v);
   const c = document.createElement("canvas"); c.width = 140; c.height = 140; const x = c.getContext("2d"); const k = Math.max(140 / bmp.width, 140 / bmp.height); x.drawImage(bmp, (140 - bmp.width * k) / 2, (140 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
   const use = it.use != null ? it.use : Math.round(Math.min(vdur, 15) * 10) / 10;
-  return { file: f, kind: "video", v, url, thumb: c.toDataURL("image/jpeg", .7), bmp, vdur, use, start: it.start || 0, sound: it.sound !== false, cap: it.cap || "", cpos: it.cpos, faces: it.faces };
+  return { file: f, kind: "video", v, url, thumb: c.toDataURL("image/jpeg", .7), bmp, vdur, use, start: it.start || 0, sound: it.sound !== false, speed: it.speed || 1, cap: it.cap || "", cpos: it.cpos, faces: it.faces };
 }
 async function addFiles(list) {
   const arr = [...list].filter(f => f.type.startsWith("image/") || ACCEPT.test(f.name) || isVid(f));
@@ -400,12 +410,35 @@ $("files").onchange = e => { addFiles(e.target.files); e.target.value = ""; };
 ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("on"); }));
 drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
 
+// ── 동영상 미리보기 (시작·끝 지점 잡기) ──────────
+let vpP = null;
+function openVP(p) {
+  let m = $("vpm");
+  if (!m) {
+    m = document.createElement("div"); m.id = "vpm";
+    m.innerHTML = `<div class="box"><b>🎬 동영상 미리보기</b> <small style="color:#888">재생하다가 원하는 곳에서 버튼을 누르세요</small>
+      <video controls playsinline></video>
+      <div class="row"><span class="tm">0.0초</span><button class="vp-s">⏮ 여기서 시작</button><button class="vp-e">⏭ 여기서 끝</button><button class="vp-r">↺ 고른 구간 다시 보기</button></div>
+      <div class="row"><span class="vp-info" style="flex:1;color:#555"></span><button class="vp-x primary">완료</button></div></div>`;
+    document.body.appendChild(m);
+    const v = m.querySelector("video"), tm = m.querySelector(".tm"), info = m.querySelector(".vp-info");
+    const show = () => { info.textContent = `사용 구간: ${vpP.start.toFixed(1)}초 ~ ${(vpP.start + vpP.use).toFixed(1)}초 (${vpP.use.toFixed(1)}초)`; };
+    m.show = show;
+    v.ontimeupdate = () => { tm.textContent = v.currentTime.toFixed(1) + "초"; if (m.rng && v.currentTime >= vpP.start + vpP.use) { v.pause(); m.rng = false; } };
+    m.querySelector(".vp-s").onclick = () => { const t = Math.round(v.currentTime * 10) / 10, end = vpP.start + vpP.use; vpP.start = clamp(t, 0, Math.max(0, vpP.vdur - 1)); vpP.use = Math.round(clamp(end > vpP.start + 1 ? end - vpP.start : Math.min(15, vpP.vdur - vpP.start), 1, Math.max(1, vpP.vdur - vpP.start)) * 10) / 10; show(); };
+    m.querySelector(".vp-e").onclick = () => { const t = Math.round(v.currentTime * 10) / 10; if (t - vpP.start < 1) return toast("시작 지점보다 1초 이상 뒤에서 눌러 주세요"); vpP.use = Math.round(clamp(t - vpP.start, 1, vpP.vdur - vpP.start) * 10) / 10; show(); };
+    m.querySelector(".vp-r").onclick = () => { v.currentTime = vpP.start; m.rng = true; v.play(); };
+    m.querySelector(".vp-x").onclick = () => { v.pause(); m.classList.remove("on"); renderList(); changed(); };
+    m.onclick = e => { if (e.target === m) m.querySelector(".vp-x").onclick(); };
+  }
+  vpP = p; const v = m.querySelector("video"); v.src = p.url; v.playbackRate = p.speed || 1; v.currentTime = p.start || 0; m.rng = false; m.show(); m.classList.add("on");
+}
 function renderList() {
   const ul = $("plist"); ul.innerHTML = "";
   photos.forEach((p, i) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span class="no">${i + 1}</span><img src="${p.kind === "video" ? p.thumb : p.url}" alt="">
-      <div><input type="text" placeholder="자막 (없으면 비워 두세요)" value=""><div class="nm"></div>${p.kind === "video" ? `<div class="vopt">🎬 동영상 ${p.vdur.toFixed(1)}초 · <label>시작 <input type="number" class="vs" min="0" step="0.5"> 초부터</label> <label><input type="number" class="vu" min="1" step="0.5"> 초 사용</label> <label class="chk"><input type="checkbox" class="vsnd"> 원래 소리</label></div>` : ""}</div>
+    li.innerHTML = `<span class="no">${i + 1}</span><img src="${p.kind === "video" ? p.thumb : p.url}" alt=""${p.kind === "video" ? ' class="vth" title="눌러서 미리보기"' : ""}>
+      <div><input type="text" placeholder="자막 (없으면 비워 두세요)" value=""><div class="nm"></div>${p.kind === "video" ? `<div class="vopt">🎬 동영상 ${p.vdur.toFixed(1)}초 · <label>시작 <input type="number" class="vs" min="0" step="0.5"> 초부터</label> <label><input type="number" class="vu" min="1" step="0.5"> 초 사용</label> <label class="chk"><input type="checkbox" class="vsnd"> 원래 소리</label> <label>속도 <select class="vsp"><option value="0.5">0.5배 슬로</option><option value="0.75">0.75배</option><option value="1">보통</option><option value="1.5">1.5배</option><option value="2">2배 빠르게</option></select></label> <button class="vpv" title="재생하면서 시작·끝 지점 잡기">▶ 미리보기</button> <button class="vsplit" title="같은 영상을 아래에 하나 더 (다음 장면용)">✂️ 장면 나누기</button> <span class="vlen"></span></div>` : ""}</div>
       <div class="ops"><button class="cpos" title="자막 위치 (누를 때마다 바뀜)"></button><button title="위로">▲</button><button title="아래로">▼</button><button title="빼기">✕</button></div>`;
     const inp = li.querySelector("input"); inp.value = p.cap;
     li.querySelector(".nm").textContent = p.file.name + (p.faces ? (p.faces.length ? ` · 🙂 얼굴 ${p.faces.length}명 찾음` : " · 얼굴 없음") : FACE.off ? "" : " · 얼굴 찾는 중…");
@@ -419,6 +452,17 @@ function renderList() {
       const fix = () => { p.start = clamp(Number(vs.value) || 0, 0, Math.max(0, p.vdur - 1)); p.use = clamp(Number(vu.value) || 1, 1, Math.max(1, p.vdur - p.start)); changed(); };
       vs.onchange = () => { fix(); vs.value = p.start; vu.value = p.use; }; vu.onchange = () => { fix(); vu.value = p.use; };
       sn.onchange = () => { p.sound = sn.checked; changed(); };
+      const sp = li.querySelector(".vsp"), vl = li.querySelector(".vlen"), showLen = () => { vl.textContent = `→ 쇼츠에서 ${(p.use / (p.speed || 1)).toFixed(1)}초`; };
+      sp.value = String(p.speed || 1); showLen(); vs.addEventListener("change", showLen); vu.addEventListener("change", showLen);
+      sp.onchange = () => { p.speed = Number(sp.value) || 1; showLen(); changed(); };
+      li.querySelector(".vpv").onclick = li.querySelector("img").onclick = () => openVP(p);
+      li.querySelector(".vsplit").onclick = async () => {
+        const ns = Math.min(p.start + p.use, Math.max(0, p.vdur - 1));
+        if (p.vdur - ns < 1) return toast("영상 끝부분이라 더 나눌 장면이 없습니다");
+        const q = await loadVideo(p.file, { start: ns, use: Math.round(Math.min(p.vdur - ns, p.use) * 10) / 10, sound: p.sound, speed: p.speed, cpos: p.cpos, faces: p.faces });
+        photos.splice(i + 1, 0, q); renderList(); changed();
+        toast(`${i + 2}번에 다음 장면(${ns.toFixed(1)}초부터)을 넣었습니다 · 자막을 적어 주세요`);
+      };
     }
     const [, up, dn, rm] = li.querySelectorAll(".ops button");
     up.onclick = () => { if (i) { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; renderList(); changed(); } };
@@ -782,7 +826,8 @@ function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자
   return c;
 }
 const capSecs = (cap, per) => cap ? Math.max(per, 2 + cap.length / 12) : per;
-const itemSecs = (p, per) => p.kind === "video" ? Math.max(1, Number(p.use) || 1) : capSecs(p.cap, per);
+const vSecs = p => (Number(p.use) || 1) / (p.speed || 1);
+const itemSecs = (p, per) => p.kind === "video" ? Math.max(1, vSecs(p)) : capSecs(p.cap, per);
 function splitParts(list, k) {               // 사진을 순서대로 k편으로 고르게 나눔
   k = Math.max(1, Math.min(k, list.length)); const out = []; let i = 0;
   for (let j = 0; j < k; j++) { const m = Math.round((list.length - i) / (k - j)); out.push(list.slice(i, i + m)); i += m; }
@@ -959,7 +1004,7 @@ async function mixAudio(mfile, list, n, fade, dur, sr) {   // 배경음악 + 동
   let t0 = n[0] - fade;
   for (let i = 0; i < list.length; i++) { const p = list[i];
     if (p.kind === "video" && p.sound) {
-      try { p.abuf = p.abuf || await ac.decodeAudioData(await p.file.arrayBuffer()); clips.push({ p, at: t0 / FPS }); } catch (e) { p.abuf = null; p.noAudio = true; }
+      try { p.abuf = p.abuf || list.find(q => q !== p && q.file === p.file && q.abuf)?.abuf || await ac.decodeAudioData(await p.file.arrayBuffer()); clips.push({ p, at: t0 / FPS }); } catch (e) { p.abuf = null; p.noAudio = true; }
     }
     t0 += n[i + 1] - fade; }
   ac.close?.();
@@ -968,14 +1013,14 @@ async function mixAudio(mfile, list, n, fade, dur, sr) {   // 배경음악 + 동
     const raw = await new AudioContext().decodeAudioData(await mfile.arrayBuffer());
     const src = oc.createBufferSource(); src.buffer = raw; src.loop = true; mg = oc.createGain();
     mg.gain.setValueAtTime(0, 0); mg.gain.linearRampToValueAtTime(1, 1);
-    for (const c of clips) { const a = c.at, b = c.at + c.p.use; mg.gain.setValueAtTime(1, Math.max(1, a - 0.4)); mg.gain.linearRampToValueAtTime(0.12, Math.max(1.01, a)); mg.gain.setValueAtTime(0.12, b - 0.1); mg.gain.linearRampToValueAtTime(1, b + 0.6); }
+    for (const c of clips) { const a = c.at, b = c.at + vSecs(c.p); mg.gain.setValueAtTime(1, Math.max(1, a - 0.4)); mg.gain.linearRampToValueAtTime(0.12, Math.max(1.01, a)); mg.gain.setValueAtTime(0.12, b - 0.1); mg.gain.linearRampToValueAtTime(1, b + 0.6); }
     mg.gain.setValueAtTime(1, Math.max(1, dur - 2.5)); mg.gain.linearRampToValueAtTime(0, dur);
     src.connect(mg).connect(oc.destination); src.start(); any = true;
   }
   for (const c of clips) {
-    const src = oc.createBufferSource(), g = oc.createGain(), a = c.at, b = c.at + c.p.use;
+    const src = oc.createBufferSource(), g = oc.createGain(), a = c.at, b = c.at + vSecs(c.p);
     src.buffer = c.p.abuf; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(1, a + 0.2); g.gain.setValueAtTime(1, Math.max(a + 0.2, b - 0.4)); g.gain.linearRampToValueAtTime(0, b);
-    src.connect(g).connect(oc.destination); src.start(a, c.p.start, c.p.use + 0.05); any = true;
+    src.playbackRate.value = c.p.speed || 1; src.connect(g).connect(oc.destination); src.start(a, c.p.start); src.stop(b + 0.05); any = true;
   }
   return any ? oc.startRendering() : null;
 }
@@ -1036,7 +1081,7 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
     if (mv === "확대") zm = 1 + 0.07 * t; else if (mv === "축소") zm = 1.07 - 0.07 * t; else if (mv === "이동") { zm = 1.08; ox = (t - .5) * (W - W / zm) * 0.95; }
     const cw = W / zm, ch = H / zm;
     x.globalAlpha = 1; x.drawImage(base(i), (W - cw) / 2 + ox, (H - ch) / 2, cw, ch, 0, 0, W, H);
-    if (isVideo(i)) { const p = list[i - 1]; await seekV(p.v, Math.min(p.start + Math.min(k, n[i] - 1) / FPS, p.vdur - 0.04)); photoImg(x, p, s, i - 1, layout(i), p.v); x.drawImage(overL(i), 0, 0); }
+    if (isVideo(i)) { const p = list[i - 1]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - 1, layout(i), p.v); x.drawImage(overL(i), 0, 0); }
     if ((fx || isVideo(i)) && isPhoto(i) && list[i - 1].cap) {
       const c = capL(i), T = Math.round(FPS * 0.5);
       if (s.capfx === "그대로") x.drawImage(c, 0, 0);
@@ -1157,7 +1202,7 @@ function saveSoon() { if (loading) return; clearTimeout(saveT); saveT = setTimeo
 async function saveWork() {
   try {
     const t = {}; TXT.forEach(k => t[k] = $(k).value);
-    await WDB.put({ photos: photos.map(p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound })), music, partMusic, texts: t, ytEdited, at: Date.now() });
+    await WDB.put({ photos: photos.map(p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound, speed: p.speed })), music, partMusic, texts: t, ytEdited, at: Date.now() });
     const d = new Date(); $("saved").textContent = `💾 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")} — 새로고침해도 그대로 남아 있습니다`;
   } catch (e) { $("saved").textContent = "⚠ 자동 저장 실패: " + (e.message || e); }
 }
