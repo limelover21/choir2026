@@ -81,7 +81,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .fmts button.on{border-color:var(--pine);background:#eef7ef;box-shadow:0 0 0 3px rgba(31,122,69,.15)}
 .pv.land{grid-template-columns:1fr}.pv.land canvas{aspect-ratio:16/9}
 #outList .part{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fffdf8}
-#outList .part b{display:block;margin-bottom:6px}#outList .part.on{border-color:var(--pine);background:#eef7ef}
+#outList .part b{display:block;margin-bottom:6px}#outList .part .lo{display:inline-block;background:#ffe9b0;color:#7a5200;border-radius:6px;padding:0 6px;font-size:12px;margin-left:4px}
+#mlist label{display:flex;gap:6px;align-items:center;font-size:14px}#outList .part.on{border-color:var(--pine);background:#eef7ef}
 .row3{grid-template-columns:1fr 190px 170px}
 .styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .styles button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;background:#fff;border:1px solid var(--line);text-align:left}
@@ -282,6 +283,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <p class="hint" id="durTxt" style="margin-top:10px"></p>
     <label class="f" style="margin-top:4px">나눠 만들기</label>
     <select id="s-parts" style="margin-bottom:10px"><option value="1">한 편으로 만들기</option><option value="2">2편으로 나눠 만들기</option><option value="3">3편으로 나눠 만들기</option></select>
+    <div style="margin:0 0 8px"><label style="display:inline;font-weight:700;cursor:pointer"><input type="checkbox" id="fast" style="width:auto;margin:0 6px 0 0;vertical-align:middle">⚡ 빠른 미리보기</label><br><small style="color:var(--muted)">화질을 낮춰 2배쯤 빠르게 · 디자인 확인용</small></div>
+    <details id="multi" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">🎨 여러 디자인 한 번에 만들기 <small style="font-weight:400;color:var(--muted)" id="mcnt"></small></summary>
+      <p class="hint" style="margin:6px 0">고른 디자인마다 영상이 하나씩 만들어집니다. 다 되면 나란히 비교해서 마음에 드는 것만 저장하세요. 자막·사진·음악은 그대로입니다.</p>
+      <div id="mlist" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px"></div>
+    </details>
     <button class="red big" id="go">🎬 영상 만들기</button>
     <div id="prog" hidden><div class="bar"><i id="pbar"></i></div><div class="hint" id="ptxt"></div></div>
     <div id="out" hidden>
@@ -861,7 +867,7 @@ function changed() { clearTimeout(pvTimer); pvTimer = setTimeout(refresh, 250); 
 for (const k in KEYS) $(KEYS[k]).addEventListener("input", changed);
 function fmtUI(f) {
   document.querySelectorAll("[data-fmt]").forEach(b => b.classList.toggle("on", b.dataset.fmt === f));
-  const land = f === "가로"; $("go").textContent = land ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기";
+  const land = f === "가로", nm = document.querySelectorAll("#mlist input:checked").length; $("go").textContent = nm > 1 ? `🎨 디자인 ${nm}개 만들기` : land ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기";
   document.querySelector(".pv").classList.toggle("land", land);
   for (let i = 0; i < 3; i++) { const c = $("pv" + i); c.width = land ? 480 : 270; c.height = land ? 270 : 480; }
 }
@@ -1047,18 +1053,21 @@ function particles(o, kind, t) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
-async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
+async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1, FAST = false) {
   const { n, fade, total } = plan(s, list), dur = total / FPS;
+  const OW = FAST ? Math.round(W / 2 / 2) * 2 : W, OH = FAST ? Math.round(H / 2 / 2) * 2 : H, STEP = FAST ? 2 : 1;
+  const small = FAST ? Object.assign(document.createElement("canvas"), { width: OW, height: OH }) : null, sx = small && small.getContext("2d");
+  if (sx) { sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = "medium"; }
   setP(Math.round(p0), 0);
   const pcm = asel0 ? await mixAudio(mfile, list, n, fade, dur, asel0.sr) : null, asel = pcm ? asel0 : null;
   const muxer = new Mp4Muxer.Muxer({
     target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset",
-    video: { codec: vsel.mux, width: W, height: H, frameRate: FPS },
+    video: { codec: vsel.mux, width: OW, height: OH, frameRate: FPS },
     audio: asel ? { codec: asel.mux, numberOfChannels: 2, sampleRate: asel.sr } : undefined,
   });
   let err = null;
   const enc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => err = e });
-  enc.configure(vsel.cfg);
+  enc.configure(FAST ? { ...vsel.cfg, width: OW, height: OH, bitrate: 2.5e6 } : vsel.cfg);
   // 장면: 필요할 때 그리고 다 쓰면 버림 (메모리 절약)
   const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로";
   const isPhoto = i => i >= 1 && i <= nP, isVideo = i => isPhoto(i) && list[i - 1].kind === "video";
@@ -1103,16 +1112,18 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
   const span = (p1 - p0) * 0.92;
   const emit = async () => {
     overlay();
-    const vf = new VideoFrame(out, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    if (sx) sx.drawImage(out, 0, 0, OW, OH);
+    const vf = new VideoFrame(sx ? small : out, { timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(STEP * 1e6 / FPS) });
     enc.encode(vf, { keyFrame: f % (FPS * 2) === 0 }); vf.close(); f++;
     if (err) throw err;
     while (enc.encodeQueueSize > 8) await sleep(4);
-    if (f % 15 === 0) { setP(Math.round(p0 + f / total * span), Math.round(f / total * 100)); await sleep(0); }
+    if (f % 16 === 0) { setP(Math.round(p0 + f / total * span), Math.round(f / total * 100)); await sleep(0); }
   };
   for (let i = 0; i < n.length; i++) {
     const start = i ? fade : 0, end = n[i] - (i < n.length - 1 ? fade : 0);
-    for (let k = start; k < end; k++) { o.drawImage(await scene(i, k, scA), 0, 0); await emit(); }
+    for (let k = start; k < end; k++) { if (f % STEP) { f++; continue; } o.drawImage(await scene(i, k, scA), 0, 0); await emit(); }
     if (i < n.length - 1) for (let j = 0; j < fade; j++) {
+      if (f % STEP) { f++; continue; }
       const t = ease((j + 1) / (fade + 1)), A = await scene(i, end + j, scA), B = await scene(i + 1, j, scB), tr = trans(i);
       o.globalAlpha = 1;
       if (tr === "밀기") { o.drawImage(A, -t * W, 0); o.drawImage(B, (1 - t) * W, 0); }
@@ -1145,51 +1156,74 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1) {
   return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), dur };
 }
 let outUrls = [];
+// 여러 디자인 비교: '지금 설정' + 한 번에 스타일들
+const MNAME = { "소식": "📰 세련된 소식", "선교": "✈️ 선교·유학", "말씀": "📖 말씀 묵상", "교회": "⛪ 교회 행사", "아이": "🧸 주일학교", "성탄": "🎄 성탄", "부활": "🌸 부활·봄", "감사": "🍂 추수감사" };
+(() => {
+  const box = $("mlist"), saved = JSON.parse(localStorage.getItem("cc-multi") || "[]");
+  box.innerHTML = `<label><input type="checkbox" value="지금"> ✅ 지금 설정</label>` + Object.keys(STYLES).map(k => `<label><input type="checkbox" value="${k}"> ${MNAME[k] || k}</label>`).join("");
+  const upd = () => { const v = [...box.querySelectorAll("input:checked")].map(x => x.value); localStorage.setItem("cc-multi", JSON.stringify(v)); $("mcnt").textContent = v.length ? `· ${v.length}개 고름` : ""; $("go").textContent = v.length > 1 ? `🎨 디자인 ${v.length}개 만들기` : (getS().fmt === "가로" ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기"); };
+  box.querySelectorAll("input").forEach(x => { x.checked = saved.includes(x.value); x.onchange = upd; });
+  $("fast").checked = localStorage.getItem("cc-fast") === "1"; $("fast").onchange = () => localStorage.setItem("cc-fast", $("fast").checked ? "1" : "0");
+  setTimeout(upd, 0);
+})();
 $("go").onclick = async () => {
   if (busy) return;
   if (!photos.length) return toast("사진을 먼저 골라 주세요");
-  await loadFont(getS(), photos);
+  const s0 = getS(), FAST = $("fast").checked;
+  let picks = [...$("mlist").querySelectorAll("input:checked")].map(x => x.value);
+  if (picks.length <= 1) picks = picks.length && picks[0] !== "지금" ? picks : ["지금"];
+  const designs = picks.map(k => k === "지금" ? { key: "", name: picks.length > 1 ? "✅ 지금 설정" : "", s: s0 } : { key: k, name: MNAME[k] || k, s: Object.assign({}, s0, STYLES[k]) });
+  const one = designs.length === 1 && !designs[0].key;
+  for (const d of designs) { FAM = FONTS[d.s.font] || null; await loadFont(d.s, photos); }
   const vsel = await pickVideo();
   if (!vsel) { $("unsup").hidden = false; return; }
   busy = true; $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false;
   const setPB = (p, t) => { $("pbar").style.width = p + "%"; $("ptxt").textContent = t; };
   try {
     await document.fonts.ready;
-    const s = getS(), K = Math.min(Number(s.parts) || 1, photos.length), groups = splitParts(photos, K);
+    const s = s0, K = Math.min(Number(s.parts) || 1, photos.length), groups = splitParts(photos, K);
     const anyMusic = music || partMusic.slice(0, K).some(Boolean), anyVid = photos.some(p => p.kind === "video" && p.sound);
     const asel = (anyMusic || anyVid) ? await pickAudio() : null;
     if (anyMusic && !asel) toast("이 브라우저는 음악 넣기를 지원하지 않아 음악 없이 만듭니다");
     outUrls.forEach(u => URL.revokeObjectURL(u)); outUrls = [];
     const name = (s.title || "쇼츠").replace(/\s*\/\s*/g, " ").replace(/[\\/:*?"<>|]/g, "").trim();
-    const d = new Date(), stamp = `${d.getMonth() + 1}월${d.getDate()}일`, kind = s.fmt === "가로" ? "동영상" : "쇼츠";
-    const results = [];
-    for (let k = 0; k < K; k++) {
-      const sp = partSettings(s, k, K), label = K > 1 ? `${k + 1}편` : "";
-      const mf = (K > 1 && partMusic[k]) || music;
-      const r = await buildOne(sp, groups[k], vsel, asel, mf, (p, pct) => setPB(p, `${label ? label + " " : ""}영상 만드는 중… ${pct}%` + (K > 1 ? ` (전체 ${K}편)` : "")), k / K * 100, (k + 1) / K * 100);
-      const thumb = await new Promise(res => titleCard(sp).toBlob(res, "image/jpeg", .9));
-      const vu = URL.createObjectURL(r.blob), tu = URL.createObjectURL(thumb); outUrls.push(vu, tu);
-      const vids = groups[k].filter(p => p.kind === "video" && p.sound), vtxt = vids.length ? (vids.some(p => p.noAudio) ? " · ⚠ 일부 동영상 소리를 못 읽음" : " · 🎬 동영상 소리") : "";
-      results.push({ label, mname: (mf ? mf.name : "음악 없음") + vtxt, vu, tu, dur: r.dur, size: r.blob.size, file: `${name}_${kind}${label ? "_" + label : ""}_${stamp}.mp4`, tfile: `${name}${label ? "_" + label : ""}_표지.jpg` });
+    const dt = new Date(), stamp = `${dt.getMonth() + 1}월${dt.getDate()}일`, kind = s.fmt === "가로" ? "동영상" : "쇼츠";
+    const results = [], JOBS = designs.length * K; let job = 0;
+    for (const d of designs) {
+      FAM = FONTS[d.s.font] || null;
+      for (let k = 0; k < K; k++) {
+        const sp = partSettings(d.s, k, K), label = [d.name, K > 1 ? `${k + 1}편` : ""].filter(Boolean).join(" · ");
+        const mf = (K > 1 && partMusic[k]) || music;
+        const r = await buildOne(sp, groups[k], vsel, asel, mf, (p, pct) => setPB(p, `${FAST ? "⚡ 빠른 미리보기 · " : ""}${label ? label + " " : ""}만드는 중… ${pct}%` + (JOBS > 1 ? ` (${job + 1}/${JOBS})` : "")), job / JOBS * 100, (job + 1) / JOBS * 100, FAST);
+        job++;
+        const thumb = await new Promise(res => titleCard(sp).toBlob(res, "image/jpeg", .9));
+        const vu = URL.createObjectURL(r.blob), tu = URL.createObjectURL(thumb); outUrls.push(vu, tu);
+        const vids = groups[k].filter(p => p.kind === "video" && p.sound), vtxt = vids.length ? (vids.some(p => p.noAudio) ? " · ⚠ 일부 동영상 소리를 못 읽음" : " · 🎬 동영상 소리") : "";
+        const tag = [d.key, K > 1 ? `${k + 1}편` : "", FAST ? "미리보기" : ""].filter(Boolean).join("_");
+        results.push({ label, key: d.key, mname: (mf ? mf.name : "음악 없음") + vtxt, vu, tu, dur: r.dur, size: r.blob.size, file: `${name}_${kind}${tag ? "_" + tag : ""}_${stamp}.mp4`, tfile: `${name}${tag ? "_" + tag : ""}_표지.jpg` });
+      }
     }
     const v = $("vid"); v.src = results[0].vu;
     $("outList").innerHTML = "";
     results.forEach((r, i) => {
       const div = document.createElement("div"); div.className = "part" + (i ? "" : " on");
-      div.innerHTML = `<b></b><div class="dl" style="margin-top:0"><button>▶ 보기</button><a class="btn primary" download>⬇ 영상 저장</a><a class="btn" download>⬇ 표지</a></div>`;
+      div.innerHTML = `<b></b><div class="dl" style="margin-top:0"><button>▶ 보기</button><a class="btn primary" download>⬇ 영상 저장</a><a class="btn" download>⬇ 표지</a>${r.key ? `<button class="usek" title="이 디자인을 지금 설정으로">✔ 이 디자인으로 정하기</button>` : ""}</div>`;
       div.querySelector("b").textContent = `${r.label || "완성 영상"} · ${Math.round(r.dur)}초 · ${(r.size / 1048576).toFixed(1)}MB · 🎵 ${r.mname}`;
-      const [play] = div.querySelectorAll("button"), [dv, dt] = div.querySelectorAll("a");
-      dv.href = r.vu; dv.download = r.file; dt.href = r.tu; dt.download = r.tfile;
+      if (FAST) div.querySelector("b").insertAdjacentHTML("beforeend", `<span class="lo">⚡ 미리보기(저화질)</span>`);
+      const [play] = div.querySelectorAll("button"), [dv, dtl] = div.querySelectorAll("a");
+      dv.href = r.vu; dv.download = r.file; dtl.href = r.tu; dtl.download = r.tfile;
       play.onclick = () => { v.src = r.vu; v.play(); document.querySelectorAll("#outList .part").forEach(x => x.classList.remove("on")); div.classList.add("on"); };
+      const uk = div.querySelector(".usek");
+      if (uk) uk.onclick = () => { setS(STYLES[r.key]); document.querySelectorAll("[data-style]").forEach(x => x.classList.toggle("on", x.dataset.style === r.key)); $("mlist").querySelectorAll("input").forEach(x => x.checked = false); $("mlist").querySelector("input").dispatchEvent(new Event("change")); changed(); toast(`‘${r.label}’ 디자인으로 정했습니다${FAST ? " · ⚡를 끄고 고화질로 만드세요" : ""}`); };
       $("outList").appendChild(div);
     });
     const mtxt = !anyMusic && !anyVid ? "음악 없음" : !asel ? "⚠ 음악이 들어가지 않았습니다 (이 브라우저는 지원 안 함 · 크롬/엣지 최신으로)" : asel.mux === "aac" ? "🎵 음악 들어감" : "🎵 음악 들어감(Opus) — 윈도우 기본 플레이어에선 소리가 안 날 수 있어요. 크롬으로 재생하거나 유튜브·밴드에 올리면 소리가 납니다";
-    setPB(100, `완성! ${K > 1 ? K + "편 · " : ""}${mtxt}`);
+    setPB(100, `완성! ${JOBS > 1 ? JOBS + "개 · " : ""}${FAST ? "⚡ 미리보기(저화질) · " : ""}${mtxt}`);
     $("out").hidden = false; v.scrollIntoView({ behavior: "smooth", block: "center" });
-    toast(K > 1 ? `${K}편이 완성됐습니다. 편마다 ‘영상 저장’을 누르세요` : "영상이 완성됐습니다. ‘영상 저장’을 누르세요");
+    toast(FAST ? "미리보기가 완성됐습니다. 마음에 들면 ⚡를 끄고 고화질로 만드세요" : designs.length > 1 ? `${JOBS}개가 완성됐습니다. ▶ 보기로 비교해 보세요` : K > 1 ? `${K}편이 완성됐습니다. 편마다 ‘영상 저장’을 누르세요` : "영상이 완성됐습니다. ‘영상 저장’을 누르세요");
   } catch (e) {
     console.error(e); setPB(0, "만들기 실패: " + (e.message || e) + " — 사진 수를 줄이거나 크롬으로 다시 해 보세요");
-  } finally { busy = false; $("go").disabled = false; }
+  } finally { busy = false; $("go").disabled = false; getS(); }
 };
 (async () => { if (!(await pickVideo())) $("unsup").hidden = false; })();
 // ── 작업 자동 저장 (이 컴퓨터의 브라우저 안에만 · IndexedDB) ──
