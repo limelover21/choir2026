@@ -76,6 +76,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .fmts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fmts button[data-fmt="정사각"],.fmts button[data-fmt="인스타"]{padding:9px 16px}
 .fmts button{flex-direction:column;align-items:flex-start;padding:14px 16px;background:#fbf6ea;border:2px solid #e6dcc8;font-weight:400;text-align:left}
 .fmts button b{font-size:17px}.fmts button small{color:var(--muted);font-size:13px}
 .fmts button.on{border-color:var(--pine);background:#eef7ef;box-shadow:0 0 0 3px rgba(31,122,69,.15)}
@@ -157,10 +158,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div>
   <section class="card" style="padding:14px 18px">
     <h2 style="margin-bottom:8px">어떤 영상을 만들까요?</h2>
-    <select id="s-fmt" hidden><option value="세로">세로</option><option value="가로">가로</option></select>
+    <select id="s-fmt" hidden><option value="세로">세로</option><option value="가로">가로</option><option value="정사각">정사각</option><option value="인스타">인스타</option></select>
     <div class="fmts">
       <button type="button" data-fmt="세로"><b>📱 쇼츠 (세로)</b><small>1080×1920 · 유튜브 쇼츠·릴스·밴드</small></button>
       <button type="button" data-fmt="가로"><b>🖥 일반 동영상 (가로)</b><small>1920×1080 · 유튜브·홈페이지·예배 화면</small></button>
+      <button type="button" data-fmt="정사각"><b>⬛ 정사각형 (1:1)</b><small>1080×1080 · 밴드·카카오톡·인스타 게시물</small></button>
+      <button type="button" data-fmt="인스타"><b>▯ 인스타 세로 (4:5)</b><small>1080×1350 · 인스타·페이스북 게시물</small></button>
     </div>
     <h2 style="margin:14px 0 6px;font-size:16px">✨ 한 번에 스타일 <small style="font-weight:400;color:var(--muted)">(누르면 디자인·글자·효과가 어울리게 한꺼번에 맞춰집니다. 그 뒤 하나씩 바꿔도 돼요)</small></h2>
     <div class="styles">
@@ -188,6 +191,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <p class="hint" style="margin:6px 0 0">🎤 <b>말 → 자막</b> 인공지능: <select id="asrq" style="width:auto;display:inline-block;padding:3px 6px"><option value="정확">정확하게 (처음 한 번 약 250MB 받음)</option><option value="빠름">빠르게 (처음 한 번 약 80MB · 덜 정확)</option></select> · 소리는 이 컴퓨터 밖으로 나가지 않습니다</p>
     <div class="dl" style="margin-top:4px"><span class="hint" id="saved" style="margin:0;align-self:center">💾 작업은 이 컴퓨터에 자동 저장됩니다</span>
       <button id="newWork" style="margin-left:auto">🗑 새 영상 시작 (모두 비우기)</button></div>
+    <div class="dl" style="margin-top:6px"><button id="wExp" title="사진·동영상·음악·자막·설정을 파일 하나로 (USB·메일로 다른 컴퓨터에 옮기기)">📦 작업 파일로 저장</button><button id="wImp" title="다른 컴퓨터에서 저장한 작업 파일 열기">📂 작업 파일 열기</button><input type="file" id="wFile" accept=".ccshorts" hidden></div>
     <details id="hist" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:17px">📚 지난 작업 기록 <small id="hcnt" style="font-weight:400;color:var(--muted)"></small></summary>
       <p class="hint" style="margin:6px 0">영상을 만들 때마다 <b>사진·자막·음악·설정과 완성 영상</b>이 이 컴퓨터에 자동으로 남습니다. ‘불러오기’를 누르면 그때 작업을 그대로 이어서 고칠 수 있습니다. (⚡ 미리보기 영상은 남기지 않습니다)</p>
       <div id="hlist"></div><p class="hint" id="hspace" style="margin:6px 0 0"></p>
@@ -264,6 +268,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
         <div><label class="f">자막 꾸미기</label><select id="s-capst"><option value="기본">기본 (아래 어둡게)</option><option value="상자">검은 상자</option><option value="형광">형광펜 (노란 배경)</option><option value="예능">예능 자막 (노란 글씨)</option><option value="말풍선">말풍선</option></select></div>
         <div><label class="f">진행 바 (위쪽 줄)</label><select id="s-bar"><option value="없음">없음</option><option value="표시">표시</option></select></div>
         <div><label class="f">교회 이름 작게 (모서리)</label><select id="s-wm"><option value="없음">없음</option><option value="표시">표시 (끝 화면 작은 글씨)</option></select></div>
+        <div><label class="f">🏷 교회 로고 <button type="button" id="logoPick" style="padding:2px 8px;font-size:12px;margin-left:4px">그림 고르기</button><button type="button" id="logoClr" style="padding:2px 8px;font-size:12px" hidden>빼기</button></label><select id="s-logo"><option value="없음">넣지 않음</option><option value="오른쪽 위">오른쪽 위</option><option value="왼쪽 위">왼쪽 위</option><option value="오른쪽 아래">오른쪽 아래</option><option value="왼쪽 아래">왼쪽 아래</option></select><input type="file" id="logoFile" accept="image/*" hidden></div>
+        <div><label class="f">로고 크기</label><select id="s-logosz"><option value="작게">작게</option><option value="보통" selected>보통</option><option value="크게">크게</option></select> <img id="logoPv" alt="" style="height:34px;vertical-align:middle;margin-top:4px;display:none;background:#0002;border-radius:6px;padding:2px"></div>
       </div>
     </details>
     <div class="emobar"></div>
@@ -341,7 +347,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <p class="hint" style="margin:6px 0">고른 디자인마다 영상이 하나씩 만들어집니다. 다 되면 나란히 비교해서 마음에 드는 것만 저장하세요. 자막·사진·음악은 그대로입니다.</p>
       <div id="mlist" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 10px"></div>
     </details>
-    <button class="big" id="playBt" style="width:100%;margin-bottom:8px">▶ 미리 재생 (만들기 전에 움직임·음악 보기)</button>
+    <button class="big" id="playBt" title="만들기 전에 움직임·음악을 바로 봅니다" style="width:100%;margin-bottom:8px">▶ 미리 재생</button>
     <button class="red big" id="go">🎬 영상 만들기</button>
     <div id="prog" hidden><div class="bar"><i id="pbar"></i></div><div class="hint" id="ptxt"></div></div>
     <div id="out" hidden>
@@ -361,14 +367,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 "use strict";
 let W = 1080, H = 1920, FS = 1.3; const z = n => Math.round(n * FS);
 const FPS = 30, FADE = 0.6;
-function setFmt(f) { if (f === "가로") { W = 1920; H = 1080; } else { W = 1080; H = 1920; } }
+function setFmt(f) { if (f === "가로") { W = 1920; H = 1080; } else if (f === "정사각") { W = 1080; H = 1080; } else if (f === "인스타") { W = 1080; H = 1350; } else { W = 1080; H = 1920; } }
+const FMTNAME = { "세로": "쇼츠", "가로": "동영상", "정사각": "정사각영상", "인스타": "인스타영상" };
 const FONT = '"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",NanumGothic,"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const C = { red: "#c8102e", pine: "#14532d", gold: "#e5a823", night: "#0d1d40", soft: "rgb(255,236,190)" };
 const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm" };
+const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm", logo: "s-logo", logosz: "s-logosz" };
 const PRESETS = {
   nl:   { title: "양목사의 유학일기", sub: "네덜란드에서 온 소식 · 양주동 목사님", top: "동래언약교회 · 네덜란드 유학 소식", end: "양주동 목사님 가정을 위해 / 함께 기도해 주세요", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
   news: { title: "동래언약교회 소식", sub: "동래언약교회", top: "동래언약교회 소식", end: "함께해 주셔서 감사합니다", end2: "동래언약교회", end3: "", quote: "", theme: "기본", per: 3 },
@@ -684,6 +691,59 @@ async function openPlay() {
   if (closed) return;
   st.textContent = `· ${fmt(dur)}${K > 1 ? " · 1편만 미리 봅니다" : ""}`; pp.disabled = false; play();
 }
+// ── 🏷 교회 로고 (이 컴퓨터에 저장 · 한 번 넣으면 계속) ──
+let LOGO = null;
+async function loadLogo() {
+  const d = localStorage.getItem("cc-logo"); LOGO = null;
+  if (d) { try { LOGO = await createImageBitmap(await (await fetch(d)).blob()); } catch {} }
+  $("logoPv").src = d || ""; $("logoPv").style.display = d ? "" : "none"; $("logoClr").hidden = !d;
+}
+$("logoPick").onclick = () => $("logoFile").click();
+$("logoFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const bm = await createImageBitmap(f), k = Math.min(1, 400 / Math.max(bm.width, bm.height)), c = document.createElement("canvas"); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+    localStorage.setItem("cc-logo", c.toDataURL("image/png")); await loadLogo(); if ($("s-logo").value === "없음") $("s-logo").value = "오른쪽 위"; changed(); toast("로고를 넣었습니다 · 배경이 투명한 PNG가 가장 깔끔합니다"); }
+  catch { toast("그림을 열 수 없습니다"); } };
+$("logoClr").onclick = async () => { localStorage.removeItem("cc-logo"); await loadLogo(); $("s-logo").value = "없음"; changed(); };
+loadLogo().then(() => changed());
+// ── 📦 작업 파일로 내보내기 · 가져오기 (다른 컴퓨터로 옮기기) ──
+// 파일 구조: "CCSHORTS1" + 머리말 길이(4바이트) + 머리말(JSON) + 사진·동영상·음악·목소리 파일들을 이어 붙임
+async function packWork(rec) {
+  const blobs = [], ref = b => { if (!b) return null; blobs.push(b); return { i: blobs.length - 1, name: b.name || "", type: b.type || "", lm: b.lastModified || 0, size: b.size }; };
+  const w = rec.work, head = { v: 1, at: Date.now(), title: rec.title, set: rec.set, logo: localStorage.getItem("cc-logo") || "",
+    work: { texts: w.texts, ytEdited: w.ytEdited, music: ref(w.music), partMusic: (w.partMusic || []).map(ref),
+      photos: (w.photos || []).map(p => ({ ...p, file: ref(p.file), voice: ref(p.voice) })) } };
+  let off = 0; const metas = []; for (const b of blobs) { metas.push([off, b.size]); off += b.size; }
+  head.blobs = metas;
+  const hj = new TextEncoder().encode(JSON.stringify(head)), len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, hj.length);
+  return new Blob([new TextEncoder().encode("CCSHORTS1"), len, hj, ...blobs], { type: "application/octet-stream" });
+}
+async function unpackWork(file) {
+  const sig = new TextDecoder().decode(await file.slice(0, 9).arrayBuffer()); if (sig !== "CCSHORTS1") throw new Error("작업 파일이 아닙니다");
+  const hl = new DataView(await file.slice(9, 13).arrayBuffer()).getUint32(0), head = JSON.parse(new TextDecoder().decode(await file.slice(13, 13 + hl).arrayBuffer())), base = 13 + hl;
+  const get = r => { if (!r) return null; const [o, n] = head.blobs[r.i], b = file.slice(base + o, base + o + n, r.type); return r.name ? new File([b], r.name, { type: r.type, lastModified: r.lm }) : b; };
+  const w = head.work;
+  return { title: head.title, set: head.set, logo: head.logo, work: { texts: w.texts, ytEdited: w.ytEdited, music: get(w.music), partMusic: (w.partMusic || []).map(get), photos: w.photos.map(p => ({ ...p, file: get(p.file), voice: get(p.voice) })) } };
+}
+const safeName = t => (t || "작업").replace(/\s*\/\s*/g, " ").replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 40);
+async function exportRec(rec) {
+  toast("작업 파일을 만드는 중…");
+  const b = await packWork(rec), a = document.createElement("a"), d = new Date();
+  a.href = URL.createObjectURL(b); a.download = `${safeName(rec.title)}_작업_${d.getMonth() + 1}월${d.getDate()}일.ccshorts`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(`작업 파일을 저장했습니다 (${(b.size / 1048576).toFixed(1)}MB) · 다른 컴퓨터에서 ‘작업 파일 열기’로 여세요`);
+}
+$("wExp").onclick = () => { if (!photos.length) return toast("사진을 먼저 골라 주세요"); exportRec({ title: getS().title, set: rawSet(), work: snapWork() }).catch(e => toast("저장 실패: " + e.message)); };
+$("wImp").onclick = () => $("wFile").click();
+$("wFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  if (busy) return toast("영상을 만드는 중에는 열 수 없습니다");
+  try {
+    const r = await unpackWork(f);
+    if (photos.length && !confirm(`‘${r.title}’ 작업을 열까요?\n지금 작업은 ‘지난 작업 기록’에 남겨 두고 바꿉니다.`)) return;
+    if (photos.length) await histSave().catch(() => {});
+    if (r.logo && !localStorage.getItem("cc-logo")) { localStorage.setItem("cc-logo", r.logo); await loadLogo(); }
+    loading = true; try { setS(r.set || {}); await applyWork(r.work); newWid(); } finally { loading = false; }
+    getS(); changed(); await saveWork(); await histSave().catch(() => {}); findFaces();
+    window.scrollTo({ top: 0, behavior: "smooth" }); toast(`‘${r.title}’ 작업을 열었습니다 (사진·동영상 ${photos.length}개)`);
+  } catch (err) { console.error(err); toast("열 수 없습니다: " + (err.message || err)); } };
 $("asrq").value = localStorage.getItem("cc-asr") || "정확"; $("asrq").onchange = () => localStorage.setItem("cc-asr", $("asrq").value);
 function renderList() {
   const ul = $("plist"); ul.innerHTML = "";
@@ -984,7 +1044,7 @@ function ribbon(ctx, cy, txt, size) {           // 상단 띠: 유리 / 금색 �
   ctx.restore();
 }
 function star(ctx, cx, cy, r) { ctx.save(); TH.orn(ctx, cx, cy, r); ctx.restore(); }
-const LAND = () => W > H;
+const LAND = () => W >= H * 0.75;          // 가로·정사각·4:5는 가로식 배치
 function titleCard(s, mode = "") {               // mode: "" 전체 / "bg" 글씨 빼고 (글씨는 titleText로 따로 움직임)
   const c = mk(), ctx = c.getContext("2d"), L = LAND(); bg(ctx, s.theme, 1); RIB = s.rib;
   if (TH.top) { ctx.save(); TH.top(ctx); ctx.restore(); }
@@ -1199,9 +1259,9 @@ function changed() { clearTimeout(pvTimer); pvTimer = setTimeout(refresh, 250); 
 for (const k in KEYS) $(KEYS[k]).addEventListener("input", changed);
 function fmtUI(f) {
   document.querySelectorAll("[data-fmt]").forEach(b => b.classList.toggle("on", b.dataset.fmt === f));
-  const land = f === "가로", nm = document.querySelectorAll("#mlist input:checked").length; $("go").textContent = nm > 1 ? `🎨 디자인 ${nm}개 만들기` : land ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기";
+  const land = f === "가로", nm = document.querySelectorAll("#mlist input:checked").length; $("go").textContent = nm > 1 ? `🎨 디자인 ${nm}개 만들기` : f === "세로" || !f ? "🎬 쇼츠 만들기" : "🎬 동영상 만들기";
   document.querySelector(".pv").classList.toggle("land", land);
-  for (let i = 0; i < 3; i++) { const c = $("pv" + i); c.width = land ? 480 : 270; c.height = land ? 270 : 480; }
+  for (let i = 0; i < 3; i++) { const c = $("pv" + i); c.width = Math.round(W / 4); c.height = Math.round(H / 4); c.style.aspectRatio = `${W}/${H}`; }
 }
 document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => { $("s-fmt").value = b.dataset.fmt; ytEdited = false; changed(); });
 async function refresh() {
@@ -1213,7 +1273,7 @@ async function refresh() {
   cards.forEach((c, i) => { const cv = $("pv" + i), ctx = cv.getContext("2d"), w = cv.width, h = cv.height; ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, w, h); if (c) ctx.drawImage(c, 0, 0, w, h); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", w / 2, h / 2); } });
   const t = plan(s).total / FPS, K = Math.min(Number(s.parts) || 1, photos.length || 1);
   const partTxt = K > 1 ? " · " + splitParts(photos, K).map((l, k) => `${k + 1}편 ${Math.round(plan(partSettings(s, k, K), l).total / FPS)}초`).join(", ") : "";
-  $("durTxt").innerHTML = photos.length ? (K > 1 ? `사진 ${photos.length}장 · <b>${K}편</b>${partTxt}` : `사진 ${photos.length}장 · 영상 길이 약 <b>${Math.round(t)}초</b>`) + (s.fmt !== "가로" && t > 180 ? ` <span style="color:var(--red)">— 3분이 넘으면 쇼츠가 안 됩니다. 사진을 줄이세요</span>` : "") : "사진을 고르면 영상 길이가 나옵니다";
+  $("durTxt").innerHTML = photos.length ? (K > 1 ? `사진 ${photos.length}장 · <b>${K}편</b>${partTxt}` : `사진 ${photos.length}장 · 영상 길이 약 <b>${Math.round(t)}초</b>`) + (s.fmt === "세로" && t > 180 ? ` <span style="color:var(--red)">— 3분이 넘으면 쇼츠가 안 됩니다. 사진을 줄이세요</span>` : "") : "사진을 고르면 영상 길이가 나옵니다";
   autoText(s);
 }
 let ytEdited = false;
@@ -1454,6 +1514,11 @@ function makeRenderer(s, list, n, fade, total) {
   const overlay = f => {                            // 움직이는 꾸미기 · 진행 바 · 교회 이름
     if (s.pfx && s.pfx !== "없음") particles(o, s.pfx, f / FPS);
     if (s.bar === "표시") { o.fillStyle = "rgba(255,255,255,.25)"; o.fillRect(0, 0, W, 10); o.fillStyle = TH.accent; o.fillRect(0, 0, W * Math.min(1, (f + 1) / total), 10); }
+    if (LOGO && s.logo && s.logo !== "없음") {          // 🏷 교회 로고
+      const L = LAND(), bh = Math.round(Math.min(W, H) * ({ "작게": 0.07, "보통": 0.095, "크게": 0.13 }[s.logosz] || 0.095)), bw = Math.round(bh * LOGO.width / LOGO.height), m = Math.round(Math.min(W, H) * 0.035);
+      const lx = s.logo.includes("왼쪽") ? m : W - bw - m, ly = s.logo.includes("위") ? m + (s.bar === "표시" ? 12 : 0) : H - bh - m - (L ? 0 : Math.round(H * 0.06));
+      o.save(); o.globalAlpha = .92; o.shadowColor = "rgba(0,0,0,.45)"; o.shadowBlur = 10; o.drawImage(LOGO, lx, ly, bw, bh); o.restore();
+    }
     if (s.wm === "표시" && s.end2) { o.save(); o.font = F(LAND() ? 30 : 34); o.textAlign = "left"; o.textBaseline = "top"; o.globalAlpha = .75; o.shadowColor = "rgba(0,0,0,.6)"; o.shadowBlur = 8; o.fillStyle = "#fff"; o.fillText("⛪ " + s.end2, 36, LAND() ? 30 : 40); o.restore(); }
   };
   const S = []; { let acc = 0; for (let i = 0; i < n.length; i++) { S.push(acc); acc += n[i] - fade; } }
@@ -1529,7 +1594,7 @@ const MNAME = { "소식": "📰 세련된 소식", "선교": "✈️ 선교·유
 (() => {
   const box = $("mlist"), saved = JSON.parse(localStorage.getItem("cc-multi") || "[]");
   box.innerHTML = `<label><input type="checkbox" value="지금"> ✅ 지금 설정</label>` + Object.keys(STYLES).map(k => `<label><input type="checkbox" value="${k}"> ${MNAME[k] || k}</label>`).join("");
-  const upd = () => { const v = [...box.querySelectorAll("input:checked")].map(x => x.value); localStorage.setItem("cc-multi", JSON.stringify(v)); $("mcnt").textContent = v.length ? `· ${v.length}개 고름` : ""; $("go").textContent = v.length > 1 ? `🎨 디자인 ${v.length}개 만들기` : (getS().fmt === "가로" ? "🎬 동영상 만들기" : "🎬 쇼츠 만들기"); };
+  const upd = () => { const v = [...box.querySelectorAll("input:checked")].map(x => x.value); localStorage.setItem("cc-multi", JSON.stringify(v)); $("mcnt").textContent = v.length ? `· ${v.length}개 고름` : ""; $("go").textContent = v.length > 1 ? `🎨 디자인 ${v.length}개 만들기` : (getS().fmt === "세로" ? "🎬 쇼츠 만들기" : "🎬 동영상 만들기"); };
   box.querySelectorAll("input").forEach(x => { x.checked = saved.includes(x.value); x.onchange = upd; });
   $("fast").checked = localStorage.getItem("cc-fast") === "1"; $("fast").onchange = () => localStorage.setItem("cc-fast", $("fast").checked ? "1" : "0");
   setTimeout(upd, 0);
@@ -1556,7 +1621,7 @@ $("go").onclick = async () => {
     if (anyMusic && !asel) toast("이 브라우저는 음악 넣기를 지원하지 않아 음악 없이 만듭니다");
     outUrls.forEach(u => URL.revokeObjectURL(u)); outUrls = [];
     const name = (s.title || "쇼츠").replace(/\s*\/\s*/g, " ").replace(/[\\/:*?"<>|]/g, "").trim();
-    const dt = new Date(), stamp = `${dt.getMonth() + 1}월${dt.getDate()}일`, kind = s.fmt === "가로" ? "동영상" : "쇼츠";
+    const dt = new Date(), stamp = `${dt.getMonth() + 1}월${dt.getDate()}일`, kind = FMTNAME[s.fmt] || "쇼츠";
     const results = [], JOBS = designs.length * K; let job = 0;
     for (const d of designs) {
       FAM = FONTS[d.s.font] || null;
@@ -1628,7 +1693,7 @@ async function histSave(results = []) {
   if (!photos.length) return;
   if (!WID) newWid();
   const s = getS(), old = await HDB.get(WID).catch(() => null);
-  const c = document.createElement("canvas"), L = s.fmt === "가로"; c.width = L ? 320 : 180; c.height = L ? 180 : 320;
+  const c = document.createElement("canvas"), L = s.fmt === "가로"; c.width = Math.round(W / 6); c.height = Math.round(H / 6);
   c.getContext("2d").drawImage(titleCard(partSettings(s, 0, 1)), 0, 0, c.width, c.height);
   const vids = results.length ? results.map(r => ({ label: r.label, file: r.file, blob: r.blob, dur: r.dur, size: r.size })) : (old?.videos || []);
   await HDB.put({ wid: WID, at: Date.now(), first: old?.first || Date.now(), title: (s.title || "제목 없음").replace(/\s*\/\s*/g, " "), fmt: s.fmt, thumb: c.toDataURL("image/jpeg", .75),
@@ -1656,6 +1721,7 @@ async function renderHist() {
       const pl = document.createElement("button"); pl.textContent = `▶ ${v.label || (h.videos.length > 1 ? i + 1 + "번" : "영상")}`; pl.onclick = () => { $("out").hidden = false; $("vid").src = u; $("vid").play(); $("vid").scrollIntoView({ behavior: "smooth", block: "center" }); };
       const a = document.createElement("a"); a.className = "btn"; a.textContent = "⬇"; a.title = "영상 저장"; a.href = u; a.download = v.file || "영상.mp4";
       hb.append(pl, a); });
+    const ex = document.createElement("button"); ex.textContent = "📦"; ex.title = "이 작업을 파일로 저장 (다른 컴퓨터로 옮기기)"; ex.onclick = () => exportRec(h).catch(e => toast("저장 실패: " + e.message)); hb.append(ex);
     const del = document.createElement("button"); del.textContent = "🗑"; del.title = "이 기록 지우기"; hb.append(del);
     el.querySelector(".ld").onclick = () => loadHist(h.wid);
     del.onclick = async () => { if (!confirm(`‘${h.title}’ 기록을 지울까요?\n(완성 영상도 함께 지워집니다 · 필요하면 ⬇로 먼저 저장하세요)`)) return; await HDB.del(h.wid); if (h.wid === WID) newWid(); renderHist(); toast("기록을 지웠습니다"); };
