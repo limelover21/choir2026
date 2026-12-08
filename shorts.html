@@ -125,11 +125,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <h2><span class="step">4</span>원문과 글 (AI)</h2>
     <label class="f">원문 (밴드 글 등을 그대로 붙여 넣기)</label>
     <textarea id="orig" rows="6" placeholder="양주동 목사님 밴드 글을 여기에 붙여 넣으세요"></textarea>
-    <div class="row2" style="align-items:end">
-      <div><label class="f">글쓰기 암호</label><input type="text" id="wcode" placeholder="처음 한 번만 입력" autocomplete="off"></div>
-      <div><button class="primary big" id="aiGo" style="margin-top:8px">✨ AI로 글 쓰기 · 자막 만들기</button></div>
+    <button class="primary big" id="aiCopy" style="margin-top:10px">📋 Claude에게 글·자막 부탁하기 (부탁 글 복사 + Claude 열기)</button>
+    <p class="hint">누르면 부탁 글이 복사되고 Claude 창이 열립니다. <b>Ctrl+V → 보내기</b> 하면 영상 자막, 원문 글 화면, 유튜브·홈페이지·밴드·블로그 글을 써 줍니다.<br>
+      자막은 1번 칸 <b>‘자막 한꺼번에 입력’</b>에, 원문 글 화면은 2번 칸 맨 아래에, 나머지 글은 아래 칸에 붙여 넣으세요.</p>
+    <div id="apiBox" hidden>
+      <div class="row2" style="align-items:end">
+        <div><label class="f">글쓰기 암호</label><input type="text" id="wcode" placeholder="처음 한 번만 입력" autocomplete="off"></div>
+        <div><button class="big" id="aiGo" style="margin-top:8px">✨ AI로 바로 쓰기 (API 설정 필요)</button></div>
+      </div>
+      <p class="hint" id="aiMsg">서버에 AI 키를 설정한 경우에만 쓸 수 있습니다.</p>
     </div>
-    <p class="hint" id="aiMsg">원문을 붙여 넣고 누르면 <b>사진 자막, 원문 글 화면, 유튜브·홈페이지·밴드·블로그 글</b>이 한 번에 채워집니다. (30초~1분) 사진은 AI에게 보내지 않습니다.</p>
     <div class="copyrow"><b>유튜브 제목</b><button data-copy="ytTitle">복사</button></div>
     <input type="text" id="ytTitle">
     <div class="copyrow"><b>유튜브 설명·해시태그</b><button data-copy="ytDesc">복사</button></div>
@@ -140,8 +145,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <textarea id="bandTxt" rows="7" placeholder="AI로 글 쓰기를 누르면 채워집니다"></textarea>
     <div class="copyrow"><b>블로그 글</b><button data-copy="blogTxt">복사</button></div>
     <textarea id="blogTxt" rows="9" placeholder="AI로 글 쓰기를 누르면 채워집니다"></textarea>
-    <div class="dl" style="margin-top:12px"><button id="txtSave">⬇ 글 전부 파일로 저장</button>
-      <button id="aiCopy">📋 API 없이: Claude 창에 부탁 글 복사하기</button></div>
+    <div class="dl" style="margin-top:12px"><button id="txtSave">⬇ 글 전부 파일로 저장</button></div>
   </section>
 </div>
 
@@ -438,6 +442,7 @@ ${$("orig").value.trim() ? "\n[원문]\n" + $("orig").value.trim() : ""}`;
 
 // ── AI 글쓰기 (Supabase 서버의 write-post 함수) ──
 $("wcode").value = localStorage.getItem("cc-shorts-wcode") || "";
+if ((window.CC_CONFIG || {}).AI_WRITE) $("apiBox").hidden = false;   // config.js 에 AI_WRITE: true 를 넣으면 보임
 $("aiGo").onclick = async () => {
   const cfg = window.CC_CONFIG || {}, s = getS(), orig = $("orig").value.trim(), code = $("wcode").value.trim();
   if (!cfg.SUPABASE_URL) return toast("서버 설정(config.js)이 없습니다");
@@ -473,7 +478,7 @@ $("aiGo").onclick = async () => {
   } catch (e) {
     msg.innerHTML = '<span style="color:var(--red)">⚠ ' + (e.message || e).replace(/</g, "&lt;") + "</span>";
     if (/Failed to fetch|NetworkError/i.test(String(e))) msg.innerHTML += " — 인터넷 연결 또는 서버 함수 설정을 확인해 주세요";
-  } finally { btn.disabled = false; btn.textContent = "✨ AI로 글 쓰기 · 자막 만들기"; }
+  } finally { btn.disabled = false; btn.textContent = "✨ AI로 바로 쓰기 (API 설정 필요)"; }
 };
 $("txtSave").onclick = () => {
   const t = `[유튜브 제목]\n${$("ytTitle").value}\n\n[유튜브 설명]\n${$("ytDesc").value}\n\n[홈페이지 글]\n${$("homeTxt").value}\n\n[밴드 글]\n${$("bandTxt").value}\n\n[블로그 글]\n${$("blogTxt").value}\n`;
