@@ -20,6 +20,8 @@ body{margin:0;background:var(--cream);color:var(--ink);font-family:"Malgun Gothi
 header{background:linear-gradient(135deg,#0d1d40,#14325a);color:#fff;padding:22px 20px 26px;text-align:center}
 header h1{margin:0;font-size:clamp(22px,4.4vw,32px);letter-spacing:-.5px}
 header p{margin:6px 0 0;opacity:.85;font-size:15px}
+header{position:relative}.helpbt{display:inline-block;margin-top:10px;background:#ffffff1f;border:1.5px solid #ffffff66;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:6px 16px;border-radius:999px}.helpbt:hover{background:#ffffff33}
+@media(min-width:900px){.helpbt{position:absolute;right:20px;top:50%;transform:translateY(-50%);margin:0}}
 main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.side{position:static!important}}
 .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 20px;margin-bottom:16px;box-shadow:0 2px 0 rgba(0,0,0,.03)}
@@ -152,6 +154,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <header>
   <h1>🎬 쇼츠·동영상 만들기</h1>
   <p>사진을 고르고 버튼 한 번 — 쇼츠(세로)나 일반 동영상(가로)이 만들어집니다</p>
+  <a class="helpbt" href="/shorts-help" target="_blank" rel="noopener">📘 사용법 보기</a>
 </header>
 
 <main>
