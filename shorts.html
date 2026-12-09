@@ -433,6 +433,8 @@ details > summary::-webkit-details-marker{display:none}
     </div>
     <div class="sub2"><b>🎨 심플 배경</b><small>요즘 쇼츠처럼 단색·그라데이션 · 누르면 배경만 깔끔하게 바뀝니다</small></div>
     <div class="bgchips" id="bgBox"></div>
+        <div class="sub2"><b>🖼 사진 모양</b><small>꽉 찬 화면은 사진·동영상이 화면 전체를 채웁니다 (가장자리는 조금 잘림)</small></div>
+        <div class="qfmt pstrow"><button type="button" data-qpst="쇼츠꽉">📱 위 제목 + 꽉 찬 화면</button><button type="button" data-qpst="쇼츠">📱 위 제목 + 가로 꽉</button><button type="button" data-qpst="꽉">🎬 꽉 찬 화면</button><button type="button" data-qpst="모던">🖼 둥근 사진</button><button type="button" data-qpst="폴라로이드">📸 폴라로이드</button></div>
         <div class="sub2"><b>✏️ 글자 색</b><small>제목 · 제목 둘째 줄(강조) · 자막 글자 색을 고릅니다. ‘자동’이면 배경에 맞춰 정해집니다.</small></div>
         <div class="colrow" id="colBox"></div>
         <input type="hidden" id="s-tcol" value="자동"><input type="hidden" id="s-hcol" value="자동"><input type="hidden" id="s-ccol" value="자동">
@@ -489,7 +491,7 @@ details > summary::-webkit-details-marker{display:none}
     </div>
     <div class="row2 row3">
       <div><label class="f">상단 띠 문구 <small>(모든 사진 위에 나옴)</small></label><input type="text" id="s-top"></div>
-      <div><label class="f">사진 모양</label><select id="s-pst"><option value="쇼츠">📱 쇼츠형 (위 제목 고정 · 가로 꽉)</option><option value="모던">모던 (둥근 모서리)</option><option value="꽉">꽉 채우기 (영화처럼)</option><option value="폴라로이드">폴라로이드 (기울어진 액자)</option></select></div>
+      <div><label class="f">사진 모양</label><select id="s-pst"><option value="쇼츠">📱 쇼츠형 (위 제목 고정 · 가로 꽉)</option><option value="쇼츠꽉">📱 쇼츠형 · 꽉 찬 화면 (위 제목 고정)</option><option value="모던">모던 (둥근 모서리)</option><option value="꽉">꽉 채우기 (영화처럼)</option><option value="폴라로이드">폴라로이드 (기울어진 액자)</option></select></div>
       <div><label class="f">띠 모양</label><select id="s-rib"><option value="유리">유리 (반투명)</option><option value="선">금색 선</option><option value="리본">빨간 리본</option><option value="없음">띠 없음</option></select></div>
     </div>
     </div>
@@ -653,6 +655,7 @@ details > summary::-webkit-details-marker{display:none}
       <div class="qs"><b><i>2</i>원문 <small class="hint" style="margin:0;font-weight:500">밴드 글·메모 등 · 첫 줄이 제목이 됩니다</small></b><textarea id="qOrig" rows="6" placeholder="원문을 붙여 넣으세요 (없으면 비워 두고 자막을 직접 써도 됩니다)"></textarea></div>
       <div class="qs"><b><i>3</i>형식과 스타일</b>
         <div class="qfmt"><button type="button" data-qfmt="세로">📱 쇼츠 세로</button><button type="button" data-qfmt="가로">🖥 가로</button><button type="button" data-qfmt="정사각">⬛ 정사각</button><button type="button" data-qfmt="인스타">▯ 인스타 4:5</button></div>
+        <div class="hint" style="margin:10px 0 4px">사진 모양</div><div class="qfmt pstrow"><button type="button" data-qpst="쇼츠꽉">📱 위 제목 + 꽉 찬 화면</button><button type="button" data-qpst="쇼츠">📱 위 제목 + 가로 꽉</button><button type="button" data-qpst="꽉">🎬 꽉 찬 화면</button><button type="button" data-qpst="모던">🖼 둥근 사진</button><button type="button" data-qpst="폴라로이드">📸 폴라로이드</button></div>
         <div id="qSty" style="margin-top:10px"></div><div class="bgchips" id="qBg" style="margin-top:10px"></div></div>
       <div class="qs"><b><i>4</i>배경음악 <small class="hint" style="margin:0;font-weight:500">선택</small></b><button type="button" id="qMusic">🎵 음악 고르기</button> <span class="hint" id="qMus" style="margin:0 0 0 6px"></span></div>
     </div>
@@ -705,9 +708,9 @@ const ME_BASE = Object.assign({}, PRESETS_ME.daily, { stk: "없음", wm: "없음
 const PRESET_BTN = { "교회": [["nl", "🇳🇱 네덜란드 유학일기"], ["news", "⛪ 교회 소식"], ["xmas", "🎄 성탄 행사"]],
   "개인": [["daily", "📷 일상 기록"], ["trip", "✈️ 여행 기록"], ["bday", "🎂 생일 축하"], ["meet", "🎉 모임·행사"]] };
 const STYLE_SETS = {
-  "교회": [["쇼츠", "📱 요즘 쇼츠형", "검정 바탕 · 위 제목 고정 · 가로 꽉"], ["소식", "📰 세련된 소식", "블랙&골드 · 명조"], ["선교", "✈️ 선교·유학 일기", "따뜻한 종이 · 손편지"], ["말씀", "📖 말씀 묵상", "양피지 · 고운바탕"], ["교회", "⛪ 교회 행사", "스테인드글라스 · 힘있게"],
+  "교회": [["쇼츠", "📱 요즘 쇼츠형", "검정 바탕 · 위 제목 고정 · 가로 꽉"], ["쇼츠꽉", "📱 쇼츠형 · 꽉 찬 화면", "사진이 화면 전체 · 위 제목 고정"], ["소식", "📰 세련된 소식", "블랙&골드 · 명조"], ["선교", "✈️ 선교·유학 일기", "따뜻한 종이 · 손편지"], ["말씀", "📖 말씀 묵상", "양피지 · 고운바탕"], ["교회", "⛪ 교회 행사", "스테인드글라스 · 힘있게"],
     ["아이", "🧸 주일학교·아이들", "파스텔 · 동글체 · 스티커"], ["성탄", "🎄 성탄 축제", "눈·전구 · 반짝"], ["부활", "🌸 부활절·봄", "꽃 · 산뜻"], ["감사", "🍂 추수감사", "낙엽 · 따뜻"]],
-  "개인": [["쇼츠", "📱 요즘 쇼츠형", "검정 바탕 · 위 제목 고정 · 가로 꽉"], ["브이로그", "🎥 일상 브이로그", "깔끔 · 검은 자막 상자"], ["선교", "✈️ 여행 일기", "따뜻한 종이 · 손편지"], ["아이", "👨‍👩‍👧 가족·아이들", "파스텔 · 동글체 · 스티커"], ["축하", "🎂 생일·축하", "반짝 · 예능 자막"],
+  "개인": [["쇼츠", "📱 요즘 쇼츠형", "검정 바탕 · 위 제목 고정 · 가로 꽉"], ["쇼츠꽉", "📱 쇼츠형 · 꽉 찬 화면", "사진이 화면 전체 · 위 제목 고정"], ["브이로그", "🎥 일상 브이로그", "깔끔 · 검은 자막 상자"], ["선교", "✈️ 여행 일기", "따뜻한 종이 · 손편지"], ["아이", "👨‍👩‍👧 가족·아이들", "파스텔 · 동글체 · 스티커"], ["축하", "🎂 생일·축하", "반짝 · 예능 자막"],
     ["소식", "📰 세련된 기록", "블랙&골드 · 명조"], ["성탄", "🎄 크리스마스", "눈·전구 · 반짝"], ["부활", "🌸 봄·꽃", "꽃 · 산뜻"], ["감사", "🍂 가을", "낙엽 · 따뜻"]] };
 const mname = k => (STYLE_SETS[MODE].find(x => x[0] === k) || STYLE_SETS["교회"].find(x => x[0] === k) || STYLE_SETS["개인"].find(x => x[0] === k) || [k, k])[1];
 const PRESETS = {
@@ -719,6 +722,7 @@ function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세�
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
 setS(Object.assign({}, MODE === "개인" ? ME_BASE : PRESETS.nl, JSON.parse(localStorage.getItem(SETKEY()) || "{}")));
 const STYLES = {
+  "쇼츠꽉": { tfx: "올라오기", theme: "모노", font: "굵은제목", rib: "없음", pst: "쇼츠꽉", stk: "없음", stkp: "표지끝", tr: "밀기", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
   "쇼츠": { tfx: "올라오기", theme: "모노", font: "굵은제목", rib: "없음", pst: "쇼츠", stk: "없음", stkp: "표지끝", tr: "밀기", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
   "소식": { tfx: "올라오기", theme: "세련", font: "명조", rib: "선", pst: "모던", stk: "없음", tr: "페이드", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "표시", pfx: "없음", capst: "기본" },
   "선교": { tfx: "타자", theme: "종이", font: "고운바탕", rib: "유리", pst: "폴라로이드", stk: "여행", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
@@ -739,6 +743,10 @@ function buildCol() {
   const b = $("colBox"); if (b) b.innerHTML = row("tcol", "제목", ["자동"]) + row("hcol", "둘째 줄", ["자동", "같게"]) + row("ccol", "자막", ["자동"]);
   markCol();
 }
+function markPst() { const v = $("s-pst").value || "모던"; document.querySelectorAll("[data-qpst]").forEach(b => b.classList.toggle("on", b.dataset.qpst === v)); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-qpst]"); if (!b) return;
+  setS({ pst: b.dataset.qpst }); markPst(); changed();
+  toast({ "꽉": "🎬 꽉 찬 화면 · 사진이 화면 전체를 채웁니다 (배경색은 처음·끝 화면에만 보입니다)", "쇼츠": "📱 위에 제목 고정 + 사진 가로 꽉", "쇼츠꽉": "📱 위에 제목 고정 + 사진이 화면 전체", "모던": "🖼 둥근 모서리 사진", "폴라로이드": "📸 폴라로이드 액자" }[b.dataset.qpst]); });
 function markCol() { document.querySelectorAll("[data-col]").forEach(b => b.classList.toggle("on", ($("s-" + b.dataset.col).value || "자동") === b.dataset.v)); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (!b) return;
   setS({ [b.dataset.col]: b.dataset.v }); markCol(); changed(); });
@@ -1523,7 +1531,7 @@ function shHead(s) {                              // 📱 쇼츠형: 위쪽 채�
   return { prof, y0, lines, size, lh, bottom: y0 + lines.length * lh };
 }
 function photoLayout(p, s, idx) {                 // 사진이 화면 어디에 놓이는지 (얼굴 위치 계산용)
-  const im = p.bmp, L = LAND(); let st = s.pst || "모던"; if (st === "쇼츠" && L) st = "모던";
+  const im = p.bmp, L = LAND(); let st = s.pst || "모던"; if (st === "쇼츠" && L) st = "모던"; if (st === "쇼츠꽉") st = "꽉";
   if (st === "쇼츠") {                              // 가로 꽉, 위에 제목 고정 (요즘 쇼츠)
     const top = Math.max(400, shHead(s).bottom + 36), maxH = Math.min(1080, H - top - 330), w = W, h = im.height * W / im.width;
     let y = top; const u = faceUnion(p);
@@ -1534,7 +1542,7 @@ function photoLayout(p, s, idx) {                 // 사진이 화면 어디에 
     const k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k;
     let x = (W - w) / 2, y = (H - h) / 2; const u = faceUnion(p);
     if (u) { x = clamp(W / 2 - (u.x0 + u.x1) / 2 * w, W - w, 0); y = clamp(H * 0.42 - (u.y0 + u.y1) / 2 * h, H - h, 0); }   // 얼굴이 화면 가운데(조금 위)에 오게
-    return { x, y, w, h };
+    return { x, y, w, h, hb: s.pst === "쇼츠꽉" && !L ? shHead(s).bottom : 0 };
   }
   if (st === "폴라로이드") {
     const k = L ? Math.min((W - 360) / im.width, (H - 420) / im.height) : Math.min((W - 160) / im.width, 1220 / im.height);
@@ -1547,7 +1555,7 @@ function photoLayout(p, s, idx) {                 // 사진이 화면 어디에 
   return { x: (W - pw) / 2, y: L ? (H - ph) / 2 + 10 : (H - ph) / 2 - 20, w: pw, h: ph };
 }
 function photoImg(ctx, p, s, idx, IR, src) {      // 사진(또는 동영상 한 장면)을 제자리에 그림
-  const L = LAND(), st = s.pst || "모던", flt = FLT[s.flt] || "none";
+  const L = LAND(), st = (s.pst || "모던").replace("쇼츠꽉", "꽉"), flt = FLT[s.flt] || "none";
   ctx.save(); ctx.filter = flt;
   if (IR.sh) { const b = IR.clip; ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); ctx.drawImage(src, IR.x, IR.y, IR.w, IR.h); }
   else if (st === "꽉") ctx.drawImage(src, IR.x, IR.y, IR.w, IR.h);
@@ -1564,7 +1572,7 @@ function faceRects(p, IR) {                       // 화면 위 얼굴 칸 (머�
 }
 let S_CPOS = "자동";
 function capTopPos(p, IR, blockH) {               // 자막 첫 줄 y: 자동이면 얼굴과 덜 겹치는 쪽
-  const L = LAND(), bot = H - (L ? 70 : 170) - blockH, top = L ? 170 : 300, mid = (H - blockH) / 2 + (L ? 120 : 200);
+  const L = LAND(), bot = H - (L ? 70 : 170) - blockH, top = IR.hb ? IR.hb + 80 : L ? 170 : 300, mid = (H - blockH) / 2 + (L ? 120 : 200);
   if (IR.sh && p.cy == null && !["위", "가운데"].includes(p.cpos || S_CPOS)) return IR.clip.y + IR.clip.h + (L ? 40 : 70);   // 쇼츠형: 사진 바로 아래
   if (p.cy != null) return clamp(p.cy * H - blockH / 2, L ? 40 : 90, H - blockH - (L ? 30 : 60));   // ✋ 직접 옮긴 자리
   const pos = p.cpos || S_CPOS;
@@ -1573,8 +1581,8 @@ function capTopPos(p, IR, blockH) {               // 자막 첫 줄 y: 자동이
   const ov = t => fr.reduce((a, r) => a + Math.max(0, Math.min(r[2], W) - Math.max(r[0], 0)) * Math.max(0, Math.min(r[3], t + blockH + 20) - Math.max(r[1], t - 50)), 0);
   const a = ov(bot); if (!a) return bot; const b = ov(top); return b < a * 0.6 ? top : bot;
 }
-function shHeader(ctx, s) {                       // 📱 쇼츠형 위쪽: 채널(로고+이름) + 고정 제목
-  const hd = shHead(s), tc = TH.simple ? TH.title : "#fff", sc = TH.simple ? TH.sub : "#bdbdbd";
+function shHeader(ctx, s, onPh = false) {          // 📱 쇼츠형 위쪽: 채널(로고+이름) + 고정 제목 (onPh: 꽉 찬 사진 위)
+  const hd = shHead(s), tc = TH.simple && !onPh ? TH.title : "#fff", sc = TH.simple && !onPh ? TH.sub : onPh ? "#ececec" : "#bdbdbd";
   ctx.save();
   if (hd.prof) {
     const r = 54, cx = 50 + r, cy = 140;
@@ -1583,22 +1591,22 @@ function shHeader(ctx, s) {                       // 📱 쇼츠형 위쪽: 채�
     else { ctx.fillStyle = "#fff"; ctx.font = F(50, false); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText([...s.end2.trim()][0], cx, cy + 3); }
     ctx.restore();
     ctx.lineWidth = 4; ctx.strokeStyle = TH.simple ? "rgba(0,0,0,.08)" : "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
-    ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillStyle = tc; ctx.font = F(44, false); ctx.fillText(s.end2.trim(), cx + r + 26, s.sub ? cy - 24 : cy, W - cx - r - 80);
+    ctx.textAlign = "left"; ctx.textBaseline = "middle"; if (onPh) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 10; } ctx.fillStyle = tc; ctx.font = F(44, false); ctx.fillText(s.end2.trim(), cx + r + 26, s.sub ? cy - 24 : cy, W - cx - r - 80);
     if (s.sub) { ctx.font = F(34, false); ctx.fillStyle = sc; ctx.fillText(s.sub.trim(), cx + r + 26, cy + 26, W - cx - r - 80); }
   }
   ctx.font = F(hd.size); ctx.textAlign = "center"; ctx.textBaseline = "top";
   hd.lines.forEach((l, i) => {
     const uh = UCOL.h === "같게" ? null : UCOL.h || TH.hl || (TH.simple ? null : "#7fe3f5"), y = hd.y0 + i * hd.lh, last = hd.lines.length > 1 && i === hd.lines.length - 1 && !!uh;
-    const gr = s.tcol === "주황빛" ? ["#ffb787", "#fff3e8"] : UCOL.t ? null : TH.tgrad || (TH.simple ? null : ["#ffc59e", "#ffffff"]);
+    const gr = s.tcol === "주황빛" ? ["#ffb787", "#fff3e8"] : UCOL.t || onPh ? null : TH.tgrad || (TH.simple ? null : ["#ffc59e", "#ffffff"]);
     let fill = last ? uh : UCOL.t || tc;
     if (gr && !last) { const g = ctx.createLinearGradient(0, y, 0, y + hd.size); g.addColorStop(0, gr[0]); g.addColorStop(1, gr[1]); fill = g; }
-    ctx.save(); if (gr || TH.shadow) { ctx.shadowColor = gr && !TH.simple ? "rgba(255,170,120,.45)" : TH.shadow || "rgba(0,0,0,.3)"; ctx.shadowBlur = hd.size * 0.3; }
+    ctx.save(); if (onPh) { ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = hd.size * 0.25; ctx.shadowOffsetY = 3; } else if (gr || TH.shadow) { ctx.shadowColor = gr && !TH.simple ? "rgba(255,170,120,.45)" : TH.shadow || "rgba(0,0,0,.3)"; ctx.shadowBlur = hd.size * 0.3; }
     ctx.fillStyle = fill; ctx.fillText(l, W / 2, y, W - 100); ctx.restore();
   });
   ctx.restore();
 }
 function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자막 빼고 / "cap" 자막만 / "under" 사진까지 / "over" 띠·스티커만
-  const c = mk(), ctx = c.getContext("2d"), im = p.bmp, L = LAND(); let st = s.pst || "모던"; if (st === "쇼츠" && L) st = "모던"; RIB = s.rib; TH = THEMES[s.theme] || THEMES["기본"];
+  const c = mk(), ctx = c.getContext("2d"), im = p.bmp, L = LAND(); let st = s.pst || "모던"; if (st === "쇼츠" && L) st = "모던"; const SHF = st === "쇼츠꽉" && !L; if (st === "쇼츠꽉") st = "꽉"; RIB = s.rib; TH = THEMES[s.theme] || THEMES["기본"];
   const flt = FLT[s.flt] || "none", IR = photoLayout(p, s, idx), SH = st === "쇼츠", VB = IR.clip || IR;
   let g;
   if (mode !== "cap" && mode !== "over") {
@@ -1631,9 +1639,10 @@ function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자
   if (mode !== "cap" && mode !== "under") {
   // 위쪽 살짝 어둡게 (띠 글씨가 잘 보이게)
   if (SH) shHeader(ctx, s);
+  else if (SHF) { g = ctx.createLinearGradient(0, 0, 0, IR.hb + 220); g.addColorStop(0, "rgba(0,0,0,.62)"); g.addColorStop(.6, "rgba(0,0,0,.35)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, IR.hb + 220); shHeader(ctx, s, true); }
   else if (!(TH.simple && st !== "꽉")) { g = ctx.createLinearGradient(0, 0, 0, L ? 180 : 360); g.addColorStop(0, "rgba(0,0,0,.45)"); g.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, L ? 180 : 360); }
-  if (!SH) ribbon(ctx, L ? 64 : 150, s.top, z(L ? 36 : 40));
+  if (!SH && !SHF) ribbon(ctx, L ? 64 : 150, s.top, z(L ? 36 : 40));
   }
   const cap = p.cap || "";
   if (cap && mode !== "nocap" && mode !== "under" && mode !== "over") {                                        // 자막: 아래쪽 그라데이션 위에 흰 글씨 (방송 자막 느낌)
@@ -1656,6 +1665,7 @@ function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자
       ctx.restore();
     } else if (plain) { /* 배경이 깔끔하니 어둡게 깔지 않음 */
     } else if (atBottom) { g = ctx.createLinearGradient(0, top - pad, 0, H); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(.45, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,.82)"); ctx.fillStyle = g; ctx.fillRect(0, top - pad, W, H); }
+    else if (cst === "기본" && SHF) { /* 위 제목의 어두운 띠 안이라 더 어둡게 깔지 않음 */ }
     else if (cst === "기본") { const e = top + lh * lines.length + pad; g = ctx.createLinearGradient(0, 0, 0, e); g.addColorStop(0, "rgba(0,0,0,.82)"); g.addColorStop(.55, "rgba(0,0,0,.55)"); g.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, e); }
     if (cst === "기본") { ctx.fillStyle = TH.accent; ctx.fillRect(W / 2 - 40, top - 34, 80, 5); }
     const dark = cst === "형광" || cst === "말풍선", tcol = UCOL.c && !dark ? UCOL.c : plain ? (TH.simple ? TH.title : "#fff") : dark ? "#1d1d1f" : cst === "예능" ? "#ffe14d" : "#fff";
@@ -1664,7 +1674,7 @@ function photoCard(p, s, idx, mode = "") {      // mode: "" 전체 / "nocap" 자
     c.lines = [];
     lines.forEach((l, i) => { if (mode === "cap") { c.lines.push(top + i * lh - 6); } textC(ctx, top + i * lh, l, size, tcol, { max: maxW, stroke: tst, sfill: cst === "예능" ? "#111" : "rgba(0,0,0,.85)" }); });
     c.lh = lh;
-    if (!atBottom && !SH) { ctx.restore(); ctx.save(); ribbon(ctx, L ? 64 : 150, s.top, z(L ? 36 : 40)); }   // 위 자막일 때 띠가 가려지지 않게
+    if (!atBottom && !SH && !SHF) { ctx.restore(); ctx.save(); ribbon(ctx, L ? 64 : 150, s.top, z(L ? 36 : 40)); }   // 위 자막일 때 띠가 가려지지 않게
     ctx.restore();
   } else if (!cap && mode !== "cap" && mode !== "under" && st === "폴라로이드") textC(ctx, L ? H - 98 : H - 230, (s.title || "").replace(/\s*\/\s*/g, " "), z(L ? 48 : 60), "#fff", { stroke: 4, sfill: "#1d2433" });
   if (mode !== "cap" && mode !== "under") stickers(ctx, s, "photo", idx);
@@ -1725,7 +1735,7 @@ function fmtUI(f) {
 }
 document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => { $("s-fmt").value = b.dataset.fmt; ytEdited = false; changed(); });
 async function refresh() {
-  const s = getS(); fmtUI(s.fmt); showPartMusic(); markBg(); if (typeof markCol === "function") markCol();
+  const s = getS(); fmtUI(s.fmt); showPartMusic(); markBg(); if (typeof markCol === "function") { markCol(); markPst(); }
   localStorage.setItem(SETKEY(), JSON.stringify(s));
   const m = s.title.match(/유학일기\s*(\d+)/); if (m) localStorage.setItem("cc-shorts-nlno", String(Number(m[1]) + 1));
   await document.fonts.ready; await loadFont(s, photos.slice(0, 1));
