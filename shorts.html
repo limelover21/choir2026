@@ -835,20 +835,27 @@ async function loadVideo(f, it = {}) {              // 동영상: 첫 장면을 
   const use = it.use != null ? it.use : Math.round(Math.min(vdur, 15) * 10) / 10;
   return { file: f, kind: "video", v, url, thumb: c.toDataURL("image/jpeg", .7), bmp, vdur, use, start: it.start || 0, sound: it.sound !== false, speed: it.speed || 1, cap: it.cap || "", cpos: it.cpos, faces: it.faces };
 }
+async function isHevc(f) {                          // H.265(고효율) 동영상인지: 파일 앞·뒤에서 hvc1/hev1 표시 찾기
+  try { for (const [a, b] of [[0, 3e6], [Math.max(0, f.size - 6e6), f.size]]) {
+    const u = new Uint8Array(await f.slice(a, b).arrayBuffer());
+    for (let i = 0; i < u.length - 4; i++) if (u[i] === 104 && ((u[i + 1] === 118 && u[i + 2] === 99 && u[i + 3] === 49) || (u[i + 1] === 101 && u[i + 2] === 118 && u[i + 3] === 49))) return true; } } catch {}
+  return false;
+}
 async function addFiles(list) {
   const arr = [...list].filter(f => f.type.startsWith("image/") || ACCEPT.test(f.name) || isVid(f));
   const heic = arr.filter(f => /heic|heif/i.test(f.type + f.name));
   arr.sort((a, b) => a.name.localeCompare(b.name, "ko", { numeric: true }));
-  let bad = 0;
+  let bad = 0; const hevc = [];
   for (const f of arr) {
     if (heic.includes(f)) { bad++; continue; }
-    if (isVid(f)) { try { photos.push(await loadVideo(f)); } catch { bad++; } continue; }
+    if (isVid(f)) { try { photos.push(await loadVideo(f)); } catch { if (await isHevc(f)) hevc.push(f.name); else bad++; } continue; }
     try {
       const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
       photos.push({ file: f, url: URL.createObjectURL(f), bmp, cap: "" });
     } catch { bad++; }
   }
   if (bad) toast(`${bad}개는 열 수 없어 뺐습니다 (아이폰 HEIC 사진은 JPG로 · 동영상은 MP4로 바꿔 주세요)`);
+  if (hevc.length) alert(`🎞 아래 동영상은 MP4가 맞지만, ‘H.265(고효율)’ 방식으로 찍혀서 이 브라우저가 열지 못했습니다.\n\n· ${hevc.slice(0, 5).join("\n· ")}${hevc.length > 5 ? `\n· 외 ${hevc.length - 5}개` : ""}\n\n해결 방법\n① 휴대폰에서 이 사이트로 만들기 (갤럭시 폰은 대부분 열 수 있습니다)\n② 컴퓨터에서는 크롬·엣지를 최신으로 업데이트한 뒤 다시 시도\n③ 앞으로 찍을 영상: 갤럭시 카메라 → 설정 ⚙ → 고급 동영상 옵션 → ‘고효율 동영상’ 끄기`);
   renderList(); changed(); findFaces();
 }
 const drop = $("drop");
