@@ -72,6 +72,45 @@ body.me .modeban{display:flex}
 [data-style="브이로그"]{--sw:linear-gradient(135deg,#111827,#374151 45%,#f59e0b)}
 [data-style="축하"]{--sw:radial-gradient(circle at 25% 35%,#fde047 2px,transparent 3px) 0 0/16px 16px,linear-gradient(135deg,#f472b6,#a78bfa 50%,#60a5fa)}
 
+.qcta{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:16px 18px;border-radius:16px;border:0;text-align:left;color:#fff;background:linear-gradient(120deg,var(--navy),#22356e 60%,var(--red));box-shadow:0 14px 30px -16px rgba(12,22,48,.8)}
+.qcta:hover{filter:brightness(1.08);background:linear-gradient(120deg,var(--navy),#22356e 60%,var(--red))}
+.qcta .qi{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.15);font-size:24px}
+.qcta b{display:block;font-size:18px}.qcta small{display:block;font-weight:500;opacity:.85;font-size:14px}
+.qcta .gox{margin-left:auto;flex:none;background:#fff;color:var(--navy);border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:800}
+#qw{position:fixed;inset:0;z-index:55;background:rgba(6,10,23,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:12px}
+#qw.on{display:flex}
+#qw .qbox{background:var(--bg);width:min(760px,100%);max-height:96vh;border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+#qw .qhd{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--navy);color:#fff}
+#qw .qhd b{font-size:18px;flex:1}
+#qw .qhd button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff;box-shadow:none;padding:7px 13px}
+#qw .qbody{flex:1;overflow-y:auto;padding:16px 18px 6px}
+#qw .qs{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+#qw .qs > b{display:flex;align-items:center;gap:8px;font-size:16.5px;margin-bottom:8px}
+#qw .qs > b i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--navy);color:#fff;font-size:13px}
+#qThumbs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px}
+#qThumbs div{position:relative;flex:none}
+#qThumbs img{width:64px;height:64px;object-fit:cover;border-radius:9px;display:block}
+#qThumbs b{position:absolute;left:3px;top:3px;background:var(--red);color:#fff;font-size:11px;border-radius:6px;padding:0 5px}
+#qThumbs i{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:13px}
+.qfmt{display:flex;flex-wrap:wrap;gap:6px}
+.qfmt button{border-radius:999px;padding:8px 14px}
+.qfmt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#qSty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#qSty button{display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:12px;box-shadow:none;text-align:left}
+#qSty button::before{content:"";display:block;height:30px;background:var(--sw,#ccc)}
+#qSty button b{font-size:13.5px;padding:6px 8px 0}#qSty button small{font-size:11.5px;color:var(--muted);font-weight:500;padding:0 8px 7px}
+#qSty button.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(212,20,58,.12)}
+@media(max-width:600px){#qw .qf2{flex-wrap:wrap}#qGo{flex-basis:100%!important;order:-1}body.qopen .toast{bottom:150px}#qw .qs > b small{display:none}#qSty{grid-template-columns:1fr 1fr}#qw{padding:0}#qw .qbox{max-height:100vh;height:100%;border-radius:0}}
+#qw .qft{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fff}
+#qw .qft button{flex:1;justify-content:center;padding:13px}
+#qCaps .qc{display:grid;grid-template-columns:52px 22px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}
+#qCaps img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+#qCaps span{font-weight:800;color:var(--muted);text-align:center}
+#qCaps input{padding:8px 10px}
+#qw details.acc{background:#fff}
+.phchk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;margin:10px 0 4px;cursor:pointer}
+.phchk small{font-weight:500;color:var(--muted)}
+
 /* ── 레이아웃 ── */
 main{max-width:1240px;margin:0 auto;padding:26px 20px 80px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:26px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding:16px 12px 110px}.side{position:static!important}}
@@ -365,6 +404,7 @@ details > summary::-webkit-details-marker{display:none}
   <section class="card" id="sec0">
     <span class="eyebrow">시작 · 형식과 스타일 고르기</span>
     <h2>어떤 영상을 만들까요?</h2>
+    <button type="button" class="qcta" id="qOpen"><span class="qi">⚡</span><span><b>한 번에 만들기</b><small>사진·원문만 넣고 스타일 고르면 자막까지 자동으로</small></span><span class="gox">시작 →</span></button>
     <div class="modeban">🙂 <span><b>개인용</b>입니다 · 교회 이름·해시태그가 들어가지 않고, 작업 기록도 교회용과 따로 남습니다</span></div>
     <select id="s-fmt" hidden><option value="세로">세로</option><option value="가로">가로</option><option value="정사각">정사각</option><option value="인스타">인스타</option></select>
     <div class="fmts">
@@ -533,7 +573,8 @@ details > summary::-webkit-details-marker{display:none}
     <p class="hint" style="margin-top:-6px">원문(밴드 글·메모 등)을 붙여 넣으면 Claude가 자막과 유튜브·홈페이지·밴드·블로그 글을 써 줍니다. 유튜브 제목·설명은 자동으로 채워져 있어요.</p>
     <label class="f">원문 <small>(밴드 글 등을 그대로 붙여 넣기)</small></label>
     <textarea id="orig" rows="4" placeholder="양주동 목사님 밴드 글을 여기에 붙여 넣으세요" data-me-ph="여행 메모, 블로그 글, 일기 등을 붙여 넣으세요"></textarea>
-    <button class="primary big" id="aiCopy" style="margin-top:12px">📋 Claude에게 글·자막 부탁하기</button>
+    <label class="phchk"><input type="checkbox" id="aiPh"> 🖼 사진 모음판도 같이 보내기 <small>(사진 내용에 맞는 자막 · 사진이 Claude로 전송됨)</small></label>
+    <button class="primary big" id="aiCopy" style="margin-top:6px">📋 Claude에게 글·자막 부탁하기</button>
     <p class="hint">누르면 부탁 글이 복사되고 Claude 창이 열립니다. <b>Ctrl+V → 보내기</b> 하면 영상 자막, 원문 글 화면, 유튜브·홈페이지·밴드·블로그 글을 써 줍니다.<br>
       자막은 1번 칸 <b>‘자막 한꺼번에 입력’</b>에, 원문 글 화면은 2번 칸 ‘끝 화면’에, 나머지 글은 아래 칸에 붙여 넣으세요.</p>
     <div id="apiBox" hidden>
@@ -591,6 +632,34 @@ details > summary::-webkit-details-marker{display:none}
   </section>
 </aside>
 </main>
+<div id="qw" role="dialog" aria-label="한 번에 만들기"><div class="qbox">
+  <div class="qhd"><b>⚡ 한 번에 만들기</b><button type="button" data-qx>닫기</button></div>
+  <div class="qbody">
+    <div id="qp1">
+      <div class="qs"><b><i>1</i>사진·동영상</b><button type="button" id="qPick">📷 사진·동영상 고르기</button> <span class="hint" id="qCnt" style="margin:0 0 0 6px"></span><div id="qThumbs"></div></div>
+      <div class="qs"><b><i>2</i>원문 <small class="hint" style="margin:0;font-weight:500">밴드 글·메모 등 · 첫 줄이 제목이 됩니다</small></b><textarea id="qOrig" rows="6" placeholder="원문을 붙여 넣으세요 (없으면 비워 두고 자막을 직접 써도 됩니다)"></textarea></div>
+      <div class="qs"><b><i>3</i>형식과 스타일</b>
+        <div class="qfmt"><button type="button" data-qfmt="세로">📱 쇼츠 세로</button><button type="button" data-qfmt="가로">🖥 가로</button><button type="button" data-qfmt="정사각">⬛ 정사각</button><button type="button" data-qfmt="인스타">▯ 인스타 4:5</button></div>
+        <div id="qSty" style="margin-top:10px"></div></div>
+      <div class="qs"><b><i>4</i>배경음악 <small class="hint" style="margin:0;font-weight:500">선택</small></b><button type="button" id="qMusic">🎵 음악 고르기</button> <span class="hint" id="qMus" style="margin:0 0 0 6px"></span></div>
+    </div>
+    <div id="qp2" hidden>
+      <div class="qs"><b>✏️ 제목과 끝 문구</b>
+        <div class="row2"><div><label class="f" style="margin-top:0">제목 <small>(/ = 줄 바꿈)</small> <button type="button" id="qPrevTitle" style="padding:2px 9px;font-size:12px;border-radius:999px;margin-left:4px">↩ 원래 제목</button></label><input type="text" id="qs-title"></div><div><label class="f" style="margin-top:0">부제</label><input type="text" id="qs-sub"></div></div>
+        <label class="f">끝 화면 큰 글씨</label><input type="text" id="qs-end"></div>
+      <div class="qs"><b>💬 사진별 자막 <small class="hint" style="margin:0;font-weight:500">틀린 곳만 고치세요</small></b><div id="qCaps"></div></div>
+      <details class="acc" style="margin-bottom:12px"><summary>🤖 Claude에게 더 잘 써 달라고 하기 <small>사진 내용에 맞춘 자막</small></summary><div class="in">
+        <label class="phchk" style="margin-top:0"><input type="checkbox" id="qPh"> 🖼 사진 모음판도 같이 보내기 <small>(사진이 Claude로 전송됨)</small></label>
+        <button type="button" class="primary" id="qAsk" style="width:100%;justify-content:center">📋 부탁 글 복사 + Claude 열기</button>
+        <p class="hint">Claude의 답을 <b>전부 복사</b>해서 아래 칸에 붙여 넣고 ‘답 넣기’를 누르면 제목·자막·끝 문구·유튜브 글이 한 번에 들어갑니다.</p>
+        <textarea id="qReply" rows="5" placeholder="Claude의 답을 여기에 붙여 넣으세요"></textarea>
+        <button type="button" id="qApply" style="margin-top:8px">📥 답 넣기</button></div></details>
+    </div>
+  </div>
+  <div class="qft qf1"><button type="button" class="red" id="qAuto">자막 자동으로 채우기 →</button></div>
+  <div class="qft qf2"><button type="button" id="qBack">← 앞으로</button><button type="button" id="qPlay">▶ 미리 재생</button><button type="button" class="red" id="qGo">🎬 바로 만들기</button></div>
+  
+</div></div>
 <div class="mbar" aria-hidden="false"><button type="button" id="mPlay">▶ 미리 재생</button><button type="button" class="red" id="mGo">🎬 만들기</button></div>
 <div class="toast" id="toast"></div>
 
@@ -1607,10 +1676,8 @@ ${ME ? "5) 인스타그램 게시글 (3~6줄 + 해시태그 10개 안팎)\n6) �
 부제: ${s.sub}
 끝 문구: ${s.end.replace(/\s*\/\s*/g, " ")} / ${s.end2}
 사진 ${photos.length}장${caps.length ? "\n사진 자막:\n" + caps.join("\n") : ""}
-${$("orig").value.trim() ? "\n[원문]\n" + $("orig").value.trim() : ""}`;
-  try { await navigator.clipboard.writeText(t); } catch { prompt("Ctrl+C 로 복사하세요", t); }
-  toast("복사했습니다. 열리는 Claude 창에 붙여넣기(Ctrl+V) 하세요. 자막은 1번 사진 칸의 ‘자막 한꺼번에 입력’에 붙여 넣으세요");
-  window.open("https://claude.ai/new", "_blank", "noopener");
+${$("orig").value.trim() ? "\n[원문]\n" + $("orig").value.trim() : ""}${$("aiPh").checked && photos.length ? `\n\n(첨부한 ‘사진 모음판’ 그림의 빨간 번호가 영상 순서입니다. 1) 영상 자막은 각 번호의 사진 내용에 맞춰 써 주세요.)` : ""}`;
+  await sendClaude(t, $("aiPh").checked);
 };
 
 // ── AI 글쓰기 (Supabase 서버의 write-post 함수) ──
@@ -2092,6 +2159,185 @@ $("newWork").onclick = async () => {
   new MutationObserver(sync).observe(go, { childList: true, characterData: true, subtree: true, attributes: true }); sync();
   $("mPlay").onclick = () => $("playBt").click();
   mGo.onclick = () => { side.scrollIntoView({ behavior: "smooth", block: "start" }); go.click(); };
+})();
+
+// ── 🖼 사진 모음판 (Claude에게 사진과 함께 부탁할 때 · 작게 줄인 그림 한 장) ──
+function phConsent(el) {
+  el.addEventListener("change", () => {
+    if (el.checked && !confirm("🖼 사진 모음판을 같이 보낼까요?\n\n· 사진과 동영상 장면을 작게 줄여 그림 한 장으로 만들고, 그 그림을 Claude에 올리게 됩니다 (이 컴퓨터 밖으로 나갑니다)\n· 사진 속 분들의 동의가 있을 때만 보내세요. 특히 아이들 사진은 조심하세요\n· 원본 사진·동영상은 보내지 않습니다")) el.checked = false;
+  });
+}
+async function makeSheet() {
+  const n = photos.length, cols = n <= 2 ? Math.max(1, n) : n <= 6 ? 3 : n <= 12 ? 4 : n <= 25 ? 5 : 6;
+  const cw = n > 25 ? 260 : 320, ch = Math.round(cw * .75), pad = 10, head = 56, rows = Math.ceil(n / cols);
+  const c = document.createElement("canvas"); c.width = cols * cw + (cols + 1) * pad; c.height = head + rows * (ch + pad) + pad;
+  const x = c.getContext("2d"); x.fillStyle = "#14161c"; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#fff"; x.font = "700 24px 'Noto Sans KR',sans-serif"; x.textBaseline = "middle";
+  x.fillText(`사진 모음판 · ${n}장 · 번호 = 영상에 나오는 순서`, pad + 4, head / 2);
+  const fit = (img, iw, ih, dx, dy, dw, dh) => { const k = Math.min(dw / iw, dh / ih), w = iw * k, h = ih * k; x.drawImage(img, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h); };
+  for (let i = 0; i < n; i++) {
+    const p = photos[i], cx = pad + (i % cols) * (cw + pad), cy = head + Math.floor(i / cols) * (ch + pad);
+    x.fillStyle = "#000"; x.fillRect(cx, cy, cw, ch);
+    if (p.kind === "video" && p.v) {
+      const ts = [0.1, 0.5, 0.9].map(r => Math.min(p.vdur - 0.05, p.start + p.use * r)), w3 = cw / 3;
+      for (let j = 0; j < 3; j++) { await seekV(p.v, ts[j]); try { fit(p.v, p.v.videoWidth || 16, p.v.videoHeight || 9, cx + j * w3 + 1, cy, w3 - 2, ch); } catch {} }
+      x.fillStyle = "rgba(0,0,0,.7)"; x.fillRect(cx, cy + ch - 30, cw, 30); x.fillStyle = "#ffd54a"; x.font = "700 17px 'Noto Sans KR',sans-serif";
+      x.fillText(`🎬 동영상 ${(p.use / (p.speed || 1)).toFixed(0)}초 (처음·중간·끝 장면)`, cx + 10, cy + ch - 15);
+    } else if (p.bmp) fit(p.bmp, p.bmp.width, p.bmp.height, cx, cy, cw, ch);
+    x.beginPath(); x.arc(cx + 26, cy + 26, 21, 0, 7); x.fillStyle = "#d4143a"; x.fill(); x.lineWidth = 3; x.strokeStyle = "#fff"; x.stroke();
+    x.fillStyle = "#fff"; x.font = "800 22px 'Noto Sans KR',sans-serif"; x.textAlign = "center"; x.fillText(String(i + 1), cx + 26, cy + 27); x.textAlign = "left";
+  }
+  const k = Math.min(1, 2000 / Math.max(c.width, c.height));
+  let out = c; if (k < 1) { out = document.createElement("canvas"); out.width = Math.round(c.width * k); out.height = Math.round(c.height * k); out.getContext("2d").drawImage(c, 0, 0, out.width, out.height); }
+  return new Promise(ok => out.toBlob(ok, "image/jpeg", .85));
+}
+const coarse = () => matchMedia("(pointer:coarse)").matches;
+async function sendClaude(text, withPh) {
+  try { await navigator.clipboard.writeText(text); } catch { prompt("Ctrl+C 로 복사하세요", text); }
+  if (!withPh || !photos.length) {
+    toast("부탁 글을 복사했습니다 · 열리는 Claude 창에 붙여넣기(Ctrl+V) 하세요");
+    window.open("https://claude.ai/new", "_blank", "noopener"); return;
+  }
+  toast("사진 모음판을 만드는 중…");
+  const blob = await makeSheet(), name = `사진모음판_${safeName(getS().title || "영상")}.jpg`, file = new File([blob], name, { type: "image/jpeg" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  if (coarse() && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); toast("공유 창에서 Claude를 고른 뒤, 글 칸을 길게 눌러 ‘붙여넣기’ 하세요"); return; } catch {}
+  }
+  window.open("https://claude.ai/new", "_blank", "noopener");
+  toast("① Claude 창에 Ctrl+V (부탁 글)  ② 다운로드된 ‘사진모음판’ 그림을 끌어다 놓기  ③ 보내기");
+}
+phConsent($("aiPh"));
+
+// ── ⚡ 한 번에 만들기 ──
+const capCut = t => {
+  t = t.replace(/\s+/g, " ").trim().replace(/^([-•·*▶►■□◆◇○●☞→]|\d+[.)])\s*/, "").replace(/[.。]+$/, "");
+  if (t.length <= 28) return t;
+  let best = 0; const re = /(, |고 |며 |서 |는데 |지만 |니다 |어요 |해요 |습니다 |요\. |다\. )/g; let m;
+  while ((m = re.exec(t))) { const e = m.index + m[0].length - 1; if (e <= 28 && e >= 10) best = e; }
+  if (best) return t.slice(0, best).trim().replace(/[,.]$/, "");
+  const sp = t.lastIndexOf(" ", 27); return (sp > 12 ? t.slice(0, sp) : t.slice(0, 27)) + "…";
+};
+function splitOrig(txt) {
+  const lines = txt.split(/\n+/).map(l => l.trim()).filter(l => l && !/https?:\/\//.test(l) && !/^(#\S+\s*)+$/.test(l));
+  return lines;
+}
+function autoFrom(txt) {
+  const lines = splitOrig(txt); if (!lines.length) return null;
+  let title = lines[0].replace(/^[#\[\]【】■◆★☆\s]+|[\]】]+$/g, "").trim(), tsub = "";
+  const parts = title.split(/\s*(?:—|–|―|\s-\s|\||:|·)\s*/).filter(Boolean);
+  if (parts.length > 1 && parts[0].length >= 4 && parts[0].length <= 20) { title = parts[0]; tsub = parts.slice(1).join(" "); }
+  if (title.length > 20) { const m = title.match(/^(.{6,20}?)[,.!?~]/); if (m) title = m[1]; else { const sp = title.lastIndexOf(" ", 20); title = sp > 5 ? title.slice(0, sp) : title.slice(0, 20); } }
+  if (title.length > 11 && !title.includes("/")) { const mid = title.length / 2; let best = -1; for (let i = 0; i < title.length; i++) if (title[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; if (best > 2) title = title.slice(0, best) + " / " + title.slice(best + 1); }
+  let rest = lines.slice(1), sub = tsub.length <= 30 ? tsub : "";
+  if (!sub && rest.length > 2 && rest[0].length <= 30 && !/[.!?]$/.test(rest[0])) { sub = rest[0]; rest = rest.slice(1); }
+  if (!rest.length) rest = lines;
+  const sents = rest.flatMap(l => l.split(/(?<=[.!?。~…])\s+|(?<=(?:니다|어요|해요|세요|군요|네요|죠|다)[.!]?)\s+(?=[가-힣A-Z"“'‘(])/)).map(capCut).filter(t => t.replace(/[^가-힣A-Za-z0-9]/g, "").length >= 4);
+  const quote = [...rest.join(" ").split(/(?<=[.!?。])\s+/)].reverse().map(s => s.trim()).find(s => s.length >= 15 && s.length <= 80 && /감사|기도|사랑|은혜|함께|소망|축복|행복|고마|기억/.test(s)) || "";
+  return { title, sub, sents, quote };
+}
+function spread(sents, n) {
+  const out = Array(n).fill(""), m = sents.length; if (!m) return out;
+  if (m >= n) { for (let i = 0; i < n; i++) out[i] = sents[Math.floor(i * m / n)]; }
+  else for (let j = 0; j < m; j++) out[m === 1 ? 0 : Math.round(j * (n - 1) / (m - 1))] = sents[j];
+  return out;
+}
+function quickPrompt(withPh) {
+  const s = getS(), n = photos.length, ME = MODE === "개인";
+  return `${ME ? "개인 영상(가족·여행·일상)" : "교회 소식 영상"} ${s.fmt === "가로" ? "동영상(가로)" : "쇼츠(세로)"}의 자막을 한국어로 써 주세요.
+- ${ME ? "가족·친구가 보는 영상이니 따뜻하고 자연스럽게" : "교회 성도들이 보는 영상이니 따뜻하고 정중하게"}, 과장 없이 써 주세요.
+- 원문에 없는 사실은 지어내지 마세요. 아이 이름·학교·주소 같은 개인정보는 쓰지 마세요.
+${withPh ? `- 첨부한 ‘사진 모음판’ 그림의 빨간 번호(1~${n})가 영상에 나오는 순서입니다. 각 번호의 사진(동영상은 처음·중간·끝 장면) 내용에 맞는 자막을 써 주세요.\n` : `- 사진 ${n}장에 원문 이야기 순서대로 나눠 주세요.\n`}
+아래 형식 그대로, 다른 설명 없이 답해 주세요. (대괄호 이름은 그대로 두세요)
+
+[제목] 14자 이내 · 줄을 바꿀 곳에 /
+[부제] 24자 이내
+[자막]
+${Array.from({ length: n }, (_, i) => `${i + 1}) 12~28자 한 줄`).join("\n")}
+[끝 문구] 20자 이내 · 줄을 바꿀 곳에 /
+[원문 글 화면] 원문의 핵심 문장 그대로 80자 이내 (없으면 비워 두기)
+[유튜브 제목] ${s.fmt === "가로" ? "60자 이내" : "60자 이내, 끝에 #shorts"}
+[유튜브 설명] 3~6줄 + 해시태그 8~12개
+
+[원문]
+${$("orig").value.trim() || "(원문 없음 · 사진만 보고 써 주세요)"}`;
+}
+function parseReply(t) {
+  t = t.replace(/\r/g, "").replace(/\*\*/g, "").replace(/^```.*$/gm, "");
+  const keys = ["제목", "부제", "자막", "끝 문구", "원문 글 화면", "유튜브 제목", "유튜브 설명"], out = {};
+  const re = /^\s*#*\s*\[(제목|부제|자막|끝 ?문구|원문 ?글 ?화면|유튜브 ?제목|유튜브 ?설명)\]\s*/gm; const hits = [];
+  let m; while ((m = re.exec(t))) hits.push({ k: m[1].replace(/\s/g, ""), a: m.index, b: re.lastIndex });
+  hits.forEach((h, i) => out[h.k] = t.slice(h.b, i + 1 < hits.length ? hits[i + 1].a : t.length).trim());
+  if (!hits.length) return null;
+  const caps = [];
+  if (out["자막"] != null) for (const l of out["자막"].split("\n")) { const mm = l.match(/^\s*(\d+)\s*[).:．.、-]\s*(.*)$/); if (mm) caps[Number(mm[1]) - 1] = mm[2].trim(); }
+  const one = v => v == null ? undefined : v.split("\n")[0].trim().replace(/^\(?\s*(비워 두기|없음|비움)\s*\)?$/, "");
+  return { title: one(out["제목"]), sub: one(out["부제"]), end: one(out["끝문구"]), quote: out["원문글화면"] != null ? out["원문글화면"].replace(/^["“]|["”]$/g, "").replace(/^\(?\s*(비워 두기|없음|비움)\s*\)?$/, "").trim() : undefined,
+    yt: one(out["유튜브제목"]), desc: out["유튜브설명"], caps };
+}
+(() => {
+  const m = $("qw"), setV = (id, v) => { if (v == null) return; $(id).value = v; $(id).dispatchEvent(new Event("input", { bubbles: true })); };
+  const pg = k => { $("qp1").hidden = k !== 1; $("qp2").hidden = k !== 2; m.querySelector(".qf1").hidden = k !== 1; m.querySelector(".qf2").hidden = k !== 2; m.querySelector(".qbody").scrollTop = 0; };
+  const thumbs = () => {
+    const box = $("qThumbs"); box.innerHTML = "";
+    photos.forEach((p, i) => { const d = document.createElement("div"); d.innerHTML = `<img alt=""><b>${i + 1}</b>${p.kind === "video" ? "<i>🎬</i>" : ""}`; d.querySelector("img").src = p.kind === "video" ? p.thumb : p.url; box.appendChild(d); });
+    $("qCnt").textContent = photos.length ? `${photos.length}개 골랐습니다` : "아직 없음";
+    $("qMus").textContent = music ? "🎵 " + music.name : "없음 (음악 없이도 됩니다)";
+  };
+  const sync = () => {
+    m.querySelectorAll("[data-qfmt]").forEach(b => b.classList.toggle("on", b.dataset.qfmt === $("s-fmt").value));
+    const on = document.querySelector("#styleBox .on")?.dataset.style;
+    $("qSty").innerHTML = STYLE_SETS[MODE].map(([k, n2, d]) => `<button type="button" data-style="${k}" class="${k === on ? "on" : ""}"><b>${n2}</b><small>${d}</small></button>`).join("");
+  };
+  const caps = () => {
+    const box = $("qCaps"); box.innerHTML = "";
+    photos.forEach((p, i) => { const r = document.createElement("div"); r.className = "qc";
+      r.innerHTML = `<img alt=""><span>${i + 1}</span><input type="text" placeholder="자막 (없으면 비워 두세요)">`;
+      r.querySelector("img").src = p.kind === "video" ? p.thumb : p.url;
+      const inp = r.querySelector("input"); inp.value = p.cap || ""; inp.oninput = () => { p.cap = inp.value; changed(); };
+      box.appendChild(r); });
+    ["s-title", "s-sub", "s-end"].forEach(id => $("q" + id).value = $(id).value);
+  };
+  const open = () => { if (busy) return toast("영상을 만드는 중입니다"); $("qOrig").value = $("orig").value; thumbs(); sync(); pg(1); m.classList.add("on"); document.body.style.overflow = "hidden"; document.body.classList.add("qopen"); };
+  const close = () => { m.classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("qopen"); renderList(); changed(); };
+  $("qOpen").onclick = open; m.querySelectorAll("[data-qx]").forEach(b => b.onclick = close);
+  new MutationObserver(() => { if (m.classList.contains("on")) thumbs(); }).observe($("plist"), { childList: true });
+  new MutationObserver(() => { if (m.classList.contains("on")) thumbs(); }).observe($("mname"), { childList: true, characterData: true, subtree: true });
+  $("qPick").onclick = () => $("files").click(); $("qMusic").onclick = () => $("mfile").click();
+  $("qOrig").oninput = () => setV("orig", $("qOrig").value);
+  m.querySelector(".qfmt").onclick = e => { const b = e.target.closest("[data-qfmt]"); if (!b) return; document.querySelector(`.fmts [data-fmt="${b.dataset.qfmt}"]`).click(); setTimeout(sync, 0); };
+  $("qSty").onclick = e => { const b = e.target.closest("[data-style]"); if (!b) return; document.querySelector(`#styleBox [data-style="${b.dataset.style}"]`).click(); sync(); };
+  $("qAuto").onclick = () => {
+    if (!photos.length) return toast("사진·동영상을 먼저 골라 주세요");
+    const a = autoFrom($("qOrig").value);
+    if (a) {
+      const had = photos.filter(p => p.cap).length, all = !had || confirm(`이미 쓴 자막이 ${had}개 있습니다.\n원문으로 모두 다시 채울까요?\n(취소를 누르면 빈 칸만 채웁니다)`);
+      const cs = spread(a.sents, photos.length); photos.forEach((p, i) => { if (all || !p.cap) p.cap = cs[i]; });
+      $("qPrevTitle").dataset.v = $("s-title").value; setV("s-title", a.title); if (a.sub) setV("s-sub", a.sub);
+      if (a.quote && !$("s-quote").value.trim()) setV("s-quote", a.quote);
+      ytEdited = false; toast(a.sents.length ? "원문으로 제목과 자막을 채웠습니다 · 확인하고 고쳐 주세요" : "원문이 짧아 자막은 비워 두었습니다");
+    } else toast("원문이 없어서 자막은 비워 둡니다 · 직접 쓰거나 Claude에게 부탁하세요");
+    caps(); pg(2); changed();
+  };
+  $("qPrevTitle").onclick = () => { const v = $("qPrevTitle").dataset.v; if (v == null) return; setV("s-title", v); $("qs-title").value = v; };
+  ["s-title", "s-sub", "s-end"].forEach(id => $("q" + id).oninput = () => setV(id, $("q" + id).value));
+  $("qBack").onclick = () => { thumbs(); sync(); pg(1); };
+  phConsent($("qPh"));
+  $("qAsk").onclick = () => { if (!photos.length) return toast("사진·동영상을 먼저 골라 주세요"); sendClaude(quickPrompt($("qPh").checked), $("qPh").checked).catch(e => toast("실패: " + e.message)); };
+  $("qApply").onclick = () => {
+    const r = parseReply($("qReply").value); if (!r) return toast("Claude 답에서 [제목] [자막] 같은 표시를 찾지 못했습니다 · 답 전체를 복사해 붙여 넣어 주세요");
+    let n = 0; r.caps.forEach((c, i) => { if (c != null && photos[i]) { photos[i].cap = c; n++; } });
+    if (r.title) setV("s-title", r.title); if (r.sub != null) setV("s-sub", r.sub); if (r.end) setV("s-end", r.end); if (r.quote != null) setV("s-quote", r.quote);
+    if (r.yt) { $("ytTitle").value = r.yt; ytEdited = true; } if (r.desc) { $("ytDesc").value = r.desc; ytEdited = true; } if (r.yt || r.desc) saveSoon();
+    caps(); changed(); toast(`Claude 답을 넣었습니다 · 자막 ${n}줄${n !== photos.length ? ` (사진은 ${photos.length}장 · 빈 곳을 확인하세요)` : ""}`);
+  };
+  $("qPlay").onclick = () => { renderList(); changed(); setTimeout(() => $("playBt").click(), 300); };
+  $("qGo").onclick = () => {
+    if (!photos.length) return toast("사진·동영상을 먼저 골라 주세요");
+    const empty = photos.filter(p => !p.cap).length;
+    if (empty === photos.length && !confirm("자막이 하나도 없습니다. 이대로 만들까요?")) return;
+    close(); setTimeout(() => { document.querySelector(".side").scrollIntoView({ behavior: "smooth", block: "start" }); $("go").click(); }, 350);
+  };
 })();
 </script>
 </body>
