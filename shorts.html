@@ -62,6 +62,7 @@ header{position:sticky;top:0;z-index:40;background:rgba(12,22,48,.95);backdrop-f
 body.me .modes button.on{background:#ede9fe;color:#4c1d95}
 @media(max-width:900px){.helpbt .lg{display:none}.helpbt{padding:6px 10px!important}.brand small{display:none}.brand h1{font-size:16.5px}.brand .mk{width:32px;height:32px}.modes button{padding:5px 10px;font-size:13px}.modes .lg{display:none}}
 body.me{--red:#7c3aed;--red2:#a78bfa}
+body.solo .modes,body.solo .modeban{display:none!important}
 body.me .brand .mk{box-shadow:0 6px 16px -6px rgba(167,139,250,.8),inset 0 1px 0 rgba(255,255,255,.3);background:linear-gradient(135deg,#a78bfa,#7c3aed 55%,#4c1d95)}
 body.me button.red{box-shadow:0 10px 24px -10px rgba(124,58,237,.8),inset 0 1px 0 rgba(255,255,255,.25)}
 body.me .fmts button.on,body.me .styles button.on{box-shadow:0 0 0 4px rgba(124,58,237,.12)}
@@ -184,6 +185,8 @@ button:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .styles button small{font-weight:500;color:#666b78;font-size:13px;padding:0 11px 10px}
 .styles button:hover{border-color:#c4bfb3;transform:translateY(-2px);box-shadow:var(--sh2)}
 .styles button.on{border-color:var(--red);box-shadow:0 0 0 4px rgba(212,20,58,.1)}
+[data-style="쇼츠"]{--sw:linear-gradient(180deg,#000 0 26%,#3b82f6 26% 74%,#000 74%)}
+[data-style="쇼츠꽉"]{--sw:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0) 45%),linear-gradient(135deg,#f59e0b,#ec4899 55%,#6366f1)}
 [data-style="소식"]{--sw:linear-gradient(135deg,#0b0b0d 40%,#3a2d10 75%,#d9a93a)}
 [data-style="선교"]{--sw:linear-gradient(135deg,#f6ead2,#e7cfa4 60%,#b98a54)}
 [data-style="말씀"]{--sw:linear-gradient(135deg,#efe2c3,#d8c08e 60%,#8a6a3c)}
@@ -708,7 +711,9 @@ const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("o
 
 // ── 설정 ─────────────────────────────────────────
 const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm", logo: "s-logo", logosz: "s-logosz", tcol: "s-tcol", hcol: "s-hcol", ccol: "s-ccol" };
-let MODE = localStorage.getItem("cc-mode") === "개인" ? "개인" : "교회";
+const SOLO = /^\/my(\.html)?\/?$/.test(location.pathname) || /[?&]solo\b/.test(location.search);   // 🙂 개인용 전용 링크 (/my): 교회용 없음
+let MODE = SOLO || localStorage.getItem("cc-mode") === "개인" ? "개인" : "교회";
+if (SOLO) { document.body.classList.add("solo"); document.title = "쇼츠·동영상 만들기"; const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "my.webmanifest"; }
 const SETKEY = () => MODE === "개인" ? "cc-shorts-set-me" : "cc-shorts-set";
 const LOGOKEY = () => MODE === "개인" ? "cc-logo-me" : "cc-logo";
 document.body.classList.toggle("me", MODE === "개인");
@@ -780,7 +785,7 @@ function buildModeUI() {
   $("presetBox").innerHTML = `<span class="hint" style="margin:0 4px 0 0">빠른 양식</span>` + PRESET_BTN[MODE].map(([k, n]) => `<button type="button" data-preset="${k}">${n}</button>`).join("");
   document.querySelectorAll("[data-me]").forEach(e => { if (e.dataset.ch == null) e.dataset.ch = e.textContent; e.textContent = MODE === "개인" ? e.dataset.me : e.dataset.ch; });
   document.querySelectorAll("[data-me-ph]").forEach(e => { if (e.dataset.chPh == null) e.dataset.chPh = e.placeholder; e.placeholder = MODE === "개인" ? e.dataset.mePh : e.dataset.chPh; });
-  $("brandSub").textContent = MODE === "개인" ? "개인용 · 여행·가족·일상 영상 만들기" : "동래언약교회 · 사진과 영상으로 쇼츠 만들기";
+  $("brandSub").textContent = SOLO ? "사진과 영상으로 쇼츠 만들기 · 여행·가족·일상" : MODE === "개인" ? "개인용 · 여행·가족·일상 영상 만들기" : "동래언약교회 · 사진과 영상으로 쇼츠 만들기";
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === MODE));
   document.body.classList.toggle("me", MODE === "개인");
   if (typeof buildMlist === "function") buildMlist();
@@ -794,12 +799,13 @@ $("presetBox").onclick = e => { const b = e.target.closest("[data-preset]"); if 
   setS(p); ytEdited = false; changed(); toast("양식을 불러왔습니다. 제목 등을 고쳐 쓰세요"); };
 buildModeUI();
 async function setMode(m, quiet) {
+  if (SOLO) m = "개인";
   if (m === MODE) return;
   if (busy) return toast("영상을 만드는 중에는 바꿀 수 없습니다");
   if (!quiet && photos.length && !confirm(`${m === "개인" ? "🙂 개인용" : "⛪ 교회용"}으로 바꿀까요?\n\n· 지금 작업은 ‘지난 작업 기록’(${MODE}용)에 남겨 둡니다\n· 사진·동영상은 그대로 두고, 제목·문구·디자인만 ${m}용으로 바뀝니다\n· 사진도 비우려면 바꾼 뒤 ‘새 영상 시작’을 누르세요`)) return;
   localStorage.setItem(SETKEY(), JSON.stringify(rawSet()));
   if (photos.length) await histSave().catch(() => {});
-  MODE = m; localStorage.setItem("cc-mode", m);
+  MODE = m; if (!SOLO) localStorage.setItem("cc-mode", m);
   if (photos.length) newWid();
   setS(Object.assign({}, m === "개인" ? ME_BASE : PRESETS.nl, JSON.parse(localStorage.getItem(SETKEY()) || "{}")));
   ytEdited = false; buildModeUI(); await loadLogo(); getS(); changed(); renderHist();
@@ -2267,7 +2273,7 @@ const fmtD = t => { const d = new Date(t); return `${d.getFullYear()}.${d.getMon
 let hUrls = [];
 async function renderHist() {
   let every = []; try { every = (await HDB.all()).sort((a, b) => b.at - a.at); } catch { return; }
-  const all = every.filter(h => (h.mode || "교회") === MODE), other = every.length - all.length;
+  const all = every.filter(h => (h.mode || "교회") === MODE), other = SOLO ? 0 : every.length - all.length;
   hUrls.forEach(u => URL.revokeObjectURL(u)); hUrls = [];
   $("hcnt").textContent = (all.length ? `· ${MODE}용 ${all.length}개` : "· 아직 없음") + (other ? ` (${MODE === "개인" ? "교회" : "개인"}용 ${other}개 따로)` : "");
   const box = $("hlist"); box.innerHTML = all.length ? "" : `<p class="hint">영상을 한 번 만들면 여기에 남습니다.</p>`;

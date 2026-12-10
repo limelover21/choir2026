@@ -1,0 +1,23 @@
+{
+ "name": "쇼츠·동영상 만들기",
+ "short_name": "쇼츠만들기",
+ "start_url": "/my",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#fdf8ef",
+ "theme_color": "#0d1d40",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
