@@ -96,6 +96,7 @@ body.me .modeban{display:flex}
 .qfmt{display:flex;flex-wrap:wrap;gap:6px}
 .qfmt button{border-radius:999px;padding:8px 14px}
 .qfmt button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ierow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ierow span{font-weight:700;font-size:14px;margin:0 2px 0 6px}.ierow span:first-child{margin-left:0}.ierow button{border-radius:999px;padding:7px 14px}.ierow button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 #qSty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 #qSty button{display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;border-radius:12px;box-shadow:none;text-align:left}
 #qSty button::before{content:"";display:block;height:30px;background:var(--sw,#ccc)}
@@ -445,6 +446,8 @@ details > summary::-webkit-details-marker{display:none}
     <div class="bgchips" id="bgBox"></div>
         <div class="sub2"><b>🖼 사진 모양</b><small>꽉 찬 화면은 사진·동영상이 화면 전체를 채웁니다 (가장자리는 조금 잘림)</small></div>
         <div class="qfmt pstrow"><button type="button" data-qpst="쇼츠꽉">📱 위 제목 + 꽉 찬 화면</button><button type="button" data-qpst="쇼츠">📱 위 제목 + 가로 꽉</button><button type="button" data-qpst="꽉">🎬 꽉 찬 화면</button><button type="button" data-qpst="모던">🖼 둥근 사진</button><button type="button" data-qpst="폴라로이드">📸 폴라로이드</button></div>
+        <div class="sub2"><b>🎬 처음 화면 · 끝 화면</b><small>요즘 쇼츠는 첫 1초부터 본론이 좋아요 · 처음 화면을 빼면 바로 사진·영상부터 시작합니다</small></div>
+        <div class="ierow"><span>처음 화면</span><button type="button" data-ie="intro" data-v="넣기">넣기</button><button type="button" data-ie="intro" data-v="빼기">빼기</button><span>끝 화면</span><button type="button" data-ie="outro" data-v="넣기">넣기</button><button type="button" data-ie="outro" data-v="빼기">빼기</button></div>
         <div class="sub2"><b>✏️ 글자 색</b><small>제목 · 제목 둘째 줄(강조) · 자막 글자 색을 고릅니다. ‘자동’이면 배경에 맞춰 정해집니다.</small></div>
         <div class="colrow" id="colBox"></div>
         <input type="hidden" id="s-tcol" value="자동"><input type="hidden" id="s-hcol" value="자동"><input type="hidden" id="s-ccol" value="자동">
@@ -501,7 +504,7 @@ details > summary::-webkit-details-marker{display:none}
     </div>
     <div class="row2 row3">
       <div><label class="f">상단 띠 문구 <small>(모든 사진 위에 나옴)</small></label><input type="text" id="s-top"></div>
-      <div><label class="f">사진 모양</label><select id="s-pst"><option value="쇼츠">📱 쇼츠형 (위 제목 고정 · 가로 꽉)</option><option value="쇼츠꽉">📱 쇼츠형 · 꽉 찬 화면 (위 제목 고정)</option><option value="모던">모던 (둥근 모서리)</option><option value="꽉">꽉 채우기 (영화처럼)</option><option value="폴라로이드">폴라로이드 (기울어진 액자)</option></select></div>
+      <div><input type="hidden" id="s-intro"><input type="hidden" id="s-outro"><label class="f">사진 모양</label><select id="s-pst"><option value="쇼츠">📱 쇼츠형 (위 제목 고정 · 가로 꽉)</option><option value="쇼츠꽉">📱 쇼츠형 · 꽉 찬 화면 (위 제목 고정)</option><option value="모던">모던 (둥근 모서리)</option><option value="꽉">꽉 채우기 (영화처럼)</option><option value="폴라로이드">폴라로이드 (기울어진 액자)</option></select></div>
       <div><label class="f">띠 모양</label><select id="s-rib"><option value="유리">유리 (반투명)</option><option value="선">금색 선</option><option value="리본">빨간 리본</option><option value="없음">띠 없음</option></select></div>
     </div>
     </div>
@@ -666,6 +669,7 @@ details > summary::-webkit-details-marker{display:none}
       <div class="qs"><b><i>3</i>형식과 스타일</b>
         <div class="qfmt"><button type="button" data-qfmt="세로">📱 쇼츠 세로</button><button type="button" data-qfmt="가로">🖥 가로</button><button type="button" data-qfmt="정사각">⬛ 정사각</button><button type="button" data-qfmt="인스타">▯ 인스타 4:5</button></div>
         <div class="hint" style="margin:10px 0 4px">사진 모양</div><div class="qfmt pstrow"><button type="button" data-qpst="쇼츠꽉">📱 위 제목 + 꽉 찬 화면</button><button type="button" data-qpst="쇼츠">📱 위 제목 + 가로 꽉</button><button type="button" data-qpst="꽉">🎬 꽉 찬 화면</button><button type="button" data-qpst="모던">🖼 둥근 사진</button><button type="button" data-qpst="폴라로이드">📸 폴라로이드</button></div>
+        <div class="ierow" style="margin-top:10px"><span>처음 화면</span><button type="button" data-ie="intro" data-v="넣기">넣기</button><button type="button" data-ie="intro" data-v="빼기">빼기</button><span>끝 화면</span><button type="button" data-ie="outro" data-v="넣기">넣기</button><button type="button" data-ie="outro" data-v="빼기">빼기</button></div>
         <div id="qSty" style="margin-top:10px"></div><div class="bgchips" id="qBg" style="margin-top:10px"></div></div>
       <div class="qs"><b><i>4</i>배경음악 <small class="hint" style="margin:0;font-weight:500">선택</small></b><button type="button" id="qMusic">🎵 음악 고르기</button> <span class="hint" id="qMus" style="margin:0 0 0 6px"></span></div>
     </div>
@@ -710,7 +714,7 @@ const $ = id => document.getElementById(id);
 const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
 
 // ── 설정 ─────────────────────────────────────────
-const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm", logo: "s-logo", logosz: "s-logosz", tcol: "s-tcol", hcol: "s-hcol", ccol: "s-ccol" };
+const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm", logo: "s-logo", logosz: "s-logosz", tcol: "s-tcol", hcol: "s-hcol", ccol: "s-ccol", intro: "s-intro", outro: "s-outro" };
 const SOLO = /^\/my(\.html)?\/?$/.test(location.pathname) || /[?&]solo\b/.test(location.search);   // 🙂 개인용 전용 링크 (/my): 교회용 없음
 let MODE = SOLO || localStorage.getItem("cc-mode") === "개인" ? "개인" : "교회";
 if (SOLO) { document.body.classList.add("solo"); document.title = "쇼츠·동영상 만들기"; document.querySelectorAll('a[href^="/shorts-help"]').forEach(x => x.href = "/shorts-help?solo"); const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "my.webmanifest"; }
@@ -740,7 +744,7 @@ const PRESETS = {
   xmas: { title: "지난 성탄 찬양의 추억", sub: "동래언약교회 기관별 찬양대회", top: "동래언약교회 성탄절 특별행사", end: "12월 25일, / 올해도 함께 찬양해요", end2: "오전 10시 30분 · 교회당", end3: "메리 크리스마스", quote: "", theme: "성탄", per: 3 },
   pet:  Object.assign({}, PRESETS_ME.pet, { end2: "동래언약교회" }),
 };
-function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; if (!$("s-pst").value) $("s-pst").value = "모던"; if (!$("s-fs").value) $("s-fs").value = "크게"; if (!$("s-font").value) $("s-font").value = "자동"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); FS = { "보통": 1, "크게": 1.3, "아주": 1.55 }[s.fs] || 1.3; FAM = FONTS[s.font] || null; S_CPOS = s.cpos || "자동"; UCOL.t = colv(s.tcol); UCOL.h = s.hcol === "같게" ? "같게" : colv(s.hcol); UCOL.c = colv(s.ccol); return s; }
+function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; if (!$("s-pst").value) $("s-pst").value = "모던"; if (!$("s-intro").value) $("s-intro").value = "넣기"; if (!$("s-outro").value) $("s-outro").value = "넣기"; if (!$("s-fs").value) $("s-fs").value = "크게"; if (!$("s-font").value) $("s-font").value = "자동"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); FS = { "보통": 1, "크게": 1.3, "아주": 1.55 }[s.fs] || 1.3; FAM = FONTS[s.font] || null; S_CPOS = s.cpos || "자동"; UCOL.t = colv(s.tcol); UCOL.h = s.hcol === "같게" ? "같게" : colv(s.hcol); UCOL.c = colv(s.ccol); return s; }
 function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
 setS(Object.assign({}, MODE === "개인" ? ME_BASE : PRESETS.nl, JSON.parse(localStorage.getItem(SETKEY()) || "{}")));
 const STYLES = {
@@ -757,6 +761,7 @@ const STYLES = {
   "축하": { tfx: "튀어나오기", theme: "귀여운", font: "굵은제목", rib: "리본", pst: "모던", stk: "축하", stkp: "모두", tr: "확대", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "반짝이", capst: "예능" },
   "감사": { tfx: "타자", theme: "추수", font: "도현", rib: "선", pst: "모던", stk: "감사", stkp: "표지끝", tr: "페이드", mv: "번갈아", flt: "따뜻", capfx: "한줄씩", bar: "없음", wm: "표시", pfx: "낙엽", capst: "기본" },
 };
+for (const k in STYLES) STYLES[k] = Object.assign({ intro: k.startsWith("쇼츠") ? "빼기" : "넣기", outro: "넣기" }, STYLES[k]);
 const TCOL = { "자동": "conic-gradient(#fff 0 25%,#111 0 50%,#ffd60a 0 75%,#7fe3f5 0)", "흰색": "#ffffff", "검정": "#111111", "노랑": "#ffd60a", "하늘": "#7fe3f5", "민트": "#8ff0c8", "분홍": "#ff8fb8", "빨강": "#ff3b30", "주황빛": "linear-gradient(#ffb787,#fff3e8)" };
 const UCOL = { t: null, h: null, c: null };
 const colv = k => !k || k === "자동" || k === "같게" ? null : k === "주황빛" ? "#ffc59e" : TCOL[k];
@@ -765,6 +770,10 @@ function buildCol() {
   const b = $("colBox"); if (b) b.innerHTML = row("tcol", "제목", ["자동"]) + row("hcol", "둘째 줄", ["자동", "같게"]) + row("ccol", "자막", ["자동"]);
   markCol();
 }
+function markIE() { document.querySelectorAll("[data-ie]").forEach(b => b.classList.toggle("on", ($("s-" + b.dataset.ie).value || "넣기") === b.dataset.v)); }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ie]"); if (!b) return;
+  setS({ [b.dataset.ie]: b.dataset.v }); markIE(); changed();
+  toast((b.dataset.ie === "intro" ? "처음 화면" : "끝 화면") + (b.dataset.v === "빼기" ? "을 뺐습니다" + (b.dataset.ie === "intro" ? " · 첫 사진·영상부터 바로 시작합니다" : " · 마지막 사진·영상에서 끝납니다") : "을 넣었습니다")); });
 function markPst() { const v = $("s-pst").value || "모던"; document.querySelectorAll("[data-qpst]").forEach(b => b.classList.toggle("on", b.dataset.qpst === v)); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-qpst]"); if (!b) return;
   setS({ pst: b.dataset.qpst }); markPst(); changed();
@@ -798,6 +807,7 @@ $("styleBox").onclick = e => { const b = e.target.closest("[data-style]"); if (!
   changed(); toast("스타일을 맞췄습니다 · 오른쪽 미리보기를 확인하세요"); };
 $("presetBox").onclick = e => { const b = e.target.closest("[data-preset]"); if (!b) return;
   const p = Object.assign({}, MODE === "개인" ? PRESETS_ME[b.dataset.preset] : PRESETS[b.dataset.preset]);
+  p.intro = b.dataset.preset === "pet" ? "빼기" : "넣기"; p.outro = "넣기";
   if (b.dataset.preset === "nl") { const m = (localStorage.getItem("cc-shorts-nlno") || ""); p.title = "양목사의 유학일기" + (m ? " " + m : ""); }
   setS(p); ytEdited = false; changed(); toast("양식을 불러왔습니다. 제목 등을 고쳐 쓰세요"); };
 buildModeUI();
@@ -1152,7 +1162,7 @@ async function openPlay() {
   const s0 = getS(), K = Math.min(Number(s0.parts) || 1, photos.length), list = splitParts(photos, K)[0], s = partSettings(s0, 0, K);
   FAM = FONTS[s.font] || null; await loadFont(s, photos); await document.fonts.ready;
   if (s.beat === "켬" && music) await analyzeBeat().catch(() => {});
-  const { n, fade, total } = plan(s, list), RD = makeRenderer(s, list, n, fade, total), dur = total / FPS;
+  const { n, fade, total, T0 } = plan(s, list), RD = makeRenderer(s, list, n, fade, total), dur = total / FPS;
   cv.width = Math.round(W / 2); cv.height = Math.round(H / 2); const cx = cv.getContext("2d");
   sk.max = total - 1; sk.value = 0;
   const fmt = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
@@ -1170,7 +1180,7 @@ async function openPlay() {
   await paint(0);
   try {
     const mf = (K > 1 && partMusic[0]) || music, anyA = mf || list.some(p => (p.kind === "video" && p.sound) || p.voice);
-    if (anyA) { st.textContent = "음악·소리 준비 중…"; abuf = await mixAudio(mf, list, n, fade, dur, 48000, mf && mf === music ? Number(s.mst) || 0 : 0); }
+    if (anyA) { st.textContent = "음악·소리 준비 중…"; abuf = await mixAudio(mf, list, n, fade, dur, 48000, mf && mf === music ? Number(s.mst) || 0 : 0, T0); }
   } catch (e) { console.warn(e); toast("소리를 준비하지 못해 화면만 재생합니다"); }
   if (closed) return;
   st.textContent = `· ${fmt(dur)}${K > 1 ? " · 1편만 미리 봅니다" : ""}`; pp.disabled = false; play();
@@ -1780,14 +1790,16 @@ function splitParts(list, k) {               // 사진을 순서대로 k편으�
 }
 function partSettings(s, k, K) { return Object.assign({}, s, { part: K > 1 ? `${k + 1}편 / ${K}편` : "", next: k < K - 1, quote: k === K - 1 ? s.quote : "" }); }
 function plan(s, list = photos) {
-  const secs = [3, ...list.map(p => itemSecs(p, s.per)), ...(s.quote ? [Math.min(9, Math.max(4.5, s.quote.length / 9))] : []), 3.5];
+  const T0 = s.intro === "빼기" ? 0 : 1, HE = s.outro !== "빼기";
+  const secs = [...(T0 ? [3] : []), ...list.map(p => itemSecs(p, s.per)), ...(s.quote ? [Math.min(9, Math.max(4.5, s.quote.length / 9))] : []), ...(HE ? [3.5] : [])];
+  if (!secs.length) secs.push(3);
   const n = secs.map(x => Math.max(1, Math.round(x * FPS)));
   const fade = Math.round(FADE * FPS);
   if (s.beat === "켬" && BEAT && music && BEAT.file === music) {        // 박자 맞추기: 장면이 바뀌는 순간을 박에 맞춤
     const off = Number(s.mst) || 0, u = BEAT.period * (BEAT.period < 0.5 ? 2 : 1);
     let S = 0;
     for (let i = 0; i < n.length - 1; i++) {
-      const it = i >= 1 && i <= list.length ? list[i - 1] : null, minS = it ? Math.max(1.2, it.kind === "video" ? vSecs(it) - 0.25 : 0, it.voice ? (it.vlen || 0) + VDELAY + 0.4 : 0) : 1.2;
+      const it = i >= T0 && i < T0 + list.length ? list[i - T0] : null, minS = it ? Math.max(1.2, it.kind === "video" ? vSecs(it) - 0.25 : 0, it.voice ? (it.vlen || 0) + VDELAY + 0.4 : 0) : 1.2;
       const want = S / FPS + Math.max(minS, secs[i]) - FADE / 2;
       let k = Math.round((want + off - BEAT.phase) / u), b = BEAT.phase + k * u - off;
       while (b - S / FPS + FADE / 2 < minS) b += u;
@@ -1795,7 +1807,7 @@ function plan(s, list = photos) {
       S += n[i] - fade;
     }
   }
-  return { n, fade, total: n.reduce((a, b) => a + b, 0) - fade * (n.length - 1) };
+  return { n, fade, T0, HE, total: n.reduce((a, b) => a + b, 0) - fade * (n.length - 1) };
 }
 
 // ── 이모티콘 넣기 (마지막으로 누른 글 칸의 커서 위치에) ──
@@ -1824,12 +1836,12 @@ function fmtUI(f) {
 }
 document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = () => { $("s-fmt").value = b.dataset.fmt; ytEdited = false; changed(); });
 async function refresh() {
-  const s = getS(); fmtUI(s.fmt); showPartMusic(); markBg(); if (typeof markCol === "function") { markCol(); markPst(); }
+  const s = getS(); fmtUI(s.fmt); showPartMusic(); markBg(); if (typeof markCol === "function") { markCol(); markPst(); markIE(); }
   localStorage.setItem(SETKEY(), JSON.stringify(s));
   const m = s.title.match(/유학일기\s*(\d+)/); if (m) localStorage.setItem("cc-shorts-nlno", String(Number(m[1]) + 1));
   await document.fonts.ready; await loadFont(s, photos.slice(0, 1));
-  const cards = [titleCard(s), photos.length ? photoCard(photos[0], s, 0) : null, endCard(s)];
-  cards.forEach((c, i) => { const cv = $("pv" + i), ctx = cv.getContext("2d"), w = cv.width, h = cv.height; ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, w, h); if (c) ctx.drawImage(c, 0, 0, w, h); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", w / 2, h / 2); } });
+  const cards = [s.intro === "빼기" ? "off" : titleCard(s), photos.length ? photoCard(photos[0], s, 0) : null, s.outro === "빼기" ? "off" : endCard(s)];
+  cards.forEach((c, i) => { const cv = $("pv" + i), ctx = cv.getContext("2d"), w = cv.width, h = cv.height; ctx.fillStyle = "#0d1d40"; ctx.fillRect(0, 0, w, h); if (c === "off") { ctx.fillStyle = "#fff9"; ctx.font = F(15); ctx.textAlign = "center"; ctx.fillText(i ? "끝 화면 없음" : "처음 화면 없음", w / 2, h / 2 - 10); ctx.font = F(12); ctx.fillStyle = "#fff6"; ctx.fillText("(빼기로 정함)", w / 2, h / 2 + 14); } else if (c) ctx.drawImage(c, 0, 0, w, h); else { ctx.fillStyle = "#fff8"; ctx.font = F(16); ctx.textAlign = "center"; ctx.fillText("사진을 골라 주세요", w / 2, h / 2); } });
   const t = plan(s).total / FPS, K = Math.min(Number(s.parts) || 1, photos.length || 1);
   const partTxt = K > 1 ? " · " + splitParts(photos, K).map((l, k) => `${k + 1}편 ${Math.round(plan(partSettings(s, k, K), l).total / FPS)}초`).join(", ") : "";
   $("durTxt").innerHTML = photos.length ? (K > 1 ? `사진 ${photos.length}장 · <b>${K}편</b>${partTxt}` : `사진 ${photos.length}장 · 영상 길이 약 <b>${Math.round(t)}초</b>`) + (s.fmt === "세로" && t > 180 ? ` <span style="color:var(--red)">— 3분이 넘으면 쇼츠가 안 됩니다. 사진을 줄이세요</span>` : "") : "사진을 고르면 영상 길이가 나옵니다";
@@ -1970,16 +1982,16 @@ async function musicPCM(file, dur, sr) {
   src.connect(g).connect(oc.destination); src.start();
   return oc.startRendering();
 }
-async function mixAudio(mfile, list, n, fade, dur, sr, moff = 0) {   // 배경음악 + 동영상 원래 소리 + 녹음한 목소리 (말소리 나올 때 음악은 작게)
+async function mixAudio(mfile, list, n, fade, dur, sr, moff = 0, T0 = 1) {   // 배경음악 + 동영상 원래 소리 + 녹음한 목소리 (말소리 나올 때 음악은 작게)
   const len = Math.ceil(dur * sr), oc = new OfflineAudioContext(2, len, sr), ac = new AudioContext();
   let any = false; const clips = [], voices = [];
-  let t0 = n[0] - fade;
+  let t0 = T0 ? n[0] - fade : 0;
   for (let i = 0; i < list.length; i++) { const p = list[i];
     if (p.voice) { try { p.vbuf = p.vbuf || await ac.decodeAudioData(await p.voice.arrayBuffer()); voices.push({ p, at: t0 / FPS + VDELAY }); } catch (e) { p.vbuf = null; } }
     if (p.kind === "video" && p.sound) {
       try { p.abuf = p.abuf || list.find(q => q !== p && q.file === p.file && q.abuf)?.abuf || await ac.decodeAudioData(await p.file.arrayBuffer()); clips.push({ p, at: t0 / FPS }); } catch (e) { p.abuf = null; p.noAudio = true; }
     }
-    t0 += n[i + 1] - fade; }
+    t0 += n[i + T0] - fade; }
   ac.close?.();
   let mg = null;
   if (mfile) {
@@ -2028,17 +2040,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let busy = false;
 // ── 영상 한 장면씩 그리는 엔진 (영상 만들기 · 미리 재생 공통) ──
 function makeRenderer(s, list, n, fade, total) {
-  const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로";
-  const isPhoto = i => i >= 1 && i <= nP, isVideo = i => isPhoto(i) && list[i - 1].kind === "video";
+  const nP = list.length, last = n.length - 1, fx = s.capfx !== "그대로", T0 = s.intro === "빼기" ? 0 : 1, HE = s.outro !== "빼기";
+  const isPhoto = i => i >= T0 && i < T0 + nP, isVideo = i => isPhoto(i) && list[i - T0].kind === "video";
   const cache = new Map();
   const get = (key, fn) => { if (!cache.has(key)) cache.set(key, fn()); return cache.get(key); };
   const TFX = s.tfx && s.tfx !== "기본" ? s.tfx : "";
-  const base = i => get(i + "b", () => i === 0 ? titleCard(s, TFX ? "bg" : "") : i === last ? endCard(s) : !isPhoto(i) ? quoteCard(s) : photoCard(list[i - 1], s, i - 1, "under"));   // 사진만 (띠·스티커·자막은 움직이지 않게 위에 따로)
-  const overL = i => get(i + "o", () => photoCard(list[i - 1], s, i - 1, "over"));
-  const layout = i => get(i + "r", () => photoLayout(list[i - 1], s, i - 1));
-  const capL = i => get(i + "c", () => photoCard(list[i - 1], s, i - 1, "cap"));
+  const base = i => get(i + "b", () => i === 0 && T0 ? titleCard(s, TFX ? "bg" : "") : i === last && HE ? endCard(s) : !isPhoto(i) ? quoteCard(s) : photoCard(list[i - T0], s, i - T0, "under"));   // 사진만 (띠·스티커·자막은 움직이지 않게 위에 따로)
+  const overL = i => get(i + "o", () => photoCard(list[i - T0], s, i - T0, "over"));
+  const layout = i => get(i + "r", () => photoLayout(list[i - T0], s, i - T0));
+  const capL = i => get(i + "c", () => photoCard(list[i - T0], s, i - T0, "cap"));
   const MV = ["확대", "축소", "이동"];
-  const motion = i => isVideo(i) ? "고정" : s.mv === "번갈아" ? (isPhoto(i) ? MV[(i - 1) % 3] : "확대") : s.mv;
+  const motion = i => isVideo(i) ? "고정" : s.mv === "번갈아" ? (isPhoto(i) ? MV[(i - T0) % 3] : "확대") : s.mv;
   const TRS = ["페이드", "밀기", "위로", "확대"];
   const trans = i => s.tr === "섞어" ? TRS[i % 4] : s.tr;
   const out = mk(), o = out.getContext("2d");
@@ -2048,7 +2060,7 @@ function makeRenderer(s, list, n, fade, total) {
     const x = cv.getContext("2d"), t = k / Math.max(1, n[i] - 1), mv = motion(i);
     let zm = 1, ox = 0;
     if (mv === "확대") zm = 1 + 0.07 * t; else if (mv === "축소") zm = 1.07 - 0.07 * t; else if (mv === "이동") { zm = 1.08; ox = (t - .5) * (W - W / zm) * 0.95; }
-    const zp = isPhoto(i) && !isVideo(i) && list[i - 1].zp;
+    const zp = isPhoto(i) && !isVideo(i) && list[i - T0].zp;
     const shb = isPhoto(i) && layout(i).sh ? layout(i).clip : null;   // 쇼츠형: 사진 칸 안에서만 움직임
     if (shb) { x.globalAlpha = 1; x.drawImage(base(i), 0, 0); x.save(); x.beginPath(); x.rect(shb.x, shb.y, shb.w, shb.h); x.clip(); }
     if (zp && zp.m !== "끔") {                      // 🔍 찍은 곳으로 다가가기 / 멀어지기
@@ -2061,7 +2073,7 @@ function makeRenderer(s, list, n, fade, total) {
     x.globalAlpha = 1; x.drawImage(base(i), (W - cw) / 2 + ox, (H - ch) / 2, cw, ch, 0, 0, W, H);
     }
     if (shb) x.restore();
-    if (i === 0 && TFX) {                           // 제목 나타나기
+    if (i === 0 && T0 && TFX) {                           // 제목 나타나기
       const tt = k / FPS, mid = base(0).tmid || H / 2;
       if (TFX === "타자") titleText(x, s, Math.floor(Math.max(0, tt - 0.25) * 11));
       else { const tl = get("0t", () => { const c = mk(); TH = THEMES[s.theme] || THEMES["기본"]; titleText(c.getContext("2d"), s); return c; });
@@ -2071,9 +2083,9 @@ function makeRenderer(s, list, n, fade, total) {
         else if (TFX === "흐릿하게") { const e2 = clamp((tt - 0.1) / 0.9, 0, 1); x.globalAlpha = e2; x.filter = `blur(${Math.round((1 - e2) * 24)}px)`; }
         x.drawImage(tl, 0, 0); x.restore(); }
     }
-    if (isVideo(i)) { const p = list[i - 1]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - 1, layout(i), p.v); }
+    if (isVideo(i)) { const p = list[i - T0]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - T0, layout(i), p.v); }
     if (isPhoto(i)) x.drawImage(overL(i), 0, 0);
-    if (isPhoto(i) && list[i - 1].cap) {
+    if (isPhoto(i) && list[i - T0].cap) {
       const c = capL(i), T = Math.round(FPS * 0.5);
       if (s.capfx === "그대로") x.drawImage(c, 0, 0);
       else if (s.capfx === "올라오기") { const e = ease(Math.min(1, k / T)); x.globalAlpha = e; x.drawImage(c, 0, (1 - e) * 70); x.globalAlpha = 1; }
@@ -2083,7 +2095,7 @@ function makeRenderer(s, list, n, fade, total) {
           x.save(); x.beginPath(); x.rect(0, y0, W, c.lh); x.clip(); x.globalAlpha = e; x.drawImage(c, (1 - e) * -40, 0); x.restore(); });
       }
     }
-    if (isPhoto(i)) { const p = list[i - 1];
+    if (isPhoto(i)) { const p = list[i - T0];
       if (p.subs?.length) { const tc = p.subsFrom === "voice" ? k / FPS - VDELAY : p.start + Math.min(k / FPS * (p.speed || 1), p.use);
         const u = p.subs.find(q => tc >= q.a && tc < q.b + 0.15); if (u && u.text.trim()) drawSub(x, u.text.trim()); } }
     return cv;
@@ -2120,12 +2132,12 @@ function makeRenderer(s, list, n, fade, total) {
   return { draw, out, S };
 }
 async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1, FAST = false) {
-  const { n, fade, total } = plan(s, list), dur = total / FPS;
+  const { n, fade, total, T0 } = plan(s, list), dur = total / FPS;
   const OW = FAST ? Math.round(W / 2 / 2) * 2 : W, OH = FAST ? Math.round(H / 2 / 2) * 2 : H, STEP = FAST ? 2 : 1;
   const small = FAST ? Object.assign(document.createElement("canvas"), { width: OW, height: OH }) : null, sx = small && small.getContext("2d");
   if (sx) { sx.imageSmoothingEnabled = true; sx.imageSmoothingQuality = "medium"; }
   setP(Math.round(p0), 0);
-  const pcm = asel0 ? await mixAudio(mfile, list, n, fade, dur, asel0.sr, mfile && mfile === music ? Number(s.mst) || 0 : 0) : null, asel = pcm ? asel0 : null;
+  const pcm = asel0 ? await mixAudio(mfile, list, n, fade, dur, asel0.sr, mfile && mfile === music ? Number(s.mst) || 0 : 0, T0) : null, asel = pcm ? asel0 : null;
   const muxer = new Mp4Muxer.Muxer({
     target: new Mp4Muxer.ArrayBufferTarget(), fastStart: "in-memory", firstTimestampBehavior: "offset",
     video: { codec: vsel.mux, width: OW, height: OH, frameRate: FPS },
