@@ -713,7 +713,7 @@ const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("o
 const KEYS = { parts: "s-parts", fmt: "s-fmt", rib: "s-rib", pst: "s-pst", title: "s-title", sub: "s-sub", top: "s-top", end: "s-end", end2: "s-end2", end3: "s-end3", quote: "s-quote", mst: "s-mst", beat: "s-beat", theme: "s-theme", per: "s-per", fs: "s-fs", font: "s-font", stk: "s-stk", stkp: "s-stkp", tr: "s-tr", mv: "s-mv", flt: "s-flt", capfx: "s-capfx", tfx: "s-tfx", cpos: "s-cpos", pfx: "s-pfx", capst: "s-capst", bar: "s-bar", wm: "s-wm", logo: "s-logo", logosz: "s-logosz", tcol: "s-tcol", hcol: "s-hcol", ccol: "s-ccol" };
 const SOLO = /^\/my(\.html)?\/?$/.test(location.pathname) || /[?&]solo\b/.test(location.search);   // 🙂 개인용 전용 링크 (/my): 교회용 없음
 let MODE = SOLO || localStorage.getItem("cc-mode") === "개인" ? "개인" : "교회";
-if (SOLO) { document.body.classList.add("solo"); document.title = "쇼츠·동영상 만들기"; const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "my.webmanifest"; }
+if (SOLO) { document.body.classList.add("solo"); document.title = "쇼츠·동영상 만들기"; document.querySelectorAll('a[href^="/shorts-help"]').forEach(x => x.href = "/shorts-help?solo"); const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = "my.webmanifest"; }
 const SETKEY = () => MODE === "개인" ? "cc-shorts-set-me" : "cc-shorts-set";
 const LOGOKEY = () => MODE === "개인" ? "cc-logo-me" : "cc-logo";
 document.body.classList.toggle("me", MODE === "개인");
