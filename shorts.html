@@ -103,7 +103,13 @@ body.me .modeban{display:flex}
 @media(max-width:600px){#qw .qf2{flex-wrap:wrap}#qGo{flex-basis:100%!important;order:-1}body.qopen .toast{bottom:150px}#qw .qs > b small{display:none}#qSty{grid-template-columns:1fr 1fr}#qw{padding:0}#qw .qbox{max-height:100vh;height:100%;border-radius:0}}
 #qw .qft{display:flex;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fff}
 #qw .qft button{flex:1;justify-content:center;padding:13px}
-#qCaps .qc{display:grid;grid-template-columns:52px 22px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}
+#tapm{position:fixed;inset:0;z-index:10000;background:rgba(10,14,28,.72);display:none;align-items:center;justify-content:center;padding:14px}#tapm.on{display:flex}
+#tapm .tbox{background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:96vh;overflow:auto;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}
+#tapm .thd{display:flex;justify-content:space-between;align-items:center}#tapm .tvw{position:relative;background:#000;border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+#tapm video{max-height:52vh;max-width:100%;display:block}#tapm .tcap{position:absolute;left:8px;right:8px;bottom:14px;text-align:center;color:#fff;font-weight:800;font-size:19px;text-shadow:0 2px 6px #000,0 0 2px #000}
+#tapm .tinfo{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink)}#tapm .tgo{background:var(--red);color:#fff;border:0;font-size:20px;font-weight:800;padding:16px;border-radius:14px;justify-content:center}
+#tapm .tft{display:flex;gap:8px}#tapm .tft button{flex:1;justify-content:center}#tapm .tok:not([disabled]){background:var(--navy);color:#fff}
+#qCaps .qc{display:grid;grid-template-columns:52px 22px minmax(0,1fr);gap:8px;align-items:center;margin-top:6px}#qCaps .qtap{grid-column:3;justify-self:start;font-size:13px;padding:6px 12px;border-radius:999px}
 #qCaps img{width:52px;height:52px;object-fit:cover;border-radius:8px}
 #qCaps span{font-weight:800;color:var(--muted);text-align:center}
 #qCaps input{padding:8px 10px}
@@ -919,6 +925,7 @@ function auxUI(li, p, i) {
   b(p.cy != null || p.zp || (p.csz && p.csz !== 1) ? "✋ 자막·확대 ✔" : "✋ 자막 옮기기·확대할 곳", "자막을 끌어서 옮기고 크기를 바꾸거나, 사진에서 확대해 들어갈 곳을 찍습니다", () => openPos(p, i), "adv" + (p.cy != null || p.zp ? " on" : ""));
   const canAsr = p.voice || (p.kind === "video");
   if (canAsr) b(p.subs?.length ? "🎤 말 자막 다시 만들기" : "🎤 말 → 자막 자동", "영상 속 말소리나 녹음한 목소리를 듣고 자막을 자동으로 만듭니다 (이 컴퓨터 안에서만)", () => autoSubs(p, li), p.subs?.length ? "" : "");
+  if (p.kind === "video" && p.subs?.length >= 2 && p.subsFrom !== "voice") b("▶ 보면서 자막 맞추기", "동영상을 보면서 다음 자막이 나올 때 버튼을 눌러 시간을 맞춥니다", () => tapTime(p));
   if (canAsr) b("➕ 시간별 자막 줄", "동영상의 원하는 시간에 자막을 한 줄씩 직접 넣습니다", () => addSubLine(p));
   if (p.subs?.length) {
     sb.hidden = false; const base = p.subsFrom === "voice" ? 0 : (p.start || 0);
@@ -928,7 +935,7 @@ function auxUI(li, p, i) {
       const r = document.createElement("div"); r.className = "sl";
       r.innerHTML = `<span class="tt"><input type="number" class="ta" step="0.5" min="0"> ~ <input type="number" class="tb" step="0.5" min="0"> 초</span><input type="text" class="tx" placeholder="이 시간에 나올 자막"><button title="이 줄 빼기">✕</button>`;
       const ta = r.querySelector(".ta"), tb = r.querySelector(".tb"); ta.value = (u.a - base).toFixed(1); tb.value = (u.b - base).toFixed(1);
-      const tfix = () => { const a = Math.max(0, Number(ta.value) || 0), b2 = Math.max(a + 0.5, Number(tb.value) || a + 2); u.a = base + a; u.b = base + b2; p.subs.sort((x, y) => x.a - y.a); renderList(); changed(); };
+      const tfix = () => { p.subsEven = false; const a = Math.max(0, Number(ta.value) || 0), b2 = Math.max(a + 0.5, Number(tb.value) || a + 2); u.a = base + a; u.b = base + b2; p.subs.sort((x, y) => x.a - y.a); renderList(); changed(); };
       ta.onchange = tfix; tb.onchange = tfix;
       const inp = r.querySelector(".tx"); inp.value = u.text; inp.oninput = () => { u.text = inp.value; changed(); };
       r.querySelector("button").onclick = () => { p.subs.splice(j, 1); renderList(); changed(); };
@@ -997,18 +1004,70 @@ async function autoSubs(p, li) {
       .filter(u => u.text && !/^[\s.。,…!?]*$/.test(u.text));
     subs = subs.flatMap(u => splitSub(u)).map(u => ({ a: base + u.a, b: base + Math.max(u.a + 0.6, u.b), text: u.text }));
     if (!subs.length) { toast("알아들을 수 있는 말소리가 없습니다"); return; }
-    p.subs = subs; p.subsFrom = src; renderList(); changed();
+    p.subs = subs; p.subsFrom = src; p.subsEven = false; renderList(); changed();
     toast(`말 자막 ${subs.length}줄을 만들었습니다 · 틀린 글자는 고쳐 주세요`);
   } catch (e) {
     console.error(e); toast("자막을 만들지 못했습니다: " + (e.message || e).toString().slice(0, 80) + " · 인터넷 연결(처음 한 번)과 크롬 최신 버전을 확인해 주세요");
   } finally { asrBusy = false; st.remove(); ax.querySelectorAll("button").forEach(x => x.disabled = false); }
+}
+async function tapTime(p) {                       // ▶ 보면서 누르기: 재생하며 '다음 자막'을 누른 순간으로 시간 맞춤
+  const lines = p.subs.map(u => u.text), a0 = p.start || 0, end = a0 + (p.use || 5);
+  let m = $("tapm");
+  if (!m) { m = document.createElement("div"); m.id = "tapm";
+    m.innerHTML = `<div class="tbox"><div class="thd"><b>▶ 보면서 자막 맞추기</b><button type="button" class="tx">✕ 닫기</button></div>
+      <div class="tvw"><video playsinline></video><div class="tcap"></div></div>
+      <p class="tinfo"></p><button type="button" class="tgo">▶ 시작</button>
+      <div class="tft"><button type="button" class="trs">↺ 처음부터</button><button type="button" class="tok" disabled>✔ 이대로 저장</button></div></div>`;
+    document.body.appendChild(m); }
+  const v = m.querySelector("video"), cap = m.querySelector(".tcap"), info = m.querySelector(".tinfo"), go = m.querySelector(".tgo"), ok = m.querySelector(".tok");
+  const url = URL.createObjectURL(p.file); v.src = url; v.muted = false; v.playbackRate = 1;
+  let starts = [], k = 0, run = false, raf = 0;
+  const show = () => { cap.textContent = run ? lines[k] : ""; };
+  const label = () => {
+    if (!run && !starts.length) { info.innerHTML = `자막 ${lines.length}줄 · <b>▶ 시작</b>을 누르면 동영상이 나옵니다.<br>다음 자막이 나와야 할 장면에서 <b>아래 큰 버튼</b>(또는 스페이스바)을 누르세요.`; go.textContent = "▶ 시작"; return; }
+    if (run) { info.innerHTML = `지금 자막 <b>${k + 1}/${lines.length}</b>${k + 1 < lines.length ? ` · 다음: “${lines[k + 1]}”` : " · 마지막 자막입니다"}`; go.textContent = k + 1 < lines.length ? "다음 자막 ▶" : "■ 여기서 끝"; return; }
+    info.innerHTML = `✅ 시간을 다 맞췄습니다. <b>✔ 이대로 저장</b>을 누르세요. 다시 하려면 ↺ 처음부터.`; go.textContent = "▶ 다시 보기";
+  };
+  const stopAt = t => { run = false; cancelAnimationFrame(raf); v.pause(); starts.push(t); show(); label(); ok.disabled = false; };
+  const tick = () => { if (!run) return; if (v.currentTime >= end - 0.03 || v.ended) return stopAt(Math.min(end, v.currentTime)); raf = requestAnimationFrame(tick); };
+  const reset = () => { run = false; cancelAnimationFrame(raf); v.pause(); starts = []; k = 0; ok.disabled = true; v.currentTime = a0; show(); label(); };
+  go.onclick = async () => {
+    if (!run && starts.length > lines.length) { reset(); }
+    if (!run) { starts = [a0]; k = 0; v.currentTime = a0; await seekV(v, a0); run = true; show(); label(); try { await v.play(); } catch {} raf = requestAnimationFrame(tick); return; }
+    const t = Math.min(end, Math.max(starts[starts.length - 1] + 0.3, v.currentTime));
+    if (k + 1 < lines.length) { starts.push(t); k++; show(); label(); } else stopAt(t);
+  };
+  const key = e => { if (e.code === "Space" && m.classList.contains("on")) { e.preventDefault(); go.click(); } };
+  const close = () => { run = false; cancelAnimationFrame(raf); v.pause(); v.removeAttribute("src"); URL.revokeObjectURL(url); m.classList.remove("on"); document.removeEventListener("keydown", key); };
+  m.querySelector(".trs").onclick = reset;
+  m.querySelector(".tx").onclick = close;
+  ok.onclick = () => {
+    const st = starts.slice(0, lines.length), fin = starts[lines.length] ?? end;
+    while (st.length < lines.length) st.push(Math.min(fin, st[st.length - 1] + 0.5));
+    p.subs = lines.map((t, i) => ({ a: st[i], b: Math.max(st[i] + 0.3, (i + 1 < lines.length ? st[i + 1] : fin) - 0.12), text: t }));
+    p.subsEven = false; p.subsFrom = "video"; close(); renderList(); changed(); toast("자막 시간을 맞췄습니다 · ▶ 미리 재생으로 확인해 보세요");
+  };
+  document.addEventListener("keydown", key);
+  m.classList.add("on"); reset();
+  await new Promise(r => { if (v.readyState >= 1) r(); else v.onloadedmetadata = r; setTimeout(r, 3000); }); v.currentTime = a0;
+}
+function setVideoLines(p, txt, ask = false) {     // 동영상 자막: 한 줄 = 그대로 내내 / 여러 줄 = 시간을 똑같이 나눠 차례로
+  const lines = (txt || "").split(/\n/).map(t => t.trim()).filter(Boolean);
+  p.capRaw = txt;
+  if (lines.length <= 1) { p.cap = lines[0] || ""; if (p.subsEven) { p.subs = null; p.subsEven = false; p.subsFrom = ""; } return; }
+  if (p.subs?.length && !p.subsEven) {             // 말소리·직접 넣은 시간별 자막이 이미 있으면 물어보고 바꿈
+    if (!ask) return;
+    if (!confirm("이 동영상에는 이미 시간별 자막(말소리 또는 직접 넣은 것)이 있습니다.\n\n지금 쓴 여러 줄로 바꿀까요?\n[확인] 바꾸기   [취소] 그대로 두기")) return;
+  }
+  const a0 = p.start || 0, d = (p.use || 5) / lines.length;
+  p.cap = ""; p.subs = lines.map((t, i) => ({ a: a0 + i * d, b: a0 + (i + 1) * d - 0.12, text: t })); p.subsFrom = "video"; p.subsEven = true;
 }
 function addSubLine(p) {                         // ➕ 동영상에 시간별 자막 한 줄 직접 넣기
   if (!p.subs) { p.subs = []; p.subsFrom = p.kind === "video" ? "video" : "voice"; }
   const base = p.subsFrom === "voice" ? 0 : (p.start || 0), end = base + (p.subsFrom === "voice" ? (p.vlen || 60) : (p.use || 5));
   const last = p.subs[p.subs.length - 1], a = last ? last.b : base;
   if (a >= end - 0.3) return toast("동영상 끝까지 자막이 있습니다 · 앞 줄의 끝 시간을 줄여 주세요");
-  p.subs.push({ a, b: Math.min(end, a + 3), text: "" }); renderList(); changed();
+  p.subsEven = false; p.subs.push({ a, b: Math.min(end, a + 3), text: "" }); renderList(); changed();
   const i = photos.indexOf(p), li = $("plist").children[i]; const ins = li?.querySelectorAll(".subs .tx"); if (ins?.length) ins[ins.length - 1].focus();
 }
 function splitSub(u) {                           // 긴 문장은 화면에 보기 좋게 나눔 (글자 수 비율로 시간 배분)
@@ -1167,18 +1226,19 @@ function renderList() {
   photos.forEach((p, i) => {
     const li = document.createElement("li");
     li.innerHTML = `<span class="no">${i + 1}</span><img src="${p.kind === "video" ? p.thumb : p.url}" alt=""${p.kind === "video" ? ' class="vth" title="눌러서 미리보기"' : ""}>
-      <div><input type="text" placeholder="자막 (없으면 비워 두세요)" value=""><div class="nm"></div>${p.kind === "video" ? `<div class="vopt">🎬 동영상 ${p.vdur.toFixed(1)}초 · <label>시작 <input type="number" class="vs" min="0" step="0.5"> 초부터</label> <label><input type="number" class="vu" min="1" step="0.5"> 초 사용</label> <label>원래 소리 <select class="vsnd"><option value="1">🔊 크게</option><option value="0.6">🔉 보통</option><option value="0.3">🔈 작게</option><option value="0">🔇 없음</option></select></label> <label class="adv">속도 <select class="vsp"><option value="0.5">0.5배 슬로</option><option value="0.75">0.75배</option><option value="1">보통</option><option value="1.5">1.5배</option><option value="2">2배 빠르게</option></select></label> <button class="vpv" title="재생하면서 시작·끝 지점 잡기">▶ 미리보기</button> <button class="vsplit adv" title="같은 영상을 아래에 하나 더 (다음 장면용)">✂️ 장면 나누기</button> <span class="vlen"></span></div>` : ""}<div class="aux"><button class="cpos adv" title="자막 위치 (누를 때마다 바뀜)"></button></div><div class="subs" hidden></div></div>
+      <div>${p.kind === "video" ? `<textarea class="capta" rows="2" placeholder="자막 · 한 줄에 하나씩 쓰면 동영상 시간에 맞춰 차례로 바뀝니다 (Enter로 줄 바꿈)"></textarea>` : `<input type="text" placeholder="자막 (없으면 비워 두세요)" value="">`}<div class="nm"></div>${p.kind === "video" ? `<div class="vopt">🎬 동영상 ${p.vdur.toFixed(1)}초 · <label>시작 <input type="number" class="vs" min="0" step="0.5"> 초부터</label> <label><input type="number" class="vu" min="1" step="0.5"> 초 사용</label> <label>원래 소리 <select class="vsnd"><option value="1">🔊 크게</option><option value="0.6">🔉 보통</option><option value="0.3">🔈 작게</option><option value="0">🔇 없음</option></select></label> <label class="adv">속도 <select class="vsp"><option value="0.5">0.5배 슬로</option><option value="0.75">0.75배</option><option value="1">보통</option><option value="1.5">1.5배</option><option value="2">2배 빠르게</option></select></label> <button class="vpv" title="재생하면서 시작·끝 지점 잡기">▶ 미리보기</button> <button class="vsplit adv" title="같은 영상을 아래에 하나 더 (다음 장면용)">✂️ 장면 나누기</button> <span class="vlen"></span></div>` : ""}<div class="aux"><button class="cpos adv" title="자막 위치 (누를 때마다 바뀜)"></button></div><div class="subs" hidden></div></div>
       <div class="ops"><button title="위로">▲</button><button title="아래로">▼</button><button title="빼기">✕</button></div>`;
-    const inp = li.querySelector("input"); inp.value = p.cap;
+    const inp = li.querySelector(".capta, input"); inp.value = p.kind === "video" ? (p.capRaw ?? p.cap ?? "") : p.cap;
     li.querySelector(".nm").textContent = p.file.name + (p.faces ? (p.faces.length ? ` · 🙂 얼굴 ${p.faces.length}명 찾음` : " · 얼굴 없음") : FACE.off ? "" : " · 얼굴 찾는 중…");
     const cb = li.querySelector(".cpos"), CP = { "": "📍 자막 기본", "아래": "⬇ 자막 아래", "위": "⬆ 자막 위", "가운데": "↕ 자막 가운데" };
     cb.textContent = CP[p.cpos || ""];
     cb.onclick = () => { p.cpos = { "": "아래", "아래": "위", "위": "가운데", "가운데": "" }[p.cpos || ""]; renderList(); changed(); };
-    inp.oninput = () => { p.cap = inp.value; changed(); };
+    inp.oninput = () => { if (p.kind === "video") setVideoLines(p, inp.value); else p.cap = inp.value; changed(); };
+    if (p.kind === "video") inp.onchange = () => { setVideoLines(p, inp.value, true); renderList(); changed(); };
     if (p.kind === "video") {
       const vs = li.querySelector(".vs"), vu = li.querySelector(".vu"), sn = li.querySelector(".vsnd");
       vs.value = p.start; vu.value = p.use; vs.max = Math.max(0, p.vdur - 1); vu.max = p.vdur; sn.value = p.sound ? String(p.vol ?? 1) : "0";
-      const fix = () => { p.start = clamp(Number(vs.value) || 0, 0, Math.max(0, p.vdur - 1)); p.use = clamp(Number(vu.value) || 1, 1, Math.max(1, p.vdur - p.start)); changed(); };
+      const fix = () => { p.start = clamp(Number(vs.value) || 0, 0, Math.max(0, p.vdur - 1)); p.use = clamp(Number(vu.value) || 1, 1, Math.max(1, p.vdur - p.start)); if (p.subsEven) { setVideoLines(p, p.capRaw || ""); renderList(); } changed(); };
       vs.onchange = () => { fix(); vs.value = p.start; vu.value = p.use; }; vu.onchange = () => { fix(); vu.value = p.use; };
       sn.onchange = () => { const v = Number(sn.value); p.sound = v > 0; if (v > 0) p.vol = v; changed(); };
       const sp = li.querySelector(".vsp"), vl = li.querySelector(".vlen"), showLen = () => { vl.textContent = `→ 쇼츠에서 ${(p.use / (p.speed || 1)).toFixed(1)}초`; };
@@ -2169,8 +2229,8 @@ const WDB = { db: null, open() { return this.db || (this.db = new Promise((ok, n
   async put(v) { const db = await this.open(); return new Promise((ok, no) => { const t = db.transaction("work", "readwrite"); t.objectStore("work").put(v, "cur"); t.oncomplete = ok; t.onerror = () => no(t.error); }); },
   async get() { const db = await this.open(); return new Promise(ok => { const r = db.transaction("work").objectStore("work").get("cur"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); }); } };
 let saveT, loading = true;
-const pMeta = p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound, vol: p.vol ?? 1, speed: p.speed, voice: p.voice || null, vlen: p.vlen || 0, subs: p.subs || null, subsFrom: p.subsFrom || "", cy: p.cy ?? null, csz: p.csz || 1, zp: p.zp || null });
-const pExtra = (o, it) => Object.assign(o, { voice: it.voice || null, vlen: it.vlen || 0, subs: it.subs || null, subsFrom: it.subsFrom || "", cy: it.cy ?? null, csz: it.csz || 1, zp: it.zp || null });
+const pMeta = p => ({ file: p.file, cap: p.cap, cpos: p.cpos, faces: p.faces, kind: p.kind, use: p.use, start: p.start, sound: p.sound, vol: p.vol ?? 1, speed: p.speed, voice: p.voice || null, vlen: p.vlen || 0, subs: p.subs || null, subsFrom: p.subsFrom || "", subsEven: !!p.subsEven, capRaw: p.capRaw ?? null, cy: p.cy ?? null, csz: p.csz || 1, zp: p.zp || null });
+const pExtra = (o, it) => Object.assign(o, { voice: it.voice || null, vlen: it.vlen || 0, subs: it.subs || null, subsFrom: it.subsFrom || "", subsEven: !!it.subsEven, capRaw: it.capRaw ?? null, cy: it.cy ?? null, csz: it.csz || 1, zp: it.zp || null });
 function saveSoon() { if (loading) return; clearTimeout(saveT); saveT = setTimeout(saveWork, 600); }
 async function saveWork() {
   try {
@@ -2376,6 +2436,15 @@ function autoFrom(txt) {
   const quote = [...rest.join(" ").split(/(?<=[.!?。])\s+/)].reverse().map(s => s.trim()).find(s => s.length >= 15 && s.length <= 80 && /감사|기도|사랑|은혜|함께|소망|축복|행복|고마|기억/.test(s)) || "";
   return { title, sub, sents, quote };
 }
+function spreadV(sents, list) {                  // 문장 나누기: 사진은 한 줄, 동영상은 길이에 맞춰 여러 줄 (한 줄에 3초쯤)
+  const n = list.length, m = sents.length;
+  if (m <= n || !list.some(p => p.kind === "video")) return spread(sents, n).map(t => t ? [t] : []);
+  const cnt = list.map(() => 1), cap = list.map(p => p.kind === "video" ? Math.max(1, Math.floor((p.use || 5) / 3)) : 1);
+  let extra = m - n;
+  while (extra > 0) { let best = -1, br = -1; list.forEach((p, i) => { if (cnt[i] < cap[i]) { const r = (p.use || 5) / cnt[i]; if (r > br) { br = r; best = i; } } }); if (best < 0) break; cnt[best]++; extra--; }
+  const tot = cnt.reduce((a, x) => a + x, 0), pick = tot >= m ? sents : spread(sents, tot);
+  let k = 0; return cnt.map(c => pick.slice(k, k += c));
+}
 function spread(sents, n) {
   const out = Array(n).fill(""), m = sents.length; if (!m) return out;
   if (m >= n) { for (let i = 0; i < n; i++) out[i] = sents[Math.floor(i * m / n)]; }
@@ -2432,9 +2501,17 @@ function parseReply(t) {
   const caps = () => {
     const box = $("qCaps"); box.innerHTML = "";
     photos.forEach((p, i) => { const r = document.createElement("div"); r.className = "qc";
-      r.innerHTML = `<img alt=""><span>${i + 1}</span><input type="text" placeholder="${p.kind === "video" ? "동영상 전체에 나올 자막 (시간별 자막은 아래 🎤 또는 1번 칸 ➕)" : "자막 (없으면 비워 두세요)"}">`;
+      r.innerHTML = `<img alt=""><span>${i + 1}</span>${p.kind === "video" ? `<textarea rows="3" placeholder="🎬 동영상 자막 · 한 줄에 하나씩 쓰세요&#10;시간은 자동으로 똑같이 나눠 차례로 나옵니다"></textarea>` : `<input type="text" placeholder="자막 (없으면 비워 두세요)">`}`;
       r.querySelector("img").src = p.kind === "video" ? p.thumb : p.url;
-      const inp = r.querySelector("input"); inp.value = p.cap || ""; inp.oninput = () => { p.cap = inp.value; changed(); };
+      const inp = r.querySelector("textarea, input"); inp.value = p.kind === "video" ? (p.capRaw ?? p.cap ?? "") : p.cap || "";
+      inp.oninput = () => { if (p.kind === "video") setVideoLines(p, inp.value); else p.cap = inp.value; changed(); };
+      if (p.kind === "video") {
+        const tb = document.createElement("button"); tb.type = "button"; tb.className = "qtap"; tb.textContent = "▶ 보면서 자막 시간 맞추기";
+        const upd = () => { tb.hidden = !(p.subs?.length >= 2 && p.subsFrom !== "voice"); }; upd();
+        tb.onclick = () => tapTime(p); r.appendChild(tb);
+        inp.onchange = () => { setVideoLines(p, inp.value, true); renderList(); changed(); asrInfo(); upd(); };
+        inp.addEventListener("input", upd);
+      }
       box.appendChild(r); });
     ["s-title", "s-sub", "s-end"].forEach(id => $("q" + id).value = $(id).value);
   };
@@ -2451,8 +2528,8 @@ function parseReply(t) {
     if (!photos.length) return toast("사진·동영상을 먼저 골라 주세요");
     const a = autoFrom($("qOrig").value);
     if (a) {
-      const had = photos.filter(p => p.cap).length, all = !had || confirm(`이미 쓴 자막이 ${had}개 있습니다.\n원문으로 모두 다시 채울까요?\n(취소를 누르면 빈 칸만 채웁니다)`);
-      const cs = spread(a.sents, photos.length); photos.forEach((p, i) => { if (all || !p.cap) p.cap = cs[i]; });
+      const had = photos.filter(p => p.cap || p.capRaw).length, all = !had || confirm(`이미 쓴 자막이 ${had}개 있습니다.\n원문으로 모두 다시 채울까요?\n(취소를 누르면 빈 칸만 채웁니다)`);
+      const cs = spreadV(a.sents, photos); photos.forEach((p, i) => { if (all || !(p.cap || p.capRaw)) { if (p.kind === "video") setVideoLines(p, cs[i].join("\n"), true); else p.cap = cs[i][0] || ""; } });
       $("qPrevTitle").dataset.v = $("s-title").value; setV("s-title", a.title); if (a.sub) setV("s-sub", a.sub);
       if (a.quote && !$("s-quote").value.trim()) setV("s-quote", a.quote);
       ytEdited = false; toast(a.sents.length ? "원문으로 제목과 자막을 채웠습니다 · 확인하고 고쳐 주세요" : "원문이 짧아 자막은 비워 두었습니다");
