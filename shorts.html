@@ -745,7 +745,7 @@ const PRESETS = {
   pet:  Object.assign({}, PRESETS_ME.pet, { end2: "동래언약교회" }),
 };
 function getS() { const s = {}; if (!$("s-fmt").value) $("s-fmt").value = "세로"; if (!$("s-rib").value) $("s-rib").value = "유리"; if (!$("s-pst").value) $("s-pst").value = "모던"; if (!$("s-intro").value) $("s-intro").value = "넣기"; if (!$("s-outro").value) $("s-outro").value = "넣기"; if (!$("s-fs").value) $("s-fs").value = "크게"; if (!$("s-font").value) $("s-font").value = "자동"; for (const k in KEYS) s[k] = $(KEYS[k]).value.trim(); s.per = Math.max(1.5, Math.min(10, Number(s.per) || 3)); setFmt(s.fmt); FS = { "보통": 1, "크게": 1.3, "아주": 1.55 }[s.fs] || 1.3; FAM = FONTS[s.font] || null; S_CPOS = s.cpos || "자동"; UCOL.t = colv(s.tcol); UCOL.h = s.hcol === "같게" ? "같게" : colv(s.hcol); UCOL.c = colv(s.ccol); return s; }
-function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; }
+function setS(s) { for (const k in KEYS) if (s[k] !== undefined) $(KEYS[k]).value = s[k]; if (s.intro !== undefined || s.outro !== undefined) markIE(); }
 setS(Object.assign({}, MODE === "개인" ? ME_BASE : PRESETS.nl, JSON.parse(localStorage.getItem(SETKEY()) || "{}")));
 const STYLES = {
   "쇼츠꽉": { tfx: "올라오기", theme: "모노", font: "굵은제목", rib: "없음", pst: "쇼츠꽉", stk: "없음", stkp: "표지끝", tr: "밀기", mv: "번갈아", flt: "선명", capfx: "올라오기", bar: "없음", wm: "없음", pfx: "없음", capst: "기본" },
@@ -875,6 +875,18 @@ async function loadVideo(f, it = {}) {              // 동영상: 첫 장면을 
   const c = document.createElement("canvas"); c.width = 140; c.height = 140; const x = c.getContext("2d"); const k = Math.max(140 / bmp.width, 140 / bmp.height); x.drawImage(bmp, (140 - bmp.width * k) / 2, (140 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
   const use = it.use != null ? it.use : Math.round(Math.min(vdur, 15) * 10) / 10;
   return { file: f, kind: "video", v, url, thumb: c.toDataURL("image/jpeg", .7), bmp, vdur, use, start: it.start || 0, sound: it.sound !== false, vol: it.vol ?? 1, speed: it.speed || 1, cap: it.cap || "", cpos: it.cpos, faces: it.faces };
+}
+function vTainted(v) {                              // 휴대폰에서 동영상 그림을 읽을 수 없게 막혔는지 (보안 표시) 확인
+  try { const c = document.createElement("canvas"); c.width = c.height = 2; const x = c.getContext("2d"); x.drawImage(v, 0, 0, 2, 2); x.getImageData(0, 0, 1, 1); return false; } catch (e) { return e && e.name === "SecurityError"; }
+}
+async function fixTaint(list) {                     // 막힌 동영상은 새로 열어 다시 시도 · 그래도 안 되면 이름을 알려 줌
+  const bad = [];
+  for (const p of list) { if (p.kind !== "video" || !p.v) continue;
+    await seekV(p.v, p.start || 0); if (!vTainted(p.v)) continue;
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(p.file);
+    await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 15000); }); await seekV(v, p.start || 0);
+    if (!vTainted(v)) { try { p.v.src = ""; } catch {} p.v = v; } else bad.push(p); }
+  return bad;
 }
 async function isHevc(f) {                          // H.265(고효율) 동영상인지: 파일 앞·뒤에서 hvc1/hev1 표시 찾기
   try { for (const [a, b] of [[0, 3e6], [Math.max(0, f.size - 6e6), f.size]]) {
@@ -2200,6 +2212,9 @@ $("go").onclick = async () => {
   for (const d of designs) { FAM = FONTS[d.s.font] || null; await loadFont(d.s, photos); }
   const vsel = await pickVideo();
   if (!vsel) { $("unsup").hidden = false; return; }
+  if (photos.some(p => p.kind === "video")) { toast("동영상 확인 중…"); const bad = await fixTaint(photos);
+    if (bad.length) return alert(`⚠️ 이 브라우저에서는 아래 동영상으로 쇼츠를 만들 수 없습니다.\n\n` + bad.map(p => "· " + p.file.name).join("\n") +
+      `\n\n휴대폰이 보안 때문에 이 동영상의 화면을 읽지 못하게 막았습니다. (갤럭시 HDR·고효율 동영상에서 주로 생깁니다)\n\n해결 방법\n1) 컴퓨터 크롬에서 만들기 (가장 확실)\n2) 갤럭시 갤러리에서 그 동영상 → 편집 → 아무것도 바꾸지 않고 ‘다른 파일로 저장’ 한 뒤 그 파일로 다시 고르기\n3) 다음 촬영부터 카메라 설정 → 고급 동영상 옵션에서 ‘HDR10+ 동영상’, ‘고효율 동영상’ 끄기\n\n이 동영상을 목록에서 빼면 나머지로는 만들 수 있습니다.`); }
   busy = true; $("go").disabled = true; $("out").hidden = true; $("prog").hidden = false;
   const setPB = (p, t) => { $("pbar").style.width = p + "%"; $("ptxt").textContent = t; };
   try {
@@ -2246,7 +2261,7 @@ $("go").onclick = async () => {
     histSave(FAST ? [] : results).catch(e => console.warn("기록 저장 실패", e));
     toast(FAST ? "미리보기가 완성됐습니다. 마음에 들면 ⚡를 끄고 고화질로 만드세요" : designs.length > 1 ? `${JOBS}개가 완성됐습니다. ▶ 보기로 비교해 보세요` : K > 1 ? `${K}편이 완성됐습니다. 편마다 ‘영상 저장’을 누르세요` : "영상이 완성됐습니다. ‘영상 저장’을 누르세요");
   } catch (e) {
-    console.error(e); setPB(0, "만들기 실패: " + (e.message || e) + " — 사진 수를 줄이거나 크롬으로 다시 해 보세요");
+    console.error(e); setPB(0, /tainted|SecurityError/i.test(String(e.message || e)) ? "만들기 실패: 휴대폰이 보안 때문에 동영상 화면을 읽지 못하게 막았습니다. 컴퓨터 크롬에서 만들거나, 그 동영상을 갤러리에서 ‘다른 파일로 저장’한 뒤 다시 골라 보세요" : "만들기 실패: " + (e.message || e) + " — 사진 수를 줄이거나 크롬으로 다시 해 보세요");
   } finally { busy = false; $("go").disabled = false; getS(); }
 };
 (async () => { if (!(await pickVideo())) $("unsup").hidden = false; })();
