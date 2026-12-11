@@ -865,6 +865,12 @@ let photos = [];   // {file, url, bmp, cap}
 const ACCEPT = /\.(jpe?g|png|webp|gif|bmp|avif)$/i, VACCEPT = /\.(mp4|mov|m4v|webm|3gp)$/i;
 const isVid = f => f.type.startsWith("video/") || VACCEPT.test(f.name);
 function seekV(v, t) { return new Promise(res => { if (Math.abs(v.currentTime - t) < 0.002 && v.readyState >= 2) return res(); const to = setTimeout(res, 3000); v.onseeked = () => { clearTimeout(to); res(); }; v.currentTime = t; }); }
+async function useV(p) {                            // 동영상은 그릴 때만 열고 (휴대폰 메모리·디코더 절약)
+  if (!p.v) { p.v = document.createElement("video"); p.v.muted = true; p.v.playsInline = true; p.v.preload = "auto"; }
+  if (p.v.getAttribute("src") && p.v.readyState >= 2) return p.v;
+  p.v.src = p.url; await new Promise(r => { p.v.onloadeddata = r; p.v.onerror = r; setTimeout(r, 15000); }); return p.v;
+}
+function dropV(p) { if (p && p.v && p.v.getAttribute("src")) { p.v.removeAttribute("src"); try { p.v.load(); } catch {} } }   // 다 쓴 동영상은 닫기
 async function loadVideo(f, it = {}) {              // 동영상: 첫 장면을 표지 그림으로, 길이 확인
   const url = URL.createObjectURL(f), v = document.createElement("video");
   v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
@@ -874,6 +880,7 @@ async function loadVideo(f, it = {}) {              // 동영상: 첫 장면을 
   const bmp = await createImageBitmap(v);
   const c = document.createElement("canvas"); c.width = 140; c.height = 140; const x = c.getContext("2d"); const k = Math.max(140 / bmp.width, 140 / bmp.height); x.drawImage(bmp, (140 - bmp.width * k) / 2, (140 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
   const use = it.use != null ? it.use : Math.round(Math.min(vdur, 15) * 10) / 10;
+  v.removeAttribute("src"); try { v.load(); } catch {}
   return { file: f, kind: "video", v, url, thumb: c.toDataURL("image/jpeg", .7), bmp, vdur, use, start: it.start || 0, sound: it.sound !== false, vol: it.vol ?? 1, speed: it.speed || 1, cap: it.cap || "", cpos: it.cpos, faces: it.faces };
 }
 function vTainted(v) {                              // 휴대폰에서 동영상 그림을 읽을 수 없게 막혔는지 (보안 표시) 확인
@@ -881,12 +888,17 @@ function vTainted(v) {                              // 휴대폰에서 동영상
 }
 async function fixTaint(list) {                     // 막힌 동영상은 새로 열어 다시 시도 · 그래도 안 되면 이름을 알려 줌
   const bad = [];
-  for (const p of list) { if (p.kind !== "video" || !p.v) continue;
-    await seekV(p.v, p.start || 0); if (!vTainted(p.v)) continue;
+  for (const p of list) { if (p.kind !== "video") continue;
+    await useV(p); await seekV(p.v, p.start || 0); const tv = vTainted(p.v); dropV(p); if (!tv) continue;
     const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(p.file);
     await new Promise(r => { v.onloadeddata = r; v.onerror = r; setTimeout(r, 15000); }); await seekV(v, p.start || 0);
-    if (!vTainted(v)) { try { p.v.src = ""; } catch {} p.v = v; } else bad.push(p); }
+    const ok = !vTainted(v); v.removeAttribute("src"); try { v.load(); } catch {} if (!ok) bad.push(p); }
   return bad;
+}
+async function photoBmp(f) {                       // 큰 사진(5천만 화소 등)은 영상에 필요한 크기로 줄여 메모리 절약 (휴대폰이 멈추지 않게)
+  const bm = await createImageBitmap(f, { imageOrientation: "from-image" }), M = 2560, k = M / Math.max(bm.width, bm.height);
+  if (k >= 1) return bm;
+  try { const sm = await createImageBitmap(bm, { resizeWidth: Math.round(bm.width * k), resizeHeight: Math.round(bm.height * k), resizeQuality: "high" }); bm.close?.(); return sm; } catch { return bm; }
 }
 async function isHevc(f) {                          // H.265(고효율) 동영상인지: 파일 앞·뒤에서 hvc1/hev1 표시 찾기
   try { for (const [a, b] of [[0, 3e6], [Math.max(0, f.size - 6e6), f.size]]) {
@@ -903,7 +915,7 @@ async function addFiles(list) {
     if (heic.includes(f)) { bad++; continue; }
     if (isVid(f)) { try { photos.push(await loadVideo(f)); } catch { if (await isHevc(f)) hevc.push(f.name); else bad++; } continue; }
     try {
-      const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+      const bmp = await photoBmp(f);
       photos.push({ file: f, url: URL.createObjectURL(f), bmp, cap: "" });
     } catch { bad++; }
   }
@@ -1188,7 +1200,7 @@ async function openPlay() {
     t0 = ac.currentTime; playing = true; pp.textContent = "⏸ 멈춤"; loop(); };
   pp.onclick = () => playing ? (off = now(), stop()) : play();
   sk.oninput = () => { const was = playing; if (playing) stop(); off = Number(sk.value) / FPS; paint(Number(sk.value)); if (was) play(); };
-  m.querySelector('[data-a="x"]').onclick = () => { closed = true; stop(); ac?.close?.(); m.classList.remove("on"); };
+  m.querySelector('[data-a="x"]').onclick = () => { closed = true; stop(); ac?.close?.(); m.classList.remove("on"); photos.forEach(dropV); };
   await paint(0);
   try {
     const mf = (K > 1 && partMusic[0]) || music, anyA = mf || list.some(p => (p.kind === "video" && p.sound) || p.voice);
@@ -1294,7 +1306,7 @@ function renderList() {
     const [up, dn, rm] = li.querySelectorAll(".ops button");
     up.onclick = () => { if (i) { [photos[i - 1], photos[i]] = [photos[i], photos[i - 1]]; renderList(); changed(); } };
     dn.onclick = () => { if (i < photos.length - 1) { [photos[i + 1], photos[i]] = [photos[i], photos[i + 1]]; renderList(); changed(); } };
-    rm.onclick = () => { URL.revokeObjectURL(p.url); p.bmp.close?.(); if (p.v) p.v.src = ""; photos.splice(i, 1); renderList(); changed(); };
+    rm.onclick = () => { URL.revokeObjectURL(p.url); p.bmp.close?.(); dropV(p); photos.splice(i, 1); renderList(); changed(); };
     ul.appendChild(li);
   });
   const nv = photos.filter(p => p.kind === "video").length;
@@ -2095,7 +2107,7 @@ function makeRenderer(s, list, n, fade, total) {
         else if (TFX === "흐릿하게") { const e2 = clamp((tt - 0.1) / 0.9, 0, 1); x.globalAlpha = e2; x.filter = `blur(${Math.round((1 - e2) * 24)}px)`; }
         x.drawImage(tl, 0, 0); x.restore(); }
     }
-    if (isVideo(i)) { const p = list[i - T0]; await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - T0, layout(i), p.v); }
+    if (isVideo(i)) { const p = list[i - T0]; await useV(p); await seekV(p.v, Math.min(p.start + Math.min(Math.min(k, n[i] - 1) / FPS * (p.speed || 1), p.use), p.vdur - 0.04)); photoImg(x, p, s, i - T0, layout(i), p.v); }
     if (isPhoto(i)) x.drawImage(overL(i), 0, 0);
     if (isPhoto(i) && list[i - T0].cap) {
       const c = capL(i), T = Math.round(FPS * 0.5);
@@ -2123,7 +2135,8 @@ function makeRenderer(s, list, n, fade, total) {
     if (s.wm === "표시" && s.end2) { o.save(); o.font = F(LAND() ? 30 : 34); o.textAlign = "left"; o.textBaseline = "top"; o.globalAlpha = .75; o.shadowColor = "rgba(0,0,0,.6)"; o.shadowBlur = 8; o.fillStyle = "#fff"; o.fillText("⛪ " + s.end2, 36, LAND() ? 30 : 40); o.restore(); }
   };
   const S = []; { let acc = 0; for (let i = 0; i < n.length; i++) { S.push(acc); acc += n[i] - fade; } }
-  const evict = i => { for (const key of [...cache.keys()]) { const j = parseInt(key, 10); if (j < i - 1 || j > i + 1) cache.delete(key); } };
+  const evict = i => { for (const key of [...cache.keys()]) { const j = parseInt(key, 10); if (j < i - 1 || j > i + 1) cache.delete(key); }
+    for (let j = 0; j < n.length; j++) if ((j < i - 1 || j > i + 1) && isVideo(j)) dropV(list[j - T0]); };   // 지금 장면 앞뒤 동영상만 열어 둠
   async function draw(f) {                          // f번째 그림을 out에 그림 (아무 순서로 불러도 됨)
     f = Math.max(0, Math.min(total - 1, f | 0));
     let i = 0; while (i + 1 < n.length && S[i + 1] <= f) i++;
@@ -2187,7 +2200,7 @@ async function buildOne(s, list, vsel, asel0, mfile, setP, p0, p1, FAST = false)
     if (err) throw err;
   }
   muxer.finalize();
-  return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), dur };
+  list.forEach(dropV); return { blob: new Blob([muxer.target.buffer], { type: "video/mp4" }), dur };
 }
 let outUrls = [];
 // 여러 디자인 비교: '지금 설정' + 한 번에 스타일들
@@ -2232,7 +2245,7 @@ $("go").onclick = async () => {
       for (let k = 0; k < K; k++) {
         const sp = partSettings(d.s, k, K), label = [d.name, K > 1 ? `${k + 1}편` : ""].filter(Boolean).join(" · ");
         const mf = (K > 1 && partMusic[k]) || music;
-        const r = await buildOne(sp, groups[k], vsel, asel, mf, (p, pct) => setPB(p, `${FAST ? "⚡ 빠른 미리보기 · " : ""}${label ? label + " " : ""}만드는 중… ${pct}%` + (JOBS > 1 ? ` (${job + 1}/${JOBS})` : "")), job / JOBS * 100, (job + 1) / JOBS * 100, FAST);
+        photos.forEach(dropV); const r = await buildOne(sp, groups[k], vsel, asel, mf, (p, pct) => setPB(p, `${FAST ? "⚡ 빠른 미리보기 · " : ""}${label ? label + " " : ""}만드는 중… ${pct}%` + (JOBS > 1 ? ` (${job + 1}/${JOBS})` : "")), job / JOBS * 100, (job + 1) / JOBS * 100, FAST);
         job++;
         const thumb = await new Promise(res => titleCard(sp).toBlob(res, "image/jpeg", .9));
         const vu = URL.createObjectURL(r.blob), tu = URL.createObjectURL(thumb); outUrls.push(vu, tu);
@@ -2335,12 +2348,12 @@ async function renderHist() {
   }
   try { const e = await navigator.storage?.estimate?.(); if (e) $("hspace").textContent = `💽 이 컴퓨터에 쓴 공간 ${(e.usage / 1048576).toFixed(0)}MB / 쓸 수 있는 공간 약 ${(e.quota / 1073741824).toFixed(1)}GB · 오래된 기록은 30개가 넘으면 자동으로 지워집니다`; } catch {}
 }
-function clearPhotos() { photos.forEach(p => { URL.revokeObjectURL(p.url); p.bmp.close?.(); if (p.v) p.v.src = ""; }); photos = []; }
+function clearPhotos() { photos.forEach(p => { URL.revokeObjectURL(p.url); p.bmp.close?.(); dropV(p); }); photos = []; }
 async function applyWork(w) {
   clearPhotos();
   for (const it of w.photos || []) {
     if (it.kind === "video") { try { photos.push(pExtra(await loadVideo(it.file, it), it)); } catch {} continue; }
-    try { const bmp = await createImageBitmap(it.file, { imageOrientation: "from-image" }); photos.push(pExtra({ file: it.file, url: URL.createObjectURL(it.file), bmp, cap: it.cap || "", cpos: it.cpos, faces: it.faces }, it)); } catch {}
+    try { const bmp = await photoBmp(it.file); photos.push(pExtra({ file: it.file, url: URL.createObjectURL(it.file), bmp, cap: it.cap || "", cpos: it.cpos, faces: it.faces }, it)); } catch {}
   }
   music = w.music || null; partMusic = w.partMusic || [null, null, null]; ytEdited = !!w.ytEdited;
   TXT.forEach(k => { $(k).value = (w.texts && w.texts[k] != null) ? w.texts[k] : ""; });
@@ -2370,7 +2383,7 @@ $("newWork").onclick = async () => {
     if (w && (w.photos?.length || w.texts?.orig)) {
       for (const it of w.photos || []) {
         if (it.kind === "video") { try { photos.push(pExtra(await loadVideo(it.file, it), it)); } catch {} continue; }
-        try { const bmp = await createImageBitmap(it.file, { imageOrientation: "from-image" }); photos.push(pExtra({ file: it.file, url: URL.createObjectURL(it.file), bmp, cap: it.cap || "", cpos: it.cpos, faces: it.faces }, it)); } catch {}
+        try { const bmp = await photoBmp(it.file); photos.push(pExtra({ file: it.file, url: URL.createObjectURL(it.file), bmp, cap: it.cap || "", cpos: it.cpos, faces: it.faces }, it)); } catch {}
       }
       music = w.music || null; partMusic = w.partMusic || [null, null, null]; ytEdited = !!w.ytEdited;
       TXT.forEach(k => { if (w.texts && w.texts[k] != null) $(k).value = w.texts[k]; });
@@ -2421,9 +2434,9 @@ async function makeSheet() {
   for (let i = 0; i < n; i++) {
     const p = photos[i], cx = pad + (i % cols) * (cw + pad), cy = head + Math.floor(i / cols) * (ch + pad);
     x.fillStyle = "#000"; x.fillRect(cx, cy, cw, ch);
-    if (p.kind === "video" && p.v) {
+    if (p.kind === "video" && await useV(p)) {
       const ts = [0.1, 0.5, 0.9].map(r => Math.min(p.vdur - 0.05, p.start + p.use * r)), w3 = cw / 3;
-      for (let j = 0; j < 3; j++) { await seekV(p.v, ts[j]); try { fit(p.v, p.v.videoWidth || 16, p.v.videoHeight || 9, cx + j * w3 + 1, cy, w3 - 2, ch); } catch {} }
+      for (let j = 0; j < 3; j++) { await seekV(p.v, ts[j]); try { fit(p.v, p.v.videoWidth || 16, p.v.videoHeight || 9, cx + j * w3 + 1, cy, w3 - 2, ch); } catch {} } dropV(p);
       x.fillStyle = "rgba(0,0,0,.7)"; x.fillRect(cx, cy + ch - 30, cw, 30); x.fillStyle = "#ffd54a"; x.font = "700 17px 'Noto Sans KR',sans-serif";
       x.fillText(`🎬 동영상 ${(p.use / (p.speed || 1)).toFixed(0)}초 (처음·중간·끝 장면)`, cx + 10, cy + ch - 15);
     } else if (p.bmp) fit(p.bmp, p.bmp.width, p.bmp.height, cx, cy, cw, ch);
