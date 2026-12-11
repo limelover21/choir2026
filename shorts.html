@@ -1007,7 +1007,7 @@ async function recVoice(p, i) {
   await done; clearInterval(tick); stream.getTracks().forEach(t => t.stop()); m.classList.remove("on");
   if (cancel || !parts.length) return;
   const blob = new Blob(parts, { type: rec.mimeType || "audio/webm" });
-  try { const buf = await new AudioContext().decodeAudioData(await blob.arrayBuffer()); if (buf.duration < 0.4) return toast("녹음이 너무 짧습니다");
+  try { const buf = await decAC().decodeAudioData(await blob.arrayBuffer()); if (buf.duration < 0.4) return toast("녹음이 너무 짧습니다");
     p.voice = blob; p.vlen = Math.round(buf.duration * 10) / 10; p.vbuf = buf; if (p.subsFrom === "voice") p.subs = null; }
   catch { return toast("녹음을 읽지 못했습니다 · 다시 해 주세요"); }
   renderList(); changed(); toast(`${i + 1}번 장면에 목소리 ${p.vlen}초를 넣었습니다 · 장면 길이가 자동으로 맞춰집니다`);
@@ -1346,7 +1346,13 @@ function showMusic() { $("mname").textContent = music ? "🎵 " + music.name : "
 // ── 음악 시작 부분 · 박자 분석 ───────────────────
 let maudFile = null, maudUrl = "", BEAT = null, beatBusy = null;
 const decodeCache = new WeakMap();
-async function decodeFile(f) { if (!decodeCache.has(f)) decodeCache.set(f, (async () => { const ac = new AudioContext(); try { return await ac.decodeAudioData(await f.arrayBuffer()); } finally { ac.close?.(); } })()); return decodeCache.get(f); }
+const decAC = () => new OfflineAudioContext(2, 1, 48000);   // 소리 풀기 전용 (휴대폰 오디오 장치를 붙잡지 않음)
+function cropBuf(b, a, len) {                       // 필요한 구간만 잘라 두기 (메모리 절약)
+  const sr = b.sampleRate, st = Math.max(0, Math.floor(a * sr)), e = Math.min(b.length, st + Math.ceil(len * sr));
+  const o = new AudioBuffer({ length: Math.max(1, e - st), numberOfChannels: b.numberOfChannels, sampleRate: sr });
+  for (let c = 0; c < b.numberOfChannels; c++) o.copyToChannel(b.getChannelData(c).subarray(st, e), c); return o;
+}
+async function decodeFile(f) { if (!decodeCache.has(f)) decodeCache.set(f, (async () => decAC().decodeAudioData(await f.arrayBuffer()))()); return decodeCache.get(f); }
 function musicOpt() {
   $("mopt").hidden = !music;
   if (music && maudFile !== music) { if (maudUrl) URL.revokeObjectURL(maudUrl); maudUrl = URL.createObjectURL(music); maudFile = music; $("maud").src = maudUrl; BEAT = null; }
@@ -1998,7 +2004,7 @@ async function pickAudio() {
   return null;
 }
 async function musicPCM(file, dur, sr) {
-  const raw = await new AudioContext().decodeAudioData(await file.arrayBuffer());
+  const raw = await decAC().decodeAudioData(await file.arrayBuffer());
   const len = Math.ceil(dur * sr), oc = new OfflineAudioContext(2, len, sr);
   const src = oc.createBufferSource(); src.buffer = raw; src.loop = true;
   const g = oc.createGain(); g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(1, 1);
@@ -2007,19 +2013,22 @@ async function musicPCM(file, dur, sr) {
   return oc.startRendering();
 }
 async function mixAudio(mfile, list, n, fade, dur, sr, moff = 0, T0 = 1) {   // 배경음악 + 동영상 원래 소리 + 녹음한 목소리 (말소리 나올 때 음악은 작게)
-  const len = Math.ceil(dur * sr), oc = new OfflineAudioContext(2, len, sr), ac = new AudioContext();
+  const len = Math.ceil(dur * sr), oc = new OfflineAudioContext(2, len, sr), ac = decAC();
   let any = false; const clips = [], voices = [];
   let t0 = T0 ? n[0] - fade : 0;
   for (let i = 0; i < list.length; i++) { const p = list[i];
     if (p.voice) { try { p.vbuf = p.vbuf || await ac.decodeAudioData(await p.voice.arrayBuffer()); voices.push({ p, at: t0 / FPS + VDELAY }); } catch (e) { p.vbuf = null; } }
     if (p.kind === "video" && p.sound) {
-      try { p.abuf = p.abuf || list.find(q => q !== p && q.file === p.file && q.abuf)?.abuf || await ac.decodeAudioData(await p.file.arrayBuffer()); clips.push({ p, at: t0 / FPS }); } catch (e) { p.abuf = null; p.noAudio = true; }
+      try { const key = p.start + "|" + p.use;          // 동영상 소리는 하나씩 풀고 쓰는 구간만 남김
+        if (!p.abuf || p.abufKey !== key) { p.abuf = null; const full = await ac.decodeAudioData(await p.file.arrayBuffer()), a0 = Math.max(0, p.start - 0.2);
+          p.abuf = cropBuf(full, a0, p.use + 0.8); p.abufOff = a0; p.abufKey = key; }
+        clips.push({ p, at: t0 / FPS }); } catch (e) { p.abuf = null; p.noAudio = true; }
     }
     t0 += n[i + T0] - fade; }
-  ac.close?.();
   let mg = null;
   if (mfile) {
-    const raw = await new AudioContext().decodeAudioData(await mfile.arrayBuffer());
+    let raw = await decAC().decodeAudioData(await mfile.arrayBuffer());
+    if (raw.duration && raw.duration > moff + dur + 1) { raw = cropBuf(raw, moff, dur + 1); moff = 0; }   // 음악도 쓰는 길이만
     const src = oc.createBufferSource(); src.buffer = raw; src.loop = true; mg = oc.createGain();
     mg.gain.setValueAtTime(0, 0); mg.gain.linearRampToValueAtTime(1, 1);
     const duck = [...clips.filter(c => (c.p.vol ?? 1) >= 0.5).map(c => [c.at, c.at + vSecs(c.p)]), ...voices.map(v => [v.at, v.at + v.p.vbuf.duration])].sort((a, b) => a[0] - b[0]), ds = [];
@@ -2031,7 +2040,7 @@ async function mixAudio(mfile, list, n, fade, dur, sr, moff = 0, T0 = 1) {   // 
   for (const c of clips) {
     const src = oc.createBufferSource(), g = oc.createGain(), a = c.at, b = c.at + vSecs(c.p);
     const vv = c.p.vol ?? 1; src.buffer = c.p.abuf; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(vv, a + 0.2); g.gain.setValueAtTime(vv, Math.max(a + 0.2, b - 0.4)); g.gain.linearRampToValueAtTime(0, b);
-    src.playbackRate.value = c.p.speed || 1; src.connect(g).connect(oc.destination); src.start(a, c.p.start); src.stop(b + 0.05); any = true;
+    src.playbackRate.value = c.p.speed || 1; src.connect(g).connect(oc.destination); src.start(a, Math.max(0, c.p.start - (c.p.abufOff || 0))); src.stop(b + 0.05); any = true;
   }
   for (const v of voices) {
     const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = v.p.vbuf; g.gain.value = 1.15;
