@@ -958,12 +958,12 @@ const fmtT = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}
 function auxUI(li, p, i) {
   const ax = li.querySelector(".aux"), sb = li.querySelector(".subs");
   const b = (t, title, fn, cls = "") => { const e = document.createElement("button"); e.textContent = t; e.title = title; if (cls) e.className = cls; e.onclick = fn; ax.appendChild(e); return e; };
-  if (!p.voice) b("🎙 목소리 녹음", "이 장면에 들어갈 설명·나레이션을 녹음합니다", () => recVoice(p, i));
+  if (!p.voice) { b("🎙 목소리 녹음", "이 장면에 들어갈 설명·나레이션을 녹음합니다", () => recVoice(p, i)); b("🎧 목소리 파일", "미리 녹음해 둔 파일이나 AI 목소리(mp3·m4a·wav)를 이 장면에 넣습니다", () => fileVoice(p, i)); }
   else {
     const sp = document.createElement("span"); sp.textContent = `🎙 목소리 ${(p.vlen || 0).toFixed(1)}초`; sp.style.fontWeight = "700"; ax.appendChild(sp);
     b("🔊 듣기", "녹음 들어보기", () => { const a = new Audio(URL.createObjectURL(p.voice)); a.play(); a.onended = () => URL.revokeObjectURL(a.src); });
-    b("🎙 다시", "다시 녹음", () => recVoice(p, i));
-    b("🗑", "목소리 빼기", () => { if (!confirm("녹음한 목소리를 뺄까요?")) return; p.voice = null; p.vlen = 0; p.vbuf = null; if (p.subsFrom === "voice") { p.subs = null; p.subsFrom = ""; } renderList(); changed(); });
+    b("🎙 다시", "다시 녹음", () => recVoice(p, i)); b("🎧 파일로", "다른 목소리 파일로 바꾸기", () => fileVoice(p, i));
+    b("🗑", "목소리 빼기", () => { if (!confirm("넣은 목소리를 뺄까요?")) return; p.voice = null; p.vlen = 0; p.vbuf = null; if (p.subsFrom === "voice") { p.subs = null; p.subsFrom = ""; } renderList(); changed(); });
   }
   b(p.cy != null || p.zp || (p.csz && p.csz !== 1) ? "✋ 자막·확대 ✔" : "✋ 자막 옮기기·확대할 곳", "자막을 끌어서 옮기고 크기를 바꾸거나, 사진에서 확대해 들어갈 곳을 찍습니다", () => openPos(p, i), "adv" + (p.cy != null || p.zp ? " on" : ""));
   const canAsr = p.voice || (p.kind === "video");
@@ -985,6 +985,17 @@ function auxUI(li, p, i) {
       sb.appendChild(r);
     });
   }
+}
+function fileVoice(p, i) {                          // 🎧 녹음 파일·AI 목소리(mp3 등) 가져오기
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "audio/*,.mp3,.m4a,.wav,.aac,.ogg,.webm";
+  inp.onchange = async () => { const f = inp.files[0]; if (!f) return;
+    if (f.size > 50e6) return toast("파일이 너무 큽니다 (50MB 이하로 골라 주세요)");
+    try { const buf = await decAC().decodeAudioData(await f.arrayBuffer()); if (buf.duration < 0.4) return toast("소리가 너무 짧습니다");
+      if (buf.duration > 60 && !confirm(`이 목소리는 ${Math.round(buf.duration)}초입니다.\n장면 하나가 그만큼 길어집니다. 넣을까요?\n\n(긴 목소리는 장면별로 잘라서 넣는 것을 권합니다)`)) return;
+      p.voice = f; p.vlen = Math.round(buf.duration * 10) / 10; p.vbuf = buf; if (p.subsFrom === "voice") p.subs = null; }
+    catch { return toast("이 소리 파일은 읽을 수 없습니다 · mp3·m4a·wav로 골라 주세요"); }
+    renderList(); changed(); toast(`${i + 1}번 장면에 목소리 ${p.vlen}초를 넣었습니다 · 장면 길이가 자동으로 맞춰집니다`); };
+  inp.click();
 }
 let recState = null;
 async function recVoice(p, i) {
